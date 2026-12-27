@@ -133,6 +133,36 @@ button.verse{border-bottom:1px dashed #b49569;border-radius:0;color:var(--dark)}
  .verse{font-size:20px}
  article .line button{font-size:14px;padding-inline:6px}
 }
+#content .speechPair,#content #voiceForm{grid-column:1/-1}
+#content:has(#voiceForm){width:100%;min-width:0}
+@media (orientation:landscape) and (max-height:490px){
+ .poetry .speechPair>button{min-height:35px;padding:4px 10px}
+ .poetry #content:has(.answers) .author{display:none}
+ .poetry #content #voiceForm{gap:5px}
+}
+
+#voiceForm{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;width:100%;min-width:0;margin:0}
+#voiceForm input{width:0;min-width:0;flex:1;padding:9px 11px;font:inherit;font-size:17px;border:1px solid #bb985e;border-radius:10px;background:#fffdf6}
+#voiceForm button{white-space:nowrap;flex:none;padding:7px 13px;min-height:44px}
+#voiceForm #mic{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--dark,var(--deep));background:linear-gradient(#fffef9,#f9ebd2)}
+#voiceForm #mic[aria-pressed=true]{background:#a13d2d;color:#fff7eb;border-color:#70291f;box-shadow:0 0 0 3px #a13d2d20}
+#voiceForm[data-folded] input,#voiceForm[data-folded] button[type=submit],#speechNote:empty{display:none}
+#speechNote{font-size:15px;color:var(--deep);line-height:1.55;margin:0}
+.speechPair{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
+.speechPair #voiceForm[data-folded]{width:auto}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm{gap:6px}
+ #voiceForm button,.speechPair button.reveal{font-size:15px;min-height:41px;padding:6px 10px}
+ #voiceForm input{padding:7px 8px;font-size:16px}
+ #voiceForm:not([data-folded]) #mic span{display:none}
+ #voiceForm:not([data-folded]) #mic{width:43px;padding:5px}
+ #speechNote{font-size:14px}
+ .speechPair{gap:6px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #voiceForm button,#voiceForm input,.speechPair button.reveal{min-height:35px;padding-block:4px}
+ #speechNote{font-size:13px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -210,19 +240,139 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
 });
 
+// Only one short dictation can run at a time. Transcripts stay in the editable field.
+const Dictation=(()=>{
+ const mic='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
+ const stop='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+ const wide=s=>s.normalize('NFKC').trim();
+ const compact=s=>wide(s).replace(/[，。、？！；：,!?;:…“”"'‘’\s]/g,'').replace(/\.+$/,'');
+ const english=s=>compact(s).toLowerCase().replace(/[.\-–—]/g,'');
+ const chinese=s=>compact(s).replace(/\d/g,d=>'零一二三四五六七八九'[+d]);
+ function number(s){
+   const raw=compact(s).replace(/^(?:答案是|等于)/,'').replace(/(?:平方米|个|支|朵|本|块|米|元)$/,'')
+     .replace(/[零〇一二两三四五六七八九]/g,d=>d==='两'?'2':d==='〇'?'0':String('零一二三四五六七八九'.indexOf(d))).replace('点','.');
+   if(/^\d+(\.\d+)?$/.test(raw))return String(Number(raw));
+   if(!/^(?:[1-9]千)?(?:0?[1-9]百)?(?:0?[1-9]?十)?(?:0?[0-9])?(?:\.\d+)?$/.test(raw)||!/[十百千]/.test(raw))return raw;
+   let value=0;
+   const rest=raw.replace(/(\d?)(千|百|十)/g,(_,n,unit)=>{value+=(Number(n)||1)*({千:1000,百:100,十:10})[unit];return '';});
+   return String(value+Number(rest));
+ }
+ function choice(text,list,math=false){
+   const key=compact(text).toLowerCase();
+   const label=key.match(/^(?:(?:我?选(?:择)?|答案是|选项)\s*)?([abc])(?:项)?$/);
+   if(label)return 'abc'.indexOf(label[1]);
+   const ordinal=key.match(/^(?:我?选(?:择)?)?第([123一二三])(?:个|项|句|个选项)?$/);
+   if(ordinal)return '123一二三'.indexOf(ordinal[1])%3;
+   // A spoken number by itself is a possible answer, never an option index.
+   if(!key)return -1;
+   const normalize=math?number:v=>chinese(v).toLowerCase();
+   const value=normalize(key);
+   return list.findIndex(v=>normalize(v)===value);
+ }
+ function form({prompt='说出答案',submit='确定',open=false,label='语音输入',limit=80}={}){
+   return '<form id="voiceForm" class="voiceForm"'+(open?'':' data-folded')+'>'+
+   '<input id="word" type="text" maxlength="'+limit+'" aria-label="'+prompt+'" placeholder="'+prompt+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+   '<button type="button" id="mic" aria-label="'+label+'" aria-pressed="false" title="'+label+'">'+mic+'<span>'+label+'</span></button>'+
+   (submit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</form>';
+ }
+ let cancel=null;
+ function reset(){if(cancel)cancel('');}
+ function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial}){
+   reset();
+   const form=$('voiceForm'),field=$('word'),button=$('mic');
+   const normal=button.innerHTML,submit=form.querySelector('[type="submit"]');
+   const fallback='可点输入框用键盘听写。';
+   if(initial){form.removeAttribute('data-folded');field.value=initial;}
+   field.lang=lang;
+   field.oninput=()=>{reset();note.textContent='';};
+   form.onsubmit=e=>{
+     e.preventDefault();reset();
+     const text=clean(field.value);
+     if(!text){note.textContent='先说出或输入答案吧。';field.focus();return;}
+     field.value=text;
+     if(onSubmit)onSubmit(text);
+     else{field.blur();note.textContent='点「查看答案」自己核对。';}
+   };
+   button.onclick=()=>{
+     if(cancel){cancel('已停止，可以重新说。');return;}
+     form.removeAttribute('data-folded');
+     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+     if(!Recognition||window.isSecureContext===false){
+       note.textContent=(!Recognition?'此浏览器不支持语音识别。':'请打开 HTTPS 网页使用语音。')+fallback;
+       field.focus();return;
+     }
+     beforeStart?.();
+     window.speechSynthesis?.cancel();
+     let recognition,timer;
+     const noSpeech='没听清，请再说一次。';
+     function finish(message,abort=false){
+       if(cancel!==stopNow)return;
+       cancel=null;
+       clearTimeout(timer);
+       button.innerHTML=normal;
+       button.setAttribute('aria-label',button.title);
+       button.setAttribute('aria-pressed','false');
+       note.textContent=message;
+       if(abort)try{recognition?.abort();}catch{}
+     }
+     const stopNow=message=>finish(message,true);
+     cancel=stopNow;
+     button.innerHTML=stop+'<span>停止</span>';
+     button.setAttribute('aria-label','停止语音输入');
+     button.setAttribute('aria-pressed','true');
+     note.textContent='请允许使用麦克风。';
+     try{
+       recognition=new Recognition();
+       recognition.lang=lang;recognition.continuous=false;recognition.interimResults=false;
+       recognition.onstart=()=>{if(cancel===stopNow)note.textContent='正在听，'+instruction;};
+       recognition.onresult=e=>{
+         if(cancel!==stopNow)return;
+         const result=e.results[e.resultIndex||0];
+         if(!result||result.isFinal===false)return;
+         const text=clean(result[0].transcript);
+         if(!text){finish(noSpeech);return;}
+         if(text.length>field.maxLength){finish('听到的内容太长，请简短地再说一次。');return;}
+         field.value=text;
+         finish(submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。');
+       };
+       recognition.onerror=e=>{
+         const message={
+           'not-allowed':'未获麦克风权限，请在浏览器里允许访问。',
+           'service-not-allowed':'语音服务不可用。','audio-capture':'无法使用麦克风，请检查设备。',
+           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',
+           'no-speech':noSpeech,aborted:'已停止。'
+         }[e.error]||'未能识别语音。';
+         finish(message+(e.error==='no-speech'?'':fallback));
+       };
+       recognition.onend=()=>finish(noSpeech);
+       timer=setTimeout(()=>stopNow('已超时，请重新点语音输入。'),20000);
+       recognition.start();
+     }catch{stopNow('语音服务暂不可用。'+fallback);}
+   };
+ }
+ document.addEventListener('click',event=>{
+   if(cancel&&!event.target.closest('#mic'))reset();
+ },true);
+ window.addEventListener('pagehide',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ return {form,connect,reset,choice,chinese,english,compact};
+})();
+
 const old=load(),s=poems[old?.i]?old:{i:0,known:[],mode:1,started:false};
 // Visibility is temporary. Always reopen a poem with its text covered.
 if(s.mode===0)s.mode=1;
-let shown=new Set(),gap=1,options=[],solved=false,revealed=false;
+let recited=0,shown=new Set(),gap=1,options=[],solved=false,revealed=false;
 const current=()=>poems[s.i];
 const verse=v=>v.slice(0,-1);
 function question(){
+ recited=0;
  const lines=current().lines;gap=(gap+lines.length)%lines.length;solved=false;revealed=false;
  const answer=verse(lines[gap]);
  const others=shuffled(poems.flatMap(p=>p.lines.map(verse)).filter(v=>v.length===answer.length && !lines.map(verse).includes(v)));
  options=shuffled([answer,...new Set(others)].slice(0,3));
 }
 function render(note){
+ Dictation.reset();
  const p=current(),g=Math.floor(s.i/10);
  $('group').selectedIndex=g;
  $('poem').innerHTML=poems.slice(g*10,g*10+10).map(q=>'<option>'+q.name+'</option>').join('');
@@ -237,10 +387,35 @@ function render(note){
    return '<div class="verse">'+l+'</div>';
  }).join('');
  const bottom=s.mode===2?(solved?btn('again','再补一句','primary'):'<div class="answers">'+options.map((a,i)=>btn('pick'+i,a)).join('')+'</div>'):s.mode===1?btn('reveal',shown.size===p.lines.length?'重新遮住':'显示全诗'):'';
- $('content').innerHTML='<h2>'+p.name+'</h2><div class="author">'+p.dynasty+' · '+p.author+'</div><div class="poem">'+rows+'</div>'+bottom;
+ $('content').innerHTML='<h2>'+p.name+'</h2><div class="author">'+p.dynasty+' · '+p.author+'</div><div class="poem">'+rows+'</div>'+(s.mode===1?'':bottom);
+ if(s.mode===1){
+   const progress=recited===p.lines.length?'全诗已背完！点「语音背诵」可以再来一次。':recited?'已背对 '+recited+' 句，接着背第 '+(recited+1)+' 句。':'从第一句开始背，也可以点每行看原文。';
+   $('content').innerHTML+=
+    '<div class="speechPair">'+Dictation.form({label:'语音背诵',prompt:'说出诗句',submit:'核对'})+bottom+'</div>';
+   note=note||progress;
+   Dictation.connect({note:$('note'),instruction:'请背第 '+(recited%p.lines.length+1)+' 句。',clean:Dictation.compact,beforeStart:stopVoice,onSubmit:recite});
+ }else if(s.mode===2&&!solved){
+   $('content').innerHTML+=Dictation.form({prompt:'说出缺少的诗句'});
+   Dictation.connect({note:$('note'),instruction:'请说出诗句或第几个选项。',clean:Dictation.compact,onSubmit:text=>{
+     const index=Dictation.choice(text,options);
+     if(index<0){$('note').textContent='没有匹配的选项，请检查文字或点选诗句。';return;}
+     act('pick'+index);
+   }});
+ }
  $('speak').textContent=s.mode===2?(revealed?'收起答案':'查看答案'):'听朗读';
  $('note').textContent=note||['先读两遍，试着记住每句的开头。','试着背一背，点每行可单独查看。','选出横线上缺少的诗句。'][s.mode];
  save(s);
+}
+function recite(text){
+ const lines=current().lines;
+ let i=recited%lines.length,spoken=Dictation.chinese(text);
+ while(i<lines.length){
+   const line=Dictation.chinese(lines[i]);
+   if(!spoken.startsWith(line))break;
+   spoken=spoken.slice(line.length);i++;
+ }
+ if(spoken){$('note').textContent='第 '+Math.min(i+1,lines.length)+' 句没对上，检查文字或再背一次。';return;}
+ recited=i;s.started=true;render();
 }
 function stopVoice(){window.speechSynthesis?.cancel();$('speak').textContent='听朗读';}
 function selectPoem(i){stopVoice();if(s.mode===0)s.mode=1;s.i=(i+poems.length)%poems.length;s.started=true;shown.clear();gap=1;question();render();}
@@ -248,6 +423,7 @@ $('group').onchange=e=>selectPoem(10*e.target.selectedIndex);
 $('poem').onchange=e=>selectPoem(10*Math.floor(s.i/10)+e.target.selectedIndex);
 $('known').onclick=()=>{s.started=true;if(s.known.includes(s.i))s.known=s.known.filter(i=>i!==s.i);else s.known.push(s.i);render(s.known.includes(s.i)?'这首诗已记入背诵进度。':'已标为待复习。');};
 $('speak').onclick=()=>{
+ Dictation.reset();
  if(s.mode===2){revealed=!revealed;render(revealed?'对照原文，再背一遍吧。':solved?'补对了！可以再补一句。':'');return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('note').textContent='设备暂不支持朗读，可以自己大声读。';return;}
  if($('speak').textContent==='停止'){stopVoice();return;}
@@ -257,7 +433,7 @@ $('speak').onclick=()=>{
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))$('note').textContent='未能朗读，请检查设备的中文语音包。';u.onend();};
  speechSynthesis.speak(u);
 };
-$('rules').textContent='方法';$('rules').onclick=()=>popup('背诗小方法','<p>按学段选择古诗。先看原文，读出停顿，再用“遮字背”试着背下来。点任意一句，可以单独查看或遮住。</p><p>“补诗句”里选出合适的诗句。自己能完整背诵后，点“我背会了”记录进度，再点一次可以取消。</p>');
+$('rules').textContent='方法';$('rules').onclick=()=>popup('背诗小方法','<p>按学段选择古诗。先看原文，读出停顿，再用“遮字背”试着背下来。点任意一句，可以单独查看或遮住。点「语音背诵」，从第一句开始，一次背一句或几句，检查听写文字后点「核对」。</p><p>“补诗句”里选出合适的诗句。自己能完整背诵后，点“我背会了”记录进度，再点一次可以取消。</p>');
 $('more').textContent='复习';$('more').onclick=()=>popup('背诵进度','<p>已背会 '+s.known.length+' 首，点诗名复习。</p><div class="answers">'+poems.map((p,i)=>btn('open'+i,(s.known.includes(i)?'✓ ':'')+p.name+' · '+p.author)).join('')+'</div>');
 function act(a){
  s.started=true;

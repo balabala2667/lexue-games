@@ -67,9 +67,6 @@ aside,article,.log,#content{display:flex;flex-direction:column;gap:16px}
 h2{letter-spacing:.09em;font-size:clamp(34px,5vw,54px)}
 mark{color:#a33920;background:#ffe3b0;border-radius:10px;padding:2px 4px}
 #note{min-height:1.6em;text-align:center;color:#864514}
-#form{display:flex;gap:9px}
-input{flex:1;min-width:0;width:0;background:#fffdf6;border:1px solid #c29c61;border-radius:9px;padding:9px 12px}
-#form button{min-width:78px}
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;width:100%}
 .answers button{min-height:57px;font-size:clamp(18px,2vw,23px)}
 .helps{display:flex;gap:8px;justify-content:center}
@@ -102,7 +99,6 @@ input{flex:1;min-width:0;width:0;background:#fffdf6;border:1px solid #c29c61;bor
  .meter{display:none}
  #content{display:grid;grid-template-columns:1fr auto}
  #content h2,#content p:first-of-type,.answers{grid-column:1/-1}
- #form input{padding:5px 10px}
 }
 @media(orientation:landscape) and (max-height:460px){
  main{margin:5px auto 13px}
@@ -114,7 +110,7 @@ input{flex:1;min-width:0;width:0;background:#fffdf6;border:1px solid #c29c61;bor
  aside{gap:9px}
  #content p{font-size:14px}
  #content h2{font-size:24px}
- #content .helps button,.answers button,#form button{min-height:35px;font-size:15px;padding-block:4px}
+ #content .helps button,.answers button{min-height:35px;font-size:15px;padding-block:4px}
  #note{line-height:1.4;font-size:13px}
 }
 @media(orientation:landscape) and (max-height:350px){
@@ -128,9 +124,31 @@ input{flex:1;min-width:0;width:0;background:#fffdf6;border:1px solid #c29c61;bor
  #content h2{font-size:21px}
  #content .helps button{font-size:13px;min-height:32px;padding-inline:6px}
  #note{min-height:0}
- #form input{font-size:16px}
 }
 @media(max-width:355px){.answers button{padding-inline:3px}article{padding:13px;gap:7px}}
+
+#voiceForm{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;width:100%;min-width:0;margin:0}
+#voiceForm input{width:0;min-width:0;flex:1;padding:9px 11px;font:inherit;font-size:17px;border:1px solid #bb985e;border-radius:10px;background:#fffdf6}
+#voiceForm button{white-space:nowrap;flex:none;padding:7px 13px;min-height:44px}
+#voiceForm #mic{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--dark,var(--deep));background:linear-gradient(#fffef9,#f9ebd2)}
+#voiceForm #mic[aria-pressed=true]{background:#a13d2d;color:#fff7eb;border-color:#70291f;box-shadow:0 0 0 3px #a13d2d20}
+#voiceForm[data-folded] input,#voiceForm[data-folded] button[type=submit],#speechNote:empty{display:none}
+#speechNote{font-size:15px;color:var(--deep);line-height:1.55;margin:0}
+.speechPair{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
+.speechPair #voiceForm[data-folded]{width:auto}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm{gap:6px}
+ #voiceForm button,.speechPair button.reveal{font-size:15px;min-height:41px;padding:6px 10px}
+ #voiceForm input{padding:7px 8px;font-size:16px}
+ #voiceForm:not([data-folded]) #mic span{display:none}
+ #voiceForm:not([data-folded]) #mic{width:43px;padding:5px}
+ #speechNote{font-size:14px}
+ .speechPair{gap:6px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #voiceForm button,#voiceForm input,.speechPair button.reveal{min-height:35px;padding-block:4px}
+ #speechNote{font-size:13px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -147,7 +165,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="layout"><aside><div class="art" role="img" aria-label="小青龙"></div><div class="log"><h3>接龙足迹</h3><div id="trail"></div></div></aside>
 <article><div class="line"><span class="badge" id="count"></span><span id="best"></span></div><div class="meter"><div id="fill"></div></div>
 <div id="content"></div>
-<form id="form"><input id="word" aria-label="自己输入成语" placeholder="输入四字成语" autocomplete="off" maxlength="8"><button class="primary">接上</button></form>
+<div id="entry"></div>
 <p id="note" role="status"></p></article></div>
 
 </main>
@@ -374,6 +392,124 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
 });
 
+// Only one short dictation can run at a time. Transcripts stay in the editable field.
+const Dictation=(()=>{
+ const mic='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
+ const stop='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+ const wide=s=>s.normalize('NFKC').trim();
+ const compact=s=>wide(s).replace(/[，。、？！；：,!?;:…“”"'‘’\s]/g,'').replace(/\.+$/,'');
+ const english=s=>compact(s).toLowerCase().replace(/[.\-–—]/g,'');
+ const chinese=s=>compact(s).replace(/\d/g,d=>'零一二三四五六七八九'[+d]);
+ function number(s){
+   const raw=compact(s).replace(/^(?:答案是|等于)/,'').replace(/(?:平方米|个|支|朵|本|块|米|元)$/,'')
+     .replace(/[零〇一二两三四五六七八九]/g,d=>d==='两'?'2':d==='〇'?'0':String('零一二三四五六七八九'.indexOf(d))).replace('点','.');
+   if(/^\d+(\.\d+)?$/.test(raw))return String(Number(raw));
+   if(!/^(?:[1-9]千)?(?:0?[1-9]百)?(?:0?[1-9]?十)?(?:0?[0-9])?(?:\.\d+)?$/.test(raw)||!/[十百千]/.test(raw))return raw;
+   let value=0;
+   const rest=raw.replace(/(\d?)(千|百|十)/g,(_,n,unit)=>{value+=(Number(n)||1)*({千:1000,百:100,十:10})[unit];return '';});
+   return String(value+Number(rest));
+ }
+ function choice(text,list,math=false){
+   const key=compact(text).toLowerCase();
+   const label=key.match(/^(?:(?:我?选(?:择)?|答案是|选项)\s*)?([abc])(?:项)?$/);
+   if(label)return 'abc'.indexOf(label[1]);
+   const ordinal=key.match(/^(?:我?选(?:择)?)?第([123一二三])(?:个|项|句|个选项)?$/);
+   if(ordinal)return '123一二三'.indexOf(ordinal[1])%3;
+   // A spoken number by itself is a possible answer, never an option index.
+   if(!key)return -1;
+   const normalize=math?number:v=>chinese(v).toLowerCase();
+   const value=normalize(key);
+   return list.findIndex(v=>normalize(v)===value);
+ }
+ function form({prompt='说出答案',submit='确定',open=false,label='语音输入',limit=80}={}){
+   return '<form id="voiceForm" class="voiceForm"'+(open?'':' data-folded')+'>'+
+   '<input id="word" type="text" maxlength="'+limit+'" aria-label="'+prompt+'" placeholder="'+prompt+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+   '<button type="button" id="mic" aria-label="'+label+'" aria-pressed="false" title="'+label+'">'+mic+'<span>'+label+'</span></button>'+
+   (submit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</form>';
+ }
+ let cancel=null;
+ function reset(){if(cancel)cancel('');}
+ function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial}){
+   reset();
+   const form=$('voiceForm'),field=$('word'),button=$('mic');
+   const normal=button.innerHTML,submit=form.querySelector('[type="submit"]');
+   const fallback='可点输入框用键盘听写。';
+   if(initial){form.removeAttribute('data-folded');field.value=initial;}
+   field.lang=lang;
+   field.oninput=()=>{reset();note.textContent='';};
+   form.onsubmit=e=>{
+     e.preventDefault();reset();
+     const text=clean(field.value);
+     if(!text){note.textContent='先说出或输入答案吧。';field.focus();return;}
+     field.value=text;
+     if(onSubmit)onSubmit(text);
+     else{field.blur();note.textContent='点「查看答案」自己核对。';}
+   };
+   button.onclick=()=>{
+     if(cancel){cancel('已停止，可以重新说。');return;}
+     form.removeAttribute('data-folded');
+     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+     if(!Recognition||window.isSecureContext===false){
+       note.textContent=(!Recognition?'此浏览器不支持语音识别。':'请打开 HTTPS 网页使用语音。')+fallback;
+       field.focus();return;
+     }
+     beforeStart?.();
+     window.speechSynthesis?.cancel();
+     let recognition,timer;
+     const noSpeech='没听清，请再说一次。';
+     function finish(message,abort=false){
+       if(cancel!==stopNow)return;
+       cancel=null;
+       clearTimeout(timer);
+       button.innerHTML=normal;
+       button.setAttribute('aria-label',button.title);
+       button.setAttribute('aria-pressed','false');
+       note.textContent=message;
+       if(abort)try{recognition?.abort();}catch{}
+     }
+     const stopNow=message=>finish(message,true);
+     cancel=stopNow;
+     button.innerHTML=stop+'<span>停止</span>';
+     button.setAttribute('aria-label','停止语音输入');
+     button.setAttribute('aria-pressed','true');
+     note.textContent='请允许使用麦克风。';
+     try{
+       recognition=new Recognition();
+       recognition.lang=lang;recognition.continuous=false;recognition.interimResults=false;
+       recognition.onstart=()=>{if(cancel===stopNow)note.textContent='正在听，'+instruction;};
+       recognition.onresult=e=>{
+         if(cancel!==stopNow)return;
+         const result=e.results[e.resultIndex||0];
+         if(!result||result.isFinal===false)return;
+         const text=clean(result[0].transcript);
+         if(!text){finish(noSpeech);return;}
+         if(text.length>field.maxLength){finish('听到的内容太长，请简短地再说一次。');return;}
+         field.value=text;
+         finish(submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。');
+       };
+       recognition.onerror=e=>{
+         const message={
+           'not-allowed':'未获麦克风权限，请在浏览器里允许访问。',
+           'service-not-allowed':'语音服务不可用。','audio-capture':'无法使用麦克风，请检查设备。',
+           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',
+           'no-speech':noSpeech,aborted:'已停止。'
+         }[e.error]||'未能识别语音。';
+         finish(message+(e.error==='no-speech'?'':fallback));
+       };
+       recognition.onend=()=>finish(noSpeech);
+       timer=setTimeout(()=>stopNow('已超时，请重新点语音输入。'),20000);
+       recognition.start();
+     }catch{stopNow('语音服务暂不可用。'+fallback);}
+   };
+ }
+ document.addEventListener('click',event=>{
+   if(cancel&&!event.target.closest('#mic'))reset();
+ },true);
+ window.addEventListener('pagehide',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ return {form,connect,reset,choice,chinese,english,compact};
+})();
+
 const old=load();
 let s=old?.chain?.every(w=>words[w])&&old.chain.length?old:null;
 let showOptions=false;
@@ -390,18 +526,19 @@ function choose(){
  s.choices=shuffled([next,...shuffled(dictionary.filter(w=>!s.chain.includes(w)&&!valid.includes(w))).slice(0,3)]);
 }
 function render(note='',keepInput=false){
+ Dictation.reset();
  const n=s.chain.length-1,last=s.chain[n];
  if(!keepInput)$('word').value='';
  $('count').textContent='接对 '+n+' / 10';
  $('best').textContent='最佳 '+s.best+' 个';
  $('fill').style.width=n*10+'%';
  $('trail').innerHTML=s.chain.slice().reverse().map((w,i)=>btn('see'+(n-i),'<small>'+(i===n?'起点':n-i)+'</small>'+w)).join('');
- $('form').hidden=s.done;
+ $('entry').hidden=s.done;
  $('content').innerHTML='<h2>'+last.slice(0,3)+'<mark>'+last[3]+'</mark></h2><p class="muted">'+words[last]+'</p>'+
  (s.done?'<p>'+(n===10?'接满十个，挑战成功！':'这条龙已经接到了词库的尽头，试试新的龙头吧！')+'</p>'+btn('start','再接一轮','primary'):
  '<p>接一个以“<b>'+last[3]+'</b>”开头的成语</p><div class="helps"><button id="clue" data-act="clue">给我提示</button><button data-act="toggle" aria-expanded="'+showOptions+'">'+(showOptions?'收起选项':'显示选项')+'</button></div>'+
  (showOptions?'<div class="answers">'+s.choices.map((w,i)=>btn('try'+i,w)).join('')+'</div>':''));
- $('note').textContent=note||(showOptions?'可以点选，也可以自己输入。':'先想一想，需要时再看提示或选项。');save(s);
+ $('note').textContent=note||(showOptions?'可以点选、说出或输入成语。':'先想一想，需要时再看提示或选项。');save(s);
 }
 function attempt(w){
  if(s.done)return;
@@ -413,6 +550,7 @@ function attempt(w){
  s.chain.push(w);s.started=true;s.best=Math.max(s.best,s.chain.length-1);choose();render('接对了！点足迹里的成语可以看意思。');
 }
 function act(a){
+ Dictation.reset();
  if(a==='start')start();
  else if(a==='close')closePanel();
  else if(a.startsWith('try'))attempt(s.choices[+a.at(-1)]);
@@ -420,8 +558,9 @@ function act(a){
  else if(a==='clue'){$('note').textContent='提示：'+words[s.choices.find(w=>w[0]===s.chain.at(-1)[3])];}
  else if(a.startsWith('see')){let w=s.chain[+a.slice(3)];popup(w,'<p>'+words[w]+'</p>');}
 }
-$('form').onsubmit=e=>{e.preventDefault();attempt($('word').value.trim());};
-$('rules').onclick=()=>popup('成语接龙','<p>用上一个成语的最后一个字，作为下一个成语的第一个字。例如“一心一意”可以接“意气风发”。</p><p>同音不同字不算，同一轮不能重复。接满十个就过关。可以自己输入，也可以点「显示选项」。词库收录 '+dictionary.length+' 个成语，选项里一定有可以接上的成语。</p>');
+$('entry').innerHTML=Dictation.form({open:true,prompt:'输入四字成语',submit:'接上',limit:8});
+Dictation.connect({note:$('note'),instruction:'请说一个四字成语。',clean:Dictation.chinese,onSubmit:attempt});
+$('rules').onclick=()=>popup('成语接龙','<p>用上一个成语的最后一个字，作为下一个成语的第一个字。例如“一心一意”可以接“意气风发”。</p><p>同音不同字不算，同一轮不能重复。接满十个就过关。点麦克风说出四字成语，检查文字后点「接上」。也可以自己输入或点「显示选项」。词库收录 '+dictionary.length+' 个成语，选项里一定有可以接上的成语。</p>');
 $('more').textContent='换一轮';$('more').onclick=()=>s.started&&!s.done?popup('换个龙头','<p>本轮尚未完成，要重新开始吗？最佳成绩会保留。</p><div class="row">'+btn('close','接着玩')+btn('start','换一轮','primary')+'</div>'):start();
 if(s)render();else start();
 </script></body></html>

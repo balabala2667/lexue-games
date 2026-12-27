@@ -10,7 +10,7 @@ body.chinese{--c:#99402d;--deep:#772e20;--tint:#fff0df}
 body.english{--c:#235982;--deep:#193c61;--tint:#e3f1fa}
 body.riddle{--c:#a15321;--deep:#73320d;--tint:#fff0ce}
 main{width:min(1020px,91vw);margin:30px auto 40px}
-header,.tools,.nav,.meaning,.listen,.top,.nav button,#spell{display:flex;align-items:center;gap:12px}
+header,.tools,.nav,.meaning,.listen,.top,.nav button{display:flex;align-items:center;gap:12px}
 header,.top{justify-content:space-between}
 header{margin-bottom:22px}
 h1{margin:0;display:flex;align-items:center;font:700 clamp(32px,5.5svh,55px)/1.15 var(--brush);letter-spacing:.04em;text-shadow:0 0 10px #fffade,0 0 20px #fff2d9}
@@ -71,8 +71,6 @@ h2.word{font:bold clamp(32px,4vw,52px)/1.1 Georgia,serif;color:var(--c)}
 .done{display:grid;gap:22px;justify-items:center}
 .done .nav{justify-content:center}
 .done .nav button:only-child{margin:auto}
-#word{min-width:0;width:100%;background:#fffdf5;border:1px solid #bc8f51;border-radius:10px;padding:10px;font-size:1.2rem}
-#spell button{white-space:nowrap}
 @media(max-height:770px) and (min-width:821px){
 main{width:min(960px,90vw);margin:20px auto 26px}header{margin-bottom:16px}
 .art{aspect-ratio:1.65}aside{gap:13px}article{padding:26px 32px}
@@ -81,12 +79,11 @@ main{width:min(960px,90vw);margin:20px auto 26px}header{margin-bottom:16px}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 header h1,header button,#review,.nav button{white-space:nowrap}
-main,article,aside,.layout,#content,.top,#spell,.meaning,#levels,#modes{min-width:0}
+main,article,aside,.layout,#content,.top,.meaning,#levels,#modes{min-width:0}
 .top{gap:5px}
 #progress{flex:none}
 #content{overflow-wrap:anywhere}
 #content>*{max-width:100%}
-#spell{width:100%}
 #levels button,#modes button{min-width:0}
 .nav{gap:7px;flex-wrap:wrap}
 @media(max-width:1050px){
@@ -268,6 +265,29 @@ main,article,aside,.layout,#content,.top,#spell,.meaning,#levels,#modes{min-widt
  .examples strong .listen{margin-left:4px}
  .feedback{font-size:14px}
 }
+
+#voiceForm{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;width:100%;min-width:0;margin:0}
+#voiceForm input{width:0;min-width:0;flex:1;padding:9px 11px;font:inherit;font-size:17px;border:1px solid #bb985e;border-radius:10px;background:#fffdf6}
+#voiceForm button{white-space:nowrap;flex:none;padding:7px 13px;min-height:44px}
+#voiceForm #mic{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--dark,var(--deep));background:linear-gradient(#fffef9,#f9ebd2)}
+#voiceForm #mic[aria-pressed=true]{background:#a13d2d;color:#fff7eb;border-color:#70291f;box-shadow:0 0 0 3px #a13d2d20}
+#voiceForm[data-folded] input,#voiceForm[data-folded] button[type=submit],#speechNote:empty{display:none}
+#speechNote{font-size:15px;color:var(--deep);line-height:1.55;margin:0}
+.speechPair{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
+.speechPair #voiceForm[data-folded]{width:auto}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm{gap:6px}
+ #voiceForm button,.speechPair button.reveal{font-size:15px;min-height:41px;padding:6px 10px}
+ #voiceForm input{padding:7px 8px;font-size:16px}
+ #voiceForm:not([data-folded]) #mic span{display:none}
+ #voiceForm:not([data-folded]) #mic{width:43px;padding:5px}
+ #speechNote{font-size:14px}
+ .speechPair{gap:6px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #voiceForm button,#voiceForm input,.speechPair button.reveal{min-height:35px;padding-block:4px}
+ #speechNote{font-size:13px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -331,6 +351,124 @@ function questions(level,mode){
  });
 }
 
+// Only one short dictation can run at a time. Transcripts stay in the editable field.
+const Dictation=(()=>{
+ const mic='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
+ const stop='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+ const wide=s=>s.normalize('NFKC').trim();
+ const compact=s=>wide(s).replace(/[，。、？！；：,!?;:…“”"'‘’\s]/g,'').replace(/\.+$/,'');
+ const english=s=>compact(s).toLowerCase().replace(/[.\-–—]/g,'');
+ const chinese=s=>compact(s).replace(/\d/g,d=>'零一二三四五六七八九'[+d]);
+ function number(s){
+   const raw=compact(s).replace(/^(?:答案是|等于)/,'').replace(/(?:平方米|个|支|朵|本|块|米|元)$/,'')
+     .replace(/[零〇一二两三四五六七八九]/g,d=>d==='两'?'2':d==='〇'?'0':String('零一二三四五六七八九'.indexOf(d))).replace('点','.');
+   if(/^\d+(\.\d+)?$/.test(raw))return String(Number(raw));
+   if(!/^(?:[1-9]千)?(?:0?[1-9]百)?(?:0?[1-9]?十)?(?:0?[0-9])?(?:\.\d+)?$/.test(raw)||!/[十百千]/.test(raw))return raw;
+   let value=0;
+   const rest=raw.replace(/(\d?)(千|百|十)/g,(_,n,unit)=>{value+=(Number(n)||1)*({千:1000,百:100,十:10})[unit];return '';});
+   return String(value+Number(rest));
+ }
+ function choice(text,list,math=false){
+   const key=compact(text).toLowerCase();
+   const label=key.match(/^(?:(?:我?选(?:择)?|答案是|选项)\s*)?([abc])(?:项)?$/);
+   if(label)return 'abc'.indexOf(label[1]);
+   const ordinal=key.match(/^(?:我?选(?:择)?)?第([123一二三])(?:个|项|句|个选项)?$/);
+   if(ordinal)return '123一二三'.indexOf(ordinal[1])%3;
+   // A spoken number by itself is a possible answer, never an option index.
+   if(!key)return -1;
+   const normalize=math?number:v=>chinese(v).toLowerCase();
+   const value=normalize(key);
+   return list.findIndex(v=>normalize(v)===value);
+ }
+ function form({prompt='说出答案',submit='确定',open=false,label='语音输入',limit=80}={}){
+   return '<form id="voiceForm" class="voiceForm"'+(open?'':' data-folded')+'>'+
+   '<input id="word" type="text" maxlength="'+limit+'" aria-label="'+prompt+'" placeholder="'+prompt+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+   '<button type="button" id="mic" aria-label="'+label+'" aria-pressed="false" title="'+label+'">'+mic+'<span>'+label+'</span></button>'+
+   (submit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</form>';
+ }
+ let cancel=null;
+ function reset(){if(cancel)cancel('');}
+ function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial}){
+   reset();
+   const form=$('voiceForm'),field=$('word'),button=$('mic');
+   const normal=button.innerHTML,submit=form.querySelector('[type="submit"]');
+   const fallback='可点输入框用键盘听写。';
+   if(initial){form.removeAttribute('data-folded');field.value=initial;}
+   field.lang=lang;
+   field.oninput=()=>{reset();note.textContent='';};
+   form.onsubmit=e=>{
+     e.preventDefault();reset();
+     const text=clean(field.value);
+     if(!text){note.textContent='先说出或输入答案吧。';field.focus();return;}
+     field.value=text;
+     if(onSubmit)onSubmit(text);
+     else{field.blur();note.textContent='点「查看答案」自己核对。';}
+   };
+   button.onclick=()=>{
+     if(cancel){cancel('已停止，可以重新说。');return;}
+     form.removeAttribute('data-folded');
+     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+     if(!Recognition||window.isSecureContext===false){
+       note.textContent=(!Recognition?'此浏览器不支持语音识别。':'请打开 HTTPS 网页使用语音。')+fallback;
+       field.focus();return;
+     }
+     beforeStart?.();
+     window.speechSynthesis?.cancel();
+     let recognition,timer;
+     const noSpeech='没听清，请再说一次。';
+     function finish(message,abort=false){
+       if(cancel!==stopNow)return;
+       cancel=null;
+       clearTimeout(timer);
+       button.innerHTML=normal;
+       button.setAttribute('aria-label',button.title);
+       button.setAttribute('aria-pressed','false');
+       note.textContent=message;
+       if(abort)try{recognition?.abort();}catch{}
+     }
+     const stopNow=message=>finish(message,true);
+     cancel=stopNow;
+     button.innerHTML=stop+'<span>停止</span>';
+     button.setAttribute('aria-label','停止语音输入');
+     button.setAttribute('aria-pressed','true');
+     note.textContent='请允许使用麦克风。';
+     try{
+       recognition=new Recognition();
+       recognition.lang=lang;recognition.continuous=false;recognition.interimResults=false;
+       recognition.onstart=()=>{if(cancel===stopNow)note.textContent='正在听，'+instruction;};
+       recognition.onresult=e=>{
+         if(cancel!==stopNow)return;
+         const result=e.results[e.resultIndex||0];
+         if(!result||result.isFinal===false)return;
+         const text=clean(result[0].transcript);
+         if(!text){finish(noSpeech);return;}
+         if(text.length>field.maxLength){finish('听到的内容太长，请简短地再说一次。');return;}
+         field.value=text;
+         finish(submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。');
+       };
+       recognition.onerror=e=>{
+         const message={
+           'not-allowed':'未获麦克风权限，请在浏览器里允许访问。',
+           'service-not-allowed':'语音服务不可用。','audio-capture':'无法使用麦克风，请检查设备。',
+           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',
+           'no-speech':noSpeech,aborted:'已停止。'
+         }[e.error]||'未能识别语音。';
+         finish(message+(e.error==='no-speech'?'':fallback));
+       };
+       recognition.onend=()=>finish(noSpeech);
+       timer=setTimeout(()=>stopNow('已超时，请重新点语音输入。'),20000);
+       recognition.start();
+     }catch{stopNow('语音服务暂不可用。'+fallback);}
+   };
+ }
+ document.addEventListener('click',event=>{
+   if(cancel&&!event.target.closest('#mic'))reset();
+ },true);
+ window.addEventListener('pagehide',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ return {form,connect,reset,choice,chinese,english,compact};
+})();
+
 'use strict';
 const $=id=>document.getElementById(id);
 const {id,title,friend,levels,modes,guide}=Subject;
@@ -367,7 +505,8 @@ function speak(text){
  u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))msg.textContent='未能朗读，请检查设备的英语语音包。';};
  speechSynthesis.speak(u);
 }
-function render(){
+function render(draft=''){
+ Dictation.reset();
  const r=s.round,learn=r.kind==='learn',review=r.kind==='review',n=r.items.length;
  const q=r.items[r.i],done=!q,answered=r.answers[r.i]!=null,ok=answered && r.answers[r.i]===q?.a;
  $('levels').innerHTML=levels.map((a,i)=>'<button data-l="'+i+'" aria-pressed="'+(s.level===i)+'">'+a+'</button>').join('');
@@ -405,7 +544,8 @@ function render(){
          const miss=answered && !ok && v===r.answers[r.i];
          return '<button data-option="'+i+'" '+(answered?'disabled':'')+' class="'+(correct?'right':miss?'miss':'')+'"><b>'+('ABC'[i])+'</b>'+esc(v)+(correct?' ✓':'')+'</button>';
        }).join('')+'</div>';
-     }else if(!answered)html+='<form id="spell"><input maxlength="40" required id="word" aria-label="拼写单词" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">确定</button></form>';
+     }
+     if(!answered)html+=Dictation.form(q.choices?{prompt:'说出答案或选项'}:{open:true,prompt:'输入英文单词',limit:40});
      if(answered)html+='<p class="feedback '+(ok?'yes':'no')+'">'+(ok?'答对了！':'再想一想，试试别的答案吧。')+'</p>';
    }
    if(learn||answered){
@@ -413,8 +553,11 @@ function render(){
        if(english)html+='<div class="explain examples"><strong>'+esc(q.word)+'　'+esc(q.cn)+(wordPrompt?'':voice('word','听单词'))+'</strong>'+esc(q.why)+voice('sentence','听例句')+'</div>';
        else html+='<div class="explain"><strong>'+(math?'分步计算':riddle?'谜底':'答案')+'　'+esc(q.a)+'</strong>'+esc(q.why)+'</div>';
      }
+     if(learn)html+='<div class="speechPair">'+Dictation.form({submit:'',prompt:'说出你的答案'});
      html+='<button class="reveal" data-action="reveal" aria-expanded="'+revealed+'">'+(revealed?'收起答案':'查看答案')+'</button>';
+     if(learn)html+='</div>';
    }
+   if(learn||!answered)html+='<p id="speechNote" role="status"></p>';
    if(english)html+='<div id="voiceMsg" role="status"></div>';
    html+='<div class="nav">';
    if(learn)html+='<button data-action="prev" '+(!r.i?'disabled':'')+'>上一张</button>';
@@ -423,13 +566,25 @@ function render(){
    html+='</div>';
  }
  $('content').innerHTML=html;
- if($('spell'))$('spell').onsubmit=e=>{e.preventDefault();const input=$('word').value.trim().toLowerCase();if(input)answer(input);};
+ if(q&&(learn||!answered)){
+   const inEnglish=english&&q.a===q.word;
+   const instruction=inEnglish?'请说出英文单词。':learn?'请说出你的答案。':'请说出答案，或说“选 A”等。';
+   const note=$('speechNote');
+   Dictation.connect({note,instruction,initial:draft,lang:inEnglish?'en-US':'zh-CN',
+     clean:inEnglish?Dictation.english:Dictation.compact,
+     onSubmit:learn?null:text=>{
+       if(!q.choices){answer(text);return;}
+       const index=Dictation.choice(text,q.choices,math);
+       if(index<0){note.textContent='没有匹配的选项。请说 A、B、C 或点选答案。';return;}
+       answer(q.choices[index]);
+     }});
+ }
  save();
 }
 function answer(v){
  const r=s.round,q=r.items[r.i];
  if(!q || r.answers[r.i]!=null || r.kind==='learn')return;
- hint=false;revealed=false;r.answers[r.i]=v;
+ hint=false;revealed=false;r.answers[r.i]=!q.choices&&v!==q.a?'':v;
  const found=s.wrong.findIndex(x=>key(x)===key(q));
  if(v===q.a){if(found>=0)s.wrong.splice(found,1);}
  else{if(found<0)s.wrong.push(q);if(!r.retry.includes(r.i))r.retry.push(r.i);}
@@ -438,7 +593,8 @@ function answer(v){
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el || el.disabled || el.type==='submit' && el.form)return;
  const {l,m,action,option,say}=el.dataset,r=s.round;
- if(say){speak(r.items[r.i][say]);return;}
+ if(el.id==='mic')return;
+ if(say){Dictation.reset();speak(r.items[r.i][say]);return;}
  if(english)window.speechSynthesis?.cancel();
  if(l!=null || m!=null){
    if(l!=null)s.level=+l;if(m!=null)s.mode=+m;
@@ -448,7 +604,7 @@ document.addEventListener('click',e=>{
  if(action==='next' || action==='prev'){r.i+=action==='prev'?-1:1;hint=false;revealed=false;render();}
  if(action==='retry'){r.answers.pop();hint=false;revealed=false;render();}
  if(action==='hint'){hint=true;render();}
- if(action==='reveal'){revealed=!revealed;hint=false;render();}
+ if(action==='reveal'){revealed=!revealed;hint=false;render($('word')?.value);}
  if(action==='learn' || action==='practice')start(action);
  if(action==='review' && s.wrong.length)start('review',s.wrong);
 });
