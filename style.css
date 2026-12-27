@@ -4,11 +4,12 @@
   --gold:#b38b50;
   --pine:#1d4d43;
   --paper:radial-gradient(ellipse at 55% 75%,#fffcf2,#f9edd4 62%,#ead2a5);
-  --unit:min(14.5vw,26svh,264px);
+  --unit:min(14.5vw,25.4svh,264px);
   font:16px/1.5 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif;
   color:#39281a;background:#fce5c9;
 }
 body{margin:0}
+body:has(#lobby[hidden]){overflow:hidden}
 [hidden]{display:none!important}
 button{border:0;color:inherit;background:none;font:inherit;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #298674;outline-offset:4px}
@@ -84,32 +85,79 @@ h3{font-size:.95rem;color:#7c5b33;margin:1.3em 0 .4em}
 .row .art{width:48px;border-radius:7px;flex:none}
 .row small{display:block;color:#765f44;margin-top:2px}
 .row svg{margin-left:auto;width:18px;height:18px;flex:none}
-#play,iframe{display:block;position:fixed;inset:0;z-index:1;width:100%;height:100%;border:0}
-#play{background:#f8e6cc}
-@media(max-width:1050px) and (min-width:821px){:root{--unit:14.5vw}#saves{padding:8px 12px;font-size:14px}}
-@media(max-height:600px) and (min-width:821px){:root{--unit:min(14.5vw,148px)}.name:before,.name:after{display:none}}
-@media(max-width:820px){
-  :root{--unit:min(43vw,246px)}
-  #scene{object-fit:cover;object-position:8% center}
-  #lobby{padding:30px 0 40px}
-  #games,#games.studyList,#games.chessList{--unit:min(43vw,235px);grid-template-columns:repeat(2,var(--unit));gap:20px 4vw}
-  #games.all .card:last-child,#games.chessList .card:last-child{grid-column:1/-1;width:var(--unit);justify-self:center}
-  #tabs button{padding:6px clamp(10px,4vw,22px)}
-  header{justify-content:space-between;width:calc(var(--unit)*2 + 4vw);min-width:0;margin-bottom:16px}
-  h1{font-size:clamp(32px,9.4vw,54px);letter-spacing:.045em;gap:.06em}
-  .flourish{display:none}
-  #saves{position:static;padding:8px 11px;font-size:14px;gap:5px}
-  #saves svg{width:18px;height:18px}
-  .card{padding:clamp(9px,2.5vw,14px) clamp(9px,2.5vw,14px) calc(var(--unit)*.091);border-radius:14px}
-  .start{padding:9px 0;font-size:clamp(14px,3.8vw,18px);width:95%}
-  .name{font-size:clamp(18px,5.52vw,31px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#play{position:fixed;max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:#f8e6cc;z-index:1}
+iframe{display:block;position:absolute;inset:0;width:100%;height:100%;border:0}
+#lobby{padding-top:max(2.3svh,env(safe-area-inset-top));padding-bottom:max(3.5svh,env(safe-area-inset-bottom))}
+#tabs button,#saves{min-height:40px}
+dialog{overscroll-behavior:contain}
+@media(hover:none){.card{transition:none}}
+
+/* Tablets in portrait have room for four cards per row. */
+@media(max-width:820px),(orientation:portrait) and (max-width:1100px){
+  #scene{object-fit:cover;object-position:16% center}
+  #lobby{--usable:min(calc(100% - 36px),940px);padding: max(18px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+  header{width:var(--usable);margin-bottom:clamp(12px,2svh,24px)}
+  h1{font-size:clamp(36px,6vw,56px)}
+  #saves{gap:5px;padding:8px 12px;font-size:15px}
+  #tabs{margin-bottom:clamp(14px,2.2svh,26px)}
+  #tabs button{font-size:17px;padding:8px 25px}
+  #games.all,#games.studyList,#games.chessList{--unit:clamp(120px,21.3vw,230px);--x:clamp(10px,2vw,18px);
+    width:var(--usable);display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2.1svh,24px) var(--x)}
+  #games:is(.all,.studyList,.chessList) .card{width:auto;flex:0 0 calc((100% - 3 * var(--x))/4);min-width:0}
+  #games.studyList{width:min(78%,640px)}
+  #games.studyList .card{--unit:min(34vw,274px);flex-basis:calc((100% - var(--x))/2)}
   .name:before,.name:after{display:none}
-  .row{font-size:14px;gap:9px}
+  .start{font-size:clamp(14px,2vw,18px);min-height:38px}
 }
-@media(max-width:355px){
+@media(max-width:599px),(orientation:landscape) and (max-height:540px){
+  #lobby{--usable:calc(100% - 24px);--x:clamp(8px,2.5vw,13px);padding:max(16px,env(safe-area-inset-top)) 0 max(22px,env(safe-area-inset-bottom))}
+  header{justify-content:space-between;width:var(--usable);margin-bottom:12px}
+  h1{font-size:clamp(28px,8.9vw,42px);gap:.06em;letter-spacing:.04em}
+  .flourish{display:none}
+  #saves{position:static;gap:5px;padding:6px 10px;font-size:14px}
+  #saves svg{width:18px;height:18px}
+  #tabs{width:min(var(--usable),415px);margin-bottom:15px}
+  #tabs button{font-size:15px;padding:5px 0;min-height:38px;flex:1.15}
+  #tabs button:first-child{flex:.78}
+  #games.all,#games.studyList,#games.chessList{--x:clamp(8px,2.5vw,13px);--unit:29vw;gap:clamp(12px,1.9svh,19px) var(--x);width:var(--usable)}
+  #games:is(.all,.chessList) .card{flex:0 0 calc((100% - 2 * var(--x))/3)}
+  .card{padding:clamp(6px,1.75vw,10px);border-radius:13px;box-shadow:inset 0 0 0 1.5px #deb270,inset 0 0 0 3px #fff8e2,inset 0 0 0 4px #b8813b9e,0 2px #b68348,0 4px #744621,0 7px 12px #42281438}
+  .cover{border-radius:8px;aspect-ratio:1.04;box-shadow:0 0 0 1px #946634,0 0 0 2px #f7ddaa}
+  .cover .art{margin-top:-1.8%}
+  .name{padding:9px 0 3px;letter-spacing:0;white-space:nowrap;font-size:clamp(14px,4.1vw,22px)}
   .name:before,.name:after{display:none}
-  #saves{font-size:13px;padding:7px}
-  .start{gap:.1em}
+  .card .start{display:none}
+  .card.resume .start{display:flex;position:absolute;left:4px;top:5px;border-radius:7px 3px 7px 2px;font-size:11px;min-height:0;width:auto;gap:0;letter-spacing:0;padding:2px 6px}
+  .start:before,.start svg{display:none}
+  #games.studyList .name{font-size:clamp(18px,5vw,26px);padding-block:11px 6px}
+  .row{font-size:14px;gap:9px}
+  .paper{padding-inline:14px}
+}
+@media(max-width:599px) and (max-height:740px){
+  #games.all .cover,#games.chessList .cover{aspect-ratio:1.25}
+  #games.all .cover .art,#games.chessList .cover .art{margin-top:-9%}
+  #lobby{padding-block:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom))}
+  .name{padding-top:7px}
+  header{margin-bottom:8px}
+  #tabs{margin-bottom:12px}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:550px){
+  #lobby{--usable:min(calc(100% - max(28px,env(safe-area-inset-left) * 2 + 12px)),1080px);padding-block:max(7px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));justify-content:center}
+  header{margin:0 0 10px;height:42px}
+  h1{font-size:clamp(24px,4vw,34px)}
+  #tabs{margin:-52px 0 10px;width:clamp(240px,43vw,360px);z-index:1;padding:2px}
+  #tabs button{font-size:14px;min-height:36px}
+  #saves{min-height:36px;font-size:13px}
+  #games.all,#games.studyList,#games.chessList{--x:clamp(7px,1.45vw,15px);--unit:14vw;display:flex;flex-wrap:wrap;justify-content:center;width:min(var(--usable),202svh);gap:12px var(--x)}
+  #games.all .card{flex:0 0 calc((100% - 5 * var(--x))/6)}
+  #games:is(.studyList,.chessList) .card{flex:0 0 calc((100% - 3 * var(--x))/4)}
+  #games.chessList{width:min(var(--usable),140svh)}
+  .card{padding:6px}
+  #games .card .cover{aspect-ratio:1.14}
+  #games .card .cover .art{margin-top:-6%}
+  #games .name{font-size:clamp(13px,2.1vw,18px);padding:6px 0 2px}
+  #games.studyList .name{font-size:clamp(16px,2.65vw,22px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

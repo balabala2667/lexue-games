@@ -88,7 +88,7 @@ function record(id){
 }
 function card(id){
   const data=record(id),name=pages[id].title;
-  return '<button class="card '+id+'" data-open="'+id+'"><span class="cover"><span class="art"></span></span>'+
+  return '<button class="card '+id+(data?' resume':'')+'" data-open="'+id+'"><span class="cover"><span class="art"></span></span>'+
     '<span class="name">'+name+'</span><span class="start">'+(studies.includes(id)?(data?'继续学习':'开始学习'):(data?(id==='landlord'?(data.stage==='end'?'查看结果':'继续打牌'):'继续对弈'):'进入游戏'))+arrow+'</span></button>';
 }
 function row(id){
