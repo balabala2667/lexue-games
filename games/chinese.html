@@ -259,6 +259,15 @@ main,article,aside,.layout,#content,.top,#spell,.meaning,#levels,#modes{min-widt
   aside{gap:6px}
   .done{gap:12px}
 }
+.reveal{border:1px dashed var(--c);color:var(--deep);background:var(--tint);padding:8px 22px;min-height:44px;font-size:16px}
+.reveal[aria-expanded=true]{padding:5px 15px;min-height:38px;background:#fffaf0}
+.feedback{font-size:16px;font-weight:600;line-height:1.5;border-radius:10px;width:100%;text-align:center;padding:6px 10px}
+@media(max-height:730px),(max-width:570px){
+ .answers button{min-height:42px;padding:5px 9px}
+ #content:has(.feedback){gap:8px}
+ .examples strong .listen{margin-left:4px}
+ .feedback{font-size:14px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -329,7 +338,7 @@ function shuffle(list){
  return out;
 }
 const fresh=()=>({level:0,mode:0,wrong:[],round:null});
-let s=fresh(),hint=false;
+let s=fresh(),hint=false,revealed=false;
 try{
  const old=JSON.parse(parent.gameStore.getItem(saveName));
  if(old && levels[old.level] && modes[old.mode] && old.round?.items?.length)s=old;
@@ -340,7 +349,7 @@ function start(kind,items){
  let list=items||questions(s.level,s.mode);
  if(kind!=='learn')list=shuffle(list).slice(0,10);
  s.round={kind,i:0,items:list.map(q=>({...q,choices:q.choices?shuffle(q.choices):null})),answers:[],retry:[]};
- hint=false;render();
+ hint=false;revealed=false;render();
 }
 function speak(text){
  const msg=$('voiceMsg');
@@ -376,28 +385,30 @@ function render(){
      '<div class="nav">'+(s.wrong.length?'<button data-action="review">复习错题</button>':'')+
      '<button data-action="practice" class="primary">'+(learn?'开始练习':'再练一组')+'</button></div></div>';
  }else{
-   const show=(learn && !riddle) || answered || hint;
    const voice=(what,caption)=>'<button data-say="'+what+'" class="listen">'+
       '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>'+caption+'</button>';
    if(q.text)html+='<div class="passage">'+esc(q.text)+'</div>';
-   if(english && (learn || q.q!==q.word+' 是什么意思？'))html+='<div class="pic">'+esc(q.pic)+'</div>';
-   if(english && learn){
-      html+='<h2 lang="en" class="word">'+esc(q.word)+'</h2><div class="meaning">'+esc(q.cn)+voice('word','听单词')+'</div>'+
-        '<div class="explain examples">'+esc(q.why)+voice('sentence','听例句')+'</div>';
-   }else{
-      html+='<h2>'+esc(q.q)+'</h2>';
-      if(english)html+=voice('word','听单词');
-      if(learn){
-        if(riddle && !hint)html+='<p class="clue">小提示　'+esc(q.hint)+'</p><button class="primary" data-action="hint">看看答案</button>';
-        if(show)html+='<div class="explain"><strong>'+(math?'分步计算':riddle?'谜底':'答案')+'　'+esc(q.a)+'</strong>'+esc(q.why)+'</div>';
-      }else{
-        if(q.hint && !answered)html+=hint?'<p class="clue">'+esc(q.hint)+'</p>':'<button class="small" data-action="hint">给我一点提示</button>';
-        if(q.choices){
-          html+='<div class="answers">'+q.choices.map((v,i)=>'<button data-option="'+i+'" '+(answered?'disabled':'')+' class="'+
-             (!answered?'':v===q.a?'right':v===r.answers[r.i]?'miss':'')+'"><b>'+('ABC'[i])+'</b>'+esc(v)+(answered && v===q.a?' ✓':'')+'</button>').join('')+'</div>';
-        }else if(!answered)html+='<form id="spell"><input maxlength="40" required id="word" aria-label="拼写单词" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">确定</button></form>';
-        if(answered)html+='<div class="explain '+(ok?'yes':'no')+'"><strong>'+(ok?'答对了！':'再看看，正确答案是 '+esc(q.a))+'</strong>'+esc(q.why)+(q.sentence?voice('sentence','听例句'):'')+'</div>';
-      }
+   const wordPrompt=english && q.q===q.word+' 是什么意思？';
+   if(english && !wordPrompt)html+='<div class="pic">'+esc(q.pic)+'</div>';
+   html+='<h2>'+esc(q.q)+'</h2>';
+   if(wordPrompt)html+=voice('word','听单词');
+   if(q.hint && !answered && !revealed)html+=hint?'<p class="clue">'+esc(q.hint)+'</p>':'<button class="small" data-action="hint">给我一点提示</button>';
+   if(!learn){
+     if(q.choices){
+       html+='<div class="answers">'+q.choices.map((v,i)=>{
+         const correct=revealed && v===q.a;
+         const miss=answered && !ok && v===r.answers[r.i];
+         return '<button data-option="'+i+'" '+(answered?'disabled':'')+' class="'+(correct?'right':miss?'miss':'')+'"><b>'+('ABC'[i])+'</b>'+esc(v)+(correct?' ✓':'')+'</button>';
+       }).join('')+'</div>';
+     }else if(!answered)html+='<form id="spell"><input maxlength="40" required id="word" aria-label="拼写单词" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">确定</button></form>';
+     if(answered)html+='<p class="feedback '+(ok?'yes':'no')+'">'+(ok?'答对了！':'再想一想，试试别的答案吧。')+'</p>';
+   }
+   if(learn||answered){
+     if(revealed){
+       if(english)html+='<div class="explain examples"><strong>'+esc(q.word)+'　'+esc(q.cn)+(wordPrompt?'':voice('word','听单词'))+'</strong>'+esc(q.why)+voice('sentence','听例句')+'</div>';
+       else html+='<div class="explain"><strong>'+(math?'分步计算':riddle?'谜底':'答案')+'　'+esc(q.a)+'</strong>'+esc(q.why)+'</div>';
+     }
+     html+='<button class="reveal" data-action="reveal" aria-expanded="'+revealed+'">'+(revealed?'收起答案':'查看答案')+'</button>';
    }
    if(english)html+='<div id="voiceMsg" role="status"></div>';
    html+='<div class="nav">';
@@ -413,7 +424,7 @@ function render(){
 function answer(v){
  const r=s.round,q=r.items[r.i];
  if(!q || r.answers[r.i]!=null || r.kind==='learn')return;
- r.answers[r.i]=v;
+ hint=false;revealed=false;r.answers[r.i]=v;
  const found=s.wrong.findIndex(x=>key(x)===key(q));
  if(v===q.a){if(found>=0)s.wrong.splice(found,1);}
  else{if(found<0)s.wrong.push(q);if(!r.retry.includes(r.i))r.retry.push(r.i);}
@@ -429,9 +440,10 @@ document.addEventListener('click',e=>{
    start(r.kind==='practice'?'practice':'learn');return;
  }
  if(option!=null){answer(r.items[r.i].choices[+option]);return;}
- if(action==='next' || action==='prev'){r.i+=action==='prev'?-1:1;hint=false;render();}
- if(action==='retry'){r.answers.pop();hint=false;render();}
+ if(action==='next' || action==='prev'){r.i+=action==='prev'?-1:1;hint=false;revealed=false;render();}
+ if(action==='retry'){r.answers.pop();hint=false;revealed=false;render();}
  if(action==='hint'){hint=true;render();}
+ if(action==='reveal'){revealed=!revealed;hint=false;render();}
  if(action==='learn' || action==='practice')start(action);
  if(action==='review' && s.wrong.length)start('review',s.wrong);
 });

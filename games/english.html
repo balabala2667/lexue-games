@@ -259,6 +259,15 @@ main,article,aside,.layout,#content,.top,#spell,.meaning,#levels,#modes{min-widt
   aside{gap:6px}
   .done{gap:12px}
 }
+.reveal{border:1px dashed var(--c);color:var(--deep);background:var(--tint);padding:8px 22px;min-height:44px;font-size:16px}
+.reveal[aria-expanded=true]{padding:5px 15px;min-height:38px;background:#fffaf0}
+.feedback{font-size:16px;font-weight:600;line-height:1.5;border-radius:10px;width:100%;text-align:center;padding:6px 10px}
+@media(max-height:730px),(max-width:570px){
+ .answers button{min-height:42px;padding:5px 9px}
+ #content:has(.feedback){gap:8px}
+ .examples strong .listen{margin-left:4px}
+ .feedback{font-size:14px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -306,9 +315,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     "拼写单词"
   ],
   "guide": [
-    "先看图，再听单词。试着跟读两遍。",
+    "先看图说单词，再对照答案跟读。",
     "读一读英文单词，想一想它的意思。",
-    "先跟读，再遮住单词，试着自己拼出来。"
+    "试着独立拼写，再打开答案检查。"
   ]
 };
 const bank=[[["🐱","cat","猫","My cat is sleeping.","我的猫在睡觉。"],["🐶","dog","狗","The dog can run.","小狗会跑。"],["🐟","fish","鱼","I see a fish.","我看到一条鱼。"],["🐦","bird","鸟","A bird is in the tree.","一只鸟在树上。"],["🐰","rabbit","兔子","My rabbit is white.","我的兔子是白色的。"],["🐘","elephant","大象","The elephant is big.","大象很大。"],["🐯","tiger","老虎","The tiger can swim.","老虎会游泳。"],["🐼","panda","熊猫","The panda eats bamboo.","熊猫吃竹子。"],["🦆","duck","鸭子","A duck is on the lake.","湖上有一只鸭子。"],["🐒","monkey","猴子","The monkey likes bananas.","猴子喜欢香蕉。"]],[["🍎","apple","苹果","I have an apple.","我有一个苹果。"],["🍌","banana","香蕉","This banana is yellow.","这根香蕉是黄色的。"],["🍞","bread","面包","I eat bread for breakfast.","我早餐吃面包。"],["🥛","milk","牛奶","I drink milk every day.","我每天喝牛奶。"],["🥚","egg","鸡蛋","Would you like an egg?","你想要一个鸡蛋吗？"],["🍚","rice","米饭","We have rice for lunch.","我们午餐吃米饭。"],["🥕","carrot","胡萝卜","The carrot is orange.","胡萝卜是橙色的。"],["🍇","grape","葡萄","This grape is sweet.","这颗葡萄很甜。"],["🍰","cake","蛋糕","Let's share the cake.","我们分着吃蛋糕吧。"],["🍉","watermelon","西瓜","This watermelon is big.","这个西瓜很大。"]],[["📖","book","书","Open your book, please.","请打开书。"],["✏️","pencil","铅笔","May I use your pencil?","我能用你的铅笔吗？"],["📏","ruler","尺子","My ruler is long.","我的尺子很长。"],["🎒","schoolbag","书包","My schoolbag is blue.","我的书包是蓝色的。"],["🏫","school","学校","I walk to school.","我步行去学校。"],["🖊️","pen","钢笔","Is this your pen?","这是你的钢笔吗？"],["👩‍🏫","teacher","老师","Our teacher is kind.","我们的老师很亲切。"],["🪑","chair","椅子","Sit on the chair.","坐在椅子上。"],["🕒","clock","钟","Look at the clock.","看看钟。"],["✂️","scissors","剪刀","These are my scissors.","这是我的剪刀。"]],[["☀️","sun","太阳","The sun is warm.","阳光很温暖。"],["🌙","moon","月亮","The moon is bright.","月亮很明亮。"],["⭐","star","星星","I see a star.","我看见一颗星星。"],["🌳","tree","树","This tree is tall.","这棵树很高。"],["🌸","flower","花","The flower is pink.","这朵花是粉色的。"],["☁️","cloud","云","A cloud looks like a sheep.","有朵云像一只羊。"],["🌧️","rain","雨","I like the sound of rain.","我喜欢雨声。"],["❄️","snow","雪","We play in the snow.","我们在雪地里玩。"],["🌈","rainbow","彩虹","Look at the rainbow!","快看彩虹！"],["⛰️","mountain","山","We climb the mountain.","我们去爬山。"]],[["🔴","red","红色","The apple is red.","苹果是红色的。"],["🔵","blue","蓝色","The sky is blue.","天空是蓝色的。"],["🟢","green","绿色","The grass is green.","草是绿色的。"],["🟡","yellow","黄色","The sun looks yellow.","太阳看起来是黄色的。"],["⚫","black","黑色","My shoes are black.","我的鞋是黑色的。"],["⚪","white","白色","Snow is white.","雪是白色的。"],["🟣","purple","紫色","I like purple flowers.","我喜欢紫色的花。"],["🟠","orange","橙色","My bag is orange.","我的包是橙色的。"],["🟤","brown","棕色","The bear is brown.","熊是棕色的。"],["🩷","pink","粉色","Her hat is pink.","她的帽子是粉色的。"]],[["🏃","run","跑","I can run fast.","我跑得快。"],["🏊","swim","游泳","Can you swim?","你会游泳吗？"],["📚","read","阅读","I read every day.","我每天阅读。"],["📝","write","写","Please write your name.","请写下你的名字。"],["🎤","sing","唱歌","We sing together.","我们一起唱歌。"],["💃","dance","跳舞","She likes to dance.","她喜欢跳舞。"],["😴","sleep","睡觉","I sleep well at night.","我晚上睡得很好。"],["🎨","draw","画画","Let's draw a cat.","我们来画一只猫吧。"],["🚶","walk","走路","We walk to the park.","我们走路去公园。"],["👂","listen","听","Listen to the music.","听音乐。"]]];
@@ -334,7 +343,7 @@ function shuffle(list){
  return out;
 }
 const fresh=()=>({level:0,mode:0,wrong:[],round:null});
-let s=fresh(),hint=false;
+let s=fresh(),hint=false,revealed=false;
 try{
  const old=JSON.parse(parent.gameStore.getItem(saveName));
  if(old && levels[old.level] && modes[old.mode] && old.round?.items?.length)s=old;
@@ -345,7 +354,7 @@ function start(kind,items){
  let list=items||questions(s.level,s.mode);
  if(kind!=='learn')list=shuffle(list).slice(0,10);
  s.round={kind,i:0,items:list.map(q=>({...q,choices:q.choices?shuffle(q.choices):null})),answers:[],retry:[]};
- hint=false;render();
+ hint=false;revealed=false;render();
 }
 function speak(text){
  const msg=$('voiceMsg');
@@ -381,28 +390,30 @@ function render(){
      '<div class="nav">'+(s.wrong.length?'<button data-action="review">复习错题</button>':'')+
      '<button data-action="practice" class="primary">'+(learn?'开始练习':'再练一组')+'</button></div></div>';
  }else{
-   const show=(learn && !riddle) || answered || hint;
    const voice=(what,caption)=>'<button data-say="'+what+'" class="listen">'+
       '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg>'+caption+'</button>';
    if(q.text)html+='<div class="passage">'+esc(q.text)+'</div>';
-   if(english && (learn || q.q!==q.word+' 是什么意思？'))html+='<div class="pic">'+esc(q.pic)+'</div>';
-   if(english && learn){
-      html+='<h2 lang="en" class="word">'+esc(q.word)+'</h2><div class="meaning">'+esc(q.cn)+voice('word','听单词')+'</div>'+
-        '<div class="explain examples">'+esc(q.why)+voice('sentence','听例句')+'</div>';
-   }else{
-      html+='<h2>'+esc(q.q)+'</h2>';
-      if(english)html+=voice('word','听单词');
-      if(learn){
-        if(riddle && !hint)html+='<p class="clue">小提示　'+esc(q.hint)+'</p><button class="primary" data-action="hint">看看答案</button>';
-        if(show)html+='<div class="explain"><strong>'+(math?'分步计算':riddle?'谜底':'答案')+'　'+esc(q.a)+'</strong>'+esc(q.why)+'</div>';
-      }else{
-        if(q.hint && !answered)html+=hint?'<p class="clue">'+esc(q.hint)+'</p>':'<button class="small" data-action="hint">给我一点提示</button>';
-        if(q.choices){
-          html+='<div class="answers">'+q.choices.map((v,i)=>'<button data-option="'+i+'" '+(answered?'disabled':'')+' class="'+
-             (!answered?'':v===q.a?'right':v===r.answers[r.i]?'miss':'')+'"><b>'+('ABC'[i])+'</b>'+esc(v)+(answered && v===q.a?' ✓':'')+'</button>').join('')+'</div>';
-        }else if(!answered)html+='<form id="spell"><input maxlength="40" required id="word" aria-label="拼写单词" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">确定</button></form>';
-        if(answered)html+='<div class="explain '+(ok?'yes':'no')+'"><strong>'+(ok?'答对了！':'再看看，正确答案是 '+esc(q.a))+'</strong>'+esc(q.why)+(q.sentence?voice('sentence','听例句'):'')+'</div>';
-      }
+   const wordPrompt=english && q.q===q.word+' 是什么意思？';
+   if(english && !wordPrompt)html+='<div class="pic">'+esc(q.pic)+'</div>';
+   html+='<h2>'+esc(q.q)+'</h2>';
+   if(wordPrompt)html+=voice('word','听单词');
+   if(q.hint && !answered && !revealed)html+=hint?'<p class="clue">'+esc(q.hint)+'</p>':'<button class="small" data-action="hint">给我一点提示</button>';
+   if(!learn){
+     if(q.choices){
+       html+='<div class="answers">'+q.choices.map((v,i)=>{
+         const correct=revealed && v===q.a;
+         const miss=answered && !ok && v===r.answers[r.i];
+         return '<button data-option="'+i+'" '+(answered?'disabled':'')+' class="'+(correct?'right':miss?'miss':'')+'"><b>'+('ABC'[i])+'</b>'+esc(v)+(correct?' ✓':'')+'</button>';
+       }).join('')+'</div>';
+     }else if(!answered)html+='<form id="spell"><input maxlength="40" required id="word" aria-label="拼写单词" placeholder="输入英文单词" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary">确定</button></form>';
+     if(answered)html+='<p class="feedback '+(ok?'yes':'no')+'">'+(ok?'答对了！':'再想一想，试试别的答案吧。')+'</p>';
+   }
+   if(learn||answered){
+     if(revealed){
+       if(english)html+='<div class="explain examples"><strong>'+esc(q.word)+'　'+esc(q.cn)+(wordPrompt?'':voice('word','听单词'))+'</strong>'+esc(q.why)+voice('sentence','听例句')+'</div>';
+       else html+='<div class="explain"><strong>'+(math?'分步计算':riddle?'谜底':'答案')+'　'+esc(q.a)+'</strong>'+esc(q.why)+'</div>';
+     }
+     html+='<button class="reveal" data-action="reveal" aria-expanded="'+revealed+'">'+(revealed?'收起答案':'查看答案')+'</button>';
    }
    if(english)html+='<div id="voiceMsg" role="status"></div>';
    html+='<div class="nav">';
@@ -418,7 +429,7 @@ function render(){
 function answer(v){
  const r=s.round,q=r.items[r.i];
  if(!q || r.answers[r.i]!=null || r.kind==='learn')return;
- r.answers[r.i]=v;
+ hint=false;revealed=false;r.answers[r.i]=v;
  const found=s.wrong.findIndex(x=>key(x)===key(q));
  if(v===q.a){if(found>=0)s.wrong.splice(found,1);}
  else{if(found<0)s.wrong.push(q);if(!r.retry.includes(r.i))r.retry.push(r.i);}
@@ -434,9 +445,10 @@ document.addEventListener('click',e=>{
    start(r.kind==='practice'?'practice':'learn');return;
  }
  if(option!=null){answer(r.items[r.i].choices[+option]);return;}
- if(action==='next' || action==='prev'){r.i+=action==='prev'?-1:1;hint=false;render();}
- if(action==='retry'){r.answers.pop();hint=false;render();}
+ if(action==='next' || action==='prev'){r.i+=action==='prev'?-1:1;hint=false;revealed=false;render();}
+ if(action==='retry'){r.answers.pop();hint=false;revealed=false;render();}
  if(action==='hint'){hint=true;render();}
+ if(action==='reveal'){revealed=!revealed;hint=false;render();}
  if(action==='learn' || action==='practice')start(action);
  if(action==='review' && s.wrong.length)start('review',s.wrong);
 });

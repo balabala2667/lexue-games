@@ -112,6 +112,27 @@ button.verse{border-bottom:1px dashed #b49569;border-radius:0;color:var(--dark)}
  .verse{line-height:1.23;min-height:22px}
  #note{font-size:12px}
 }
+@media(orientation:landscape) and (min-width:550px) and (max-height:660px){
+ #content:has(.answers){grid-template-columns:minmax(0,1fr) minmax(0,.9fr);column-gap:8px}
+ #content:has(.answers) h2,#content:has(.answers) .author{grid-column:1/-1}
+ .answers{gap:5px}
+ .answers button{font-size:clamp(13px,2.15vw,17px);padding-inline:4px}
+}
+@media(orientation:portrait) and (max-width:599px) and (max-height:760px){
+ main{margin:7px auto 15px}header{margin-bottom:8px}
+ aside{padding:10px;gap:6px}
+ article{padding:12px;gap:7px;min-height:0}
+ article:has(.answers) .verse{font-size:21px;line-height:1.4}
+ #content{gap:6px}
+ .answers{gap:5px}
+ .answers button{min-height:37px}
+ #note{font-size:13px}
+ .layout{gap:11px}
+}
+@media(orientation:portrait) and (max-width:370px){
+ .verse{font-size:20px}
+ article .line button{font-size:14px;padding-inline:6px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -189,12 +210,14 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
 });
 
-const old=load(),s=poems[old?.i]?old:{i:0,known:[],mode:0,started:false};
-let shown=new Set(),gap=1,options=[],solved=false;
+const old=load(),s=poems[old?.i]?old:{i:0,known:[],mode:1,started:false};
+// Visibility is temporary. Always reopen a poem with its text covered.
+if(s.mode===0)s.mode=1;
+let shown=new Set(),gap=1,options=[],solved=false,revealed=false;
 const current=()=>poems[s.i];
 const verse=v=>v.slice(0,-1);
 function question(){
- const lines=current().lines;gap=(gap+lines.length)%lines.length;solved=false;
+ const lines=current().lines;gap=(gap+lines.length)%lines.length;solved=false;revealed=false;
  const answer=verse(lines[gap]);
  const others=shuffled(poems.flatMap(p=>p.lines.map(verse)).filter(v=>v.length===answer.length && !lines.map(verse).includes(v)));
  options=shuffled([answer,...new Set(others)].slice(0,3));
@@ -209,26 +232,28 @@ function render(note){
  $('tally').textContent='已背会 '+s.known.length+' / '+poems.length;
  $('tabs').innerHTML=['读原文','遮字背','补诗句'].map((name,i)=>'<button data-act="mode'+i+'" aria-pressed="'+(i===s.mode)+'">'+name+'</button>').join('');
  const rows=p.lines.map((l,i)=>{
-   if(s.mode===1)return btn('line'+i,shown.has(i)?l:l[0]+'·'.repeat(Math.max(1,l.length-2))+l.at(-1),'verse');
-   if(s.mode===2&&i===gap&&!solved)return '<div class="verse emptyLine">'+'＿'.repeat(l.length-1)+l.at(-1)+'</div>';
+   if(s.mode===1)return btn('line'+i,shown.has(i)?l:'第'+(i+1)+'句　•••••','verse');
+   if(s.mode===2&&i===gap&&!revealed)return '<div class="verse emptyLine">'+'＿'.repeat(l.length-1)+l.at(-1)+'</div>';
    return '<div class="verse">'+l+'</div>';
  }).join('');
  const bottom=s.mode===2?(solved?btn('again','再补一句','primary'):'<div class="answers">'+options.map((a,i)=>btn('pick'+i,a)).join('')+'</div>'):s.mode===1?btn('reveal',shown.size===p.lines.length?'重新遮住':'显示全诗'):'';
  $('content').innerHTML='<h2>'+p.name+'</h2><div class="author">'+p.dynasty+' · '+p.author+'</div><div class="poem">'+rows+'</div>'+bottom;
- $('note').textContent=note||['先读两遍，试着记住每句的开头。','先背一遍，点诗句就能对照原文。','选出横线上缺少的诗句。'][s.mode];
+ $('speak').textContent=s.mode===2?(revealed?'收起答案':'查看答案'):'听朗读';
+ $('note').textContent=note||['先读两遍，试着记住每句的开头。','试着背一背，点每行可单独查看。','选出横线上缺少的诗句。'][s.mode];
  save(s);
 }
 function stopVoice(){window.speechSynthesis?.cancel();$('speak').textContent='听朗读';}
-function selectPoem(i){stopVoice();s.i=(i+poems.length)%poems.length;s.started=true;shown.clear();gap=1;question();render();}
+function selectPoem(i){stopVoice();if(s.mode===0)s.mode=1;s.i=(i+poems.length)%poems.length;s.started=true;shown.clear();gap=1;question();render();}
 $('group').onchange=e=>selectPoem(10*e.target.selectedIndex);
 $('poem').onchange=e=>selectPoem(10*Math.floor(s.i/10)+e.target.selectedIndex);
 $('known').onclick=()=>{s.started=true;if(s.known.includes(s.i))s.known=s.known.filter(i=>i!==s.i);else s.known.push(s.i);render(s.known.includes(s.i)?'这首诗已记入背诵进度。':'已标为待复习。');};
 $('speak').onclick=()=>{
+ if(s.mode===2){revealed=!revealed;render(revealed?'对照原文，再背一遍吧。':solved?'补对了！可以再补一句。':'');return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('note').textContent='设备暂不支持朗读，可以自己大声读。';return;}
  if($('speak').textContent==='停止'){stopVoice();return;}
  const p=current(),u=new SpeechSynthesisUtterance([p.name,p.author,...p.lines].join('。').replace(/[，。？]。/g,'。'));
  u.rate=.8;u.lang='zh-CN';u.voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang==='zh-CN')||null;
- $('speak').textContent='停止';u.onend=()=>{$('speak').textContent='听朗读';};
+ $('speak').textContent='停止';u.onend=()=>{if(s.mode!==2)$('speak').textContent='听朗读';};
  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))$('note').textContent='未能朗读，请检查设备的中文语音包。';u.onend();};
  speechSynthesis.speak(u);
 };
@@ -242,8 +267,9 @@ function act(a){
  if(a.startsWith('line')){let i=+a.slice(4);if(!shown.delete(i))shown.add(i);}
  if(a==='reveal')shown=shown.size===current().lines.length?new Set():new Set(current().lines.map((_,i)=>i));
  if(a.startsWith('pick')){
-   if(options[+a.at(-1)]!==verse(current().lines[gap])){$('note').textContent='再想想，句首是“'+current().lines[gap][0]+'”。';return;}
-   solved=true;render('补对了！把整首诗再背一遍吧。');return;
+   revealed=false;
+   if(options[+a.at(-1)]!==verse(current().lines[gap])){render('再想一想，试试别的诗句。');return;}
+   solved=true;render('补对了！可以再补一句。');return;
  }
  if(a==='again'){gap++;question();}
  render();
