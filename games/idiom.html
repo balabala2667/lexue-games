@@ -1,0 +1,422 @@
+<!doctype html><html lang="zh-CN">
+<head><script>if(self===top)location.replace("../#idiom");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成语接龙 · 乐学</title><style>*{box-sizing:border-box}
+:root{--brush:KaiTi,STKaiti,"Kaiti SC","楷体","Songti SC",serif;--tone:#18604f;--dark:#103f36;--lite:#e0f1e6;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color:#3e2c1e;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;background:#f8e5cd}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#ffeab624,#ffedcc55),url(art/clouds.webp) center/cover;z-index:-1}
+main{margin:22px auto 29px;width:min(96%,1000px);min-width:0}
+header,.tools,.row,.line,button{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{margin-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(32px,5.8svh,54px)/1.1 var(--brush);text-shadow:0 1px #fff6da,0 0 16px #fffef3,0 0 30px #fff1cc;white-space:nowrap}
+h2{font:bold clamp(24px,3.7vw,37px)/1.3 var(--brush)}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{background:linear-gradient(#fffef7,#f8e6c4);border:1px solid #bf985c;border-radius:10px;min-height:44px;padding:7px 15px;cursor:pointer;font-weight:600;justify-content:center;touch-action:manipulation;box-shadow:0 2px 4px #664c1f1a;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:translateY(1px)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.05);border-color:var(--tone)}}
+button.primary,button[aria-pressed=true],.tools button{background:linear-gradient(155deg,var(--tone),var(--dark));border-color:#deb978;color:#fff9df;box-shadow:inset 0 0 0 2px #fff1d017,0 2px 5px #53351a33}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #df9138;outline-offset:2px}
+article,aside,dialog{min-width:0;border-radius:18px;background:radial-gradient(ellipse at 45% 25%,#fffcf3,#fcf3de 78%,#f3e2c2);border:1px solid #885c2e;padding:24px;box-shadow:inset 0 0 0 2px #f3c989,inset 0 0 0 4px #fffaeb,inset 0 0 0 5px #d5b17b,0 4px #79502b,0 12px 29px #3e210f45}
+dialog{margin:auto;width:min(94vw,510px);max-height:86svh;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#1c231da6;backdrop-filter:blur(4px)}
+dialog h2{padding-right:28px;font-size:26px;margin-bottom:16px}
+dialog p{margin-block:12px;line-height:1.75}
+#close{position:absolute;right:11px;top:9px;background:none;border:0;box-shadow:none;font-size:28px;padding:0;width:42px}
+.art{aspect-ratio:1.3;background:url(art/trio.webp) var(--pos,0%) 50%/301% auto;border-radius:11px;box-shadow:0 0 0 1px #9f733b}
+.row{justify-content:center}
+.muted{font-size:.92rem;color:#74583c}
+.badge{background:var(--lite);color:var(--dark);font-size:.91rem;font-weight:600;border-radius:24px;padding:5px 13px}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ main{margin:12px auto 20px;width:calc(100% - 22px)}
+ .tools{gap:5px}
+ header{margin-bottom:12px;gap:5px}
+ h1{font-size:clamp(23px,6.65vw,36px)}
+ button,select{font-size:15px;padding:6px 10px;min-height:41px}
+ .tools button{font-size:14px;padding-inline:10px;white-space:nowrap}
+ .row,.line{gap:6px}
+ article,aside{padding:16px;border-radius:15px}
+ dialog{padding:18px}
+}
+@media(max-width:370px),(orientation:landscape) and (max-height:520px){
+ .tools button{padding-inline:8px;min-height:38px;font-size:14px}
+ .badge{font-size:13px;padding-inline:9px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ main{margin:7px auto 16px}
+ header{margin-bottom:8px}
+ h1{font-size:28px}
+ button,select{min-height:37px;font-size:14px;padding:4px 9px}
+ article,aside{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.idiom{--tone:#267461;--dark:#134639;--pos:100%}
+.layout{display:grid;grid-template-columns:31% minmax(0,1fr);gap:22px}
+aside,article,.log,#content{display:flex;flex-direction:column;gap:16px}
+.log{gap:8px;color:#755732}
+#trail{overflow:auto;max-height:225px;display:grid;gap:7px}
+#trail button{justify-content:flex-start;min-height:35px;padding:4px 10px;gap:14px}
+#trail small{color:#92643b}
+#content{align-items:center;text-align:center;margin:auto 0;gap:12px}
+#best{font-weight:600;color:#914a22}
+.meter{height:8px;background:#e9d9ba;border-radius:9px;overflow:hidden}
+#fill{height:100%;background:var(--tone);transition:width .25s}
+h2{letter-spacing:.09em;font-size:clamp(34px,5vw,54px)}
+mark{color:#a33920;background:#ffe3b0;border-radius:10px;padding:2px 4px}
+#note{min-height:1.6em;text-align:center;color:#864514}
+#form{display:flex;gap:9px}
+input{flex:1;min-width:0;width:0;background:#fffdf6;border:1px solid #c29c61;border-radius:9px;padding:9px 12px}
+#form button{min-width:78px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;width:100%}
+.answers button{min-height:57px;font-size:clamp(18px,2vw,23px)}
+#clue{min-height:39px;padding-block:5px;font-size:15px}
+@media(orientation:portrait),(max-width:549px){
+ main{max-width:730px}
+ .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ aside{display:grid;grid-template-columns:clamp(64px,17vw,110px) minmax(0,1fr);gap:10px;align-items:center;padding:13px}
+ .art{aspect-ratio:1}.log{min-width:0;gap:3px}
+ .log h3{font-size:15px}
+ #trail{display:flex;overflow-x:auto;overscroll-behavior:contain}
+ #trail button{flex:none;font-size:14px;padding-inline:7px;gap:5px}
+ #trail small{font-size:12px}
+ article{gap:12px;min-height:clamp(365px,55svh,580px)}
+ .answers{gap:8px}
+ .answers button{min-height:45px}
+ #note{font-size:14px}
+ #content{gap:10px}
+}
+@media(max-height:620px){
+ article,#content{gap:7px}
+ .answers button{min-height:38px;font-size:17px}
+ h2{font-size:28px}
+ .answers{gap:6px}
+ #note,.muted{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:610px){
+ .layout{gap:12px;grid-template-columns:26% 1fr}
+ .art{aspect-ratio:1.8}#trail{max-height:120px}
+ .meter{display:none}
+ #content{display:grid;grid-template-columns:1fr auto}
+ #content h2,#content p:first-of-type,.answers{grid-column:1/-1}
+ #form input{padding:5px 10px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ main{margin:5px auto 13px}
+ header{margin-bottom:6px}
+ article,#content{gap:5px}
+ article{padding-block:10px}
+ .badge{font-size:13px;padding-block:3px}
+ .art{aspect-ratio:1.4}
+ aside{gap:9px}
+ #content p{font-size:14px}
+ #content h2{font-size:24px}
+ #content #clue,.answers button,#form button{min-height:35px;font-size:15px;padding-block:4px}
+ #note{line-height:1.4;font-size:13px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .layout{grid-template-columns:25% 1fr}
+ .log h3{font-size:16px}
+ #trail{max-height:98px}
+ #trail button{font-size:13px;gap:4px;padding-inline:4px}
+ #content{grid-template-columns:minmax(0,1fr) 91px}
+ #content p:first-of-type{display:none}
+ article{gap:4px}
+ #content h2{font-size:21px}
+ #content #clue{font-size:13px;min-height:30px}
+ #note{min-height:0}
+ #form input{font-size:16px}
+}
+@media(max-width:355px){.answers button{padding-inline:3px}article{padding:13px;gap:7px}}
+</style><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:875px),(max-height:580px){
+  header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  header .tools #home span{display:none}
+  #home svg{width:20px;height:20px}
+}
+@media(max-width:365px),(max-height:460px) and (orientation:landscape){
+  header .tools #home{width:36px;min-width:36px;height:38px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style></head>
+<body class="idiom"><main><header><h1>成语接龙</h1><div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+<button id="rules">玩法</button><button class="primary" id="more"></button></div></header>
+<div class="layout"><aside><div class="art" role="img" aria-label="小青龙"></div><div class="log"><h3>接龙足迹</h3><div id="trail"></div></div></aside>
+<article><div class="line"><span class="badge" id="count"></span><span id="best"></span></div><div class="meter"><div id="fill"></div></div>
+<div id="content"></div>
+<form id="form"><input id="word" aria-label="自己输入成语" placeholder="也可以自己输入四字成语" autocomplete="off" maxlength="8"><button class="primary">接上</button></form>
+<p id="note" role="status"></p></article></div>
+
+</main>
+<dialog id="popup"><button id="close" aria-label="关闭">×</button><div id="panel"></div></dialog>
+<script>'use strict';
+const saveName='lexue-idiom-1';
+const words=Object.fromEntries(`一心一意 一门心思做一件事
+意气风发 精神振奋，干劲十足
+发扬光大 使好的事物更加发展兴盛
+大显身手 充分展示自己的本领
+手不释卷 书本不离手，形容勤奋读书
+卷土重来 失败后重新组织力量再来
+来日方长 以后的日子还很长
+长驱直入 快速向前，顺利进入
+入木三分 形容书法有力，也比喻见解深刻
+分秒必争 珍惜每一分每一秒
+争先恐后 争着在前，唯恐落后
+后来居上 后来的人超过了先前的人
+上下一心 大家团结一致
+心想事成 心里想到的好事都能实现
+成千上万 形容数量非常多
+万水千山 形容路途遥远，山水很多
+山清水秀 山水秀丽，景色优美
+秀外慧中 外表秀丽，内心聪慧
+中流砥柱 比喻能在困难中起重要支撑作用的人
+一鸣惊人 平时不显眼，一下子做出惊人的成绩
+人山人海 形容聚集的人非常多
+海阔天空 天地广阔，也形容想象无拘无束
+空前绝后 以前没有，以后也很难再有
+后生可畏 年轻人潜力很大，值得敬重
+畏首畏尾 顾虑太多，做事胆怯
+尾大不掉 尾巴太大，转动困难，比喻难以指挥
+掉以轻心 对事情不够重视
+心平气和 心里平静，态度温和
+和风细雨 温和的风，细小的雨，也比喻方式温和
+雨过天晴 雨后转晴，也比喻困难已经过去
+晴空万里 天空晴朗，一望无际
+里应外合 里面和外面互相配合
+合二为一 两样东西合成一样
+一马当先 跑在最前面，带头做事
+先人后己 先为别人着想，再考虑自己
+欲言又止 想开口又停住
+止步不前 停下来，不再前进
+前所未有 以前从来没有过
+有声有色 形容十分生动精彩
+色彩斑斓 颜色丰富而灿烂
+马到成功 一开始做就取得成功
+功成名就 事业成功，名声也有了
+就事论事 围绕事情本身来谈
+事半功倍 花较少力气，收到很好的效果
+倍道而行 加快速度，赶更多的路
+行云流水 形容文章或动作自然流畅
+水到渠成 条件成熟，事情自然成功
+成竹在胸 做事之前心里已有完整的打算
+胸有成竹 做事前已经有了把握
+竹报平安 传来平安的消息
+安居乐业 生活安定，工作愉快
+业精于勤 学业靠勤奋才能精进
+勤学苦练 认真学习，刻苦练习
+一帆风顺 船挂满帆顺风行驶，比喻一切顺利
+顺水推舟 顺着水流推船，比喻顺势做事
+舟车劳顿 长途乘车坐船令人疲劳
+顿开茅塞 原来想不通，一下子明白过来
+塞翁失马 比喻坏事也可能变成好事
+马不停蹄 一直向前，不休息
+一诺千金 说话守信，承诺很有分量
+金玉良言 十分宝贵的劝告
+言而有信 说话算数，遵守信用
+信以为真 把原本不真实的事情当成真的
+真心实意 心意真诚，没有虚假
+意味深长 含义深刻，值得细细体会
+长话短说 把很长的话简短地说出来
+说一不二 说了就算数，也形容说话很有权威
+二话不说 不多说，马上行动
+说到做到 说过的话一定兑现
+一举两得 做一件事情得到两种好处
+得心应手 想怎么做就能怎么做，非常熟练
+手舞足蹈 高兴得手脚都舞动起来
+得意洋洋 非常得意的样子
+洋洋得意 十分得意的样子
+意想不到 事先没有想到
+得寸进尺 得到一点还想得到更多
+尺有所短 比喻人或事物各有不足
+短小精悍 形容文章简短有力，或人精明能干
+自力更生 依靠自己的力量发展
+生龙活虎 像龙和虎一样活泼有精神
+虎头蛇尾 开始声势大，结尾却马虎
+虎口余生 经历很大的危险后幸存
+生机勃勃 充满生命力
+生生不息 不断生长繁衍
+息息相关 关系非常密切
+相亲相爱 彼此亲近关爱
+爱不释手 喜欢得舍不得放下
+手到擒来 一动手就能成功，形容很容易
+来之不易 得到它很不容易
+易如反掌 像翻一下手掌那么容易
+掌上明珠 比喻特别疼爱的孩子
+珠联璧合 美好的人或事物结合在一起
+合情合理 符合情理
+理直气壮 道理充分，说话很有底气
+壮志凌云 形容志向非常远大
+云开雾散 云雾散去，也比喻疑团消除
+壮志未酬 远大的志向还没有实现
+画龙点睛 在关键的地方加一笔，让整体更加生动
+画蛇添足 做了多余的事，反而坏事
+足智多谋 很有智慧，善于想办法
+谋事在人 做事能否尽力，取决于自己
+人来人往 来来往往的人很多
+波澜壮阔 比喻声势浩大，规模宏伟
+阔步前进 迈着大步向前走
+进退两难 前进和后退都有困难
+难能可贵 不容易做到却做到了，很值得珍惜
+事在人为 事情能否成功，要靠人的努力
+为人师表 做别人学习的榜样
+表里如一 心里想的和言行一致
+一目了然 一看就很清楚
+井井有条 做事或摆放东西很有条理
+条分缕析 一条条仔细分析
+四面八方 各个方向
+方兴未艾 正在发展，还没有停止
+春暖花开 春天温暖，百花开放
+开门见山 一开口就说到主要内容
+山高水长 比喻品德高尚或情谊深厚
+长年累月 经过很长时间
+月明星稀 月光明亮，星星稀少
+稀世之宝 世上非常少见的珍宝
+宝刀不老 比喻年纪虽大，本领还在
+老马识途 比喻有经验的人熟悉情况
+暮鼓晨钟 寺院傍晚敲鼓，早晨撞钟
+钟灵毓秀 美丽的山川孕育出优秀人才
+百发百中 每次射击都能命中目标
+中规中矩 符合规矩，很有条理
+百里挑一 许多人里挑出一个，形容很优秀
+一步登天 一步就到天上，比喻一下子达到很高的地位
+天南海北 指相距很远，也指各个地方
+天真无邪 心地纯真，没有坏念头
+邪不压正 歪理不能胜过正义
+正大光明 行为端正，心地坦荡
+明察秋毫 眼力敏锐，能看清极小的细节
+毫不犹豫 做决定十分果断
+明明白白 非常清楚
+白手起家 原来一无所有，靠自己创立事业
+家喻户晓 家家户户都知道
+晓之以理 用道理使人明白
+一日千里 形容进步很快
+攻无不克 每次进攻都能获胜
+克己奉公 约束自己，一心为公
+公而忘私 为了大家而忘记个人利益
+公正无私 处理事情公平，不偏向自己
+一见如故 初次见面就像老朋友一样
+故地重游 再次来到以前到过的地方
+游刃有余 做事非常熟练轻松
+余音绕梁 歌声优美，仿佛久久留在耳边
+五光十色 颜色鲜艳，花样繁多
+五湖四海 全国各地，也指世界各地
+海底捞针 比喻寻找东西非常困难
+针锋相对 比喻双方的观点尖锐对立
+对答如流 回答得十分顺畅
+流连忘返 舍不得离开，忘记回去
+返老还童 年老的人又有了青春活力
+童心未泯 长大了还保留着孩子般的心
+心灵手巧 头脑灵活，双手灵巧
+巧夺天工 人工制作精巧得胜过天然
+工力悉敌 双方的本领不相上下
+敌众我寡 对方人多，我方人少
+寡不敌众 人少的一方打不过人多的一方
+众志成城 大家团结一心，力量十分强大
+火树银花 形容灯火或烟花十分灿烂
+花好月圆 比喻美好圆满
+心花怒放 形容非常高兴
+放虎归山 比喻放走对手，留下祸患
+山明水秀 山水秀丽，景色美好
+千方百计 想尽种种办法
+计上心来 心里有了主意
+大开眼界 看到了许多新鲜事物，增长了见识
+风和日丽 微风和煦，阳光明媚
+鸟语花香 形容春天的美好景色
+七上八下 形容心里忐忑不安
+下笔成章 提笔就能写成文章
+十全十美 各方面都很完美
+美中不足 总体很好，还有一点欠缺
+天长地久 形容时间非常长久
+久而久之 经过很长时间
+之乎者也 常用来形容文言用语
+水落石出 比喻真相完全显露
+出口成章 说出的话就像写好的文章
+水滴石穿 比喻坚持不懈就能成功
+穿针引线 比喻从中联系，促成事情
+大公无私 办事公正，不谋私利
+人杰地灵 指好地方孕育出杰出人物
+灵机一动 忽然想出好主意
+动人心弦 使人感动，引起共鸣
+弦外之音 话里没有明说的意思
+音容笑貌 一个人的声音和相貌
+貌合神离 表面关系亲密，实际想法不同
+离乡背井 离开自己的家乡`.split('\n').map(line=>line.split(' ')));
+const dictionary=Object.keys(words);
+function links(chain){
+ const tail=chain.at(-1).at(-1);
+ return dictionary.filter(w=>w[0]===tail&&!chain.includes(w));
+}
+function reaches(chain,n){
+ return n===0||links(chain).some(w=>reaches(chain.concat(w),n-1));
+}
+const roots=dictionary.filter(w=>reaches([w],10));
+
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(parent.gameStore.getItem(saveName));}catch{return null;}}
+function save(s){try{parent.gameStore.setItem(saveName,JSON.stringify(s));}catch{}}
+function shuffled(source){
+ const list=source.slice();
+ for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+function popup(title,content){
+ $('panel').innerHTML='<h2>'+title+'</h2>'+content;
+ $('popup').showModal();$('popup').scrollTop=0;
+}
+function closePanel(){$('popup').close();}
+$('close').onclick=closePanel;
+$('popup').onclick=e=>{if(e.target===$('popup'))closePanel();};
+const btn=(act,text,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
+});
+
+const old=load();
+let s=old?.chain?.every(w=>words[w])&&old.chain.length?old:null;
+function start(){
+ s={chain:[shuffled(roots.filter(w=>w!==s?.chain?.[0]))[0]],best:s?.best||0,started:false};
+ closePanel();choose();render();
+}
+function choose(){
+ const valid=links(s.chain),goal=10-s.chain.length;
+ s.done=goal<0||!valid.length;
+ if(s.done){s.choices=[];return;}
+ const next=shuffled(valid.filter(w=>reaches([...s.chain,w],goal)))[0]||valid[0];
+ s.choices=shuffled([next,...shuffled(dictionary.filter(w=>!s.chain.includes(w)&&!valid.includes(w))).slice(0,3)]);
+}
+function render(note=''){
+ const n=s.chain.length-1,last=s.chain[n];
+ $('word').value='';
+ $('count').textContent='接对 '+n+' / 10';
+ $('best').textContent='最佳 '+s.best+' 个';
+ $('fill').style.width=n*10+'%';
+ $('trail').innerHTML=s.chain.slice().reverse().map((w,i)=>btn('see'+(n-i),'<small>'+(i===n?'起点':n-i)+'</small>'+w)).join('');
+ $('form').hidden=s.done;
+ $('content').innerHTML='<h2>'+last.slice(0,3)+'<mark>'+last[3]+'</mark></h2><p class="muted">'+words[last]+'</p>'+
+ (s.done?'<p>'+(n===10?'接满十个，挑战成功！':'这条龙已经接到了词库的尽头，试试新的龙头吧！')+'</p>'+btn('start','再接一轮','primary'):
+ '<p>接一个以“<b>'+last[3]+'</b>”开头的成语</p><button id="clue" data-act="clue">给我提示</button><div class="answers">'+s.choices.map((w,i)=>btn('try'+i,w)).join('')+'</div>');
+ $('note').textContent=note||'点选成语，也可以自己输入。';save(s);
+}
+function attempt(w){
+ if(s.done)return;
+ const tail=s.chain.at(-1)[3];
+ if(w.length!==4){$('note').textContent='请输入四个字。';return;}
+ if(w[0]!==tail){$('note').textContent='再看看上个成语的末尾，要从“'+tail+'”开始。';return;}
+ if(s.chain.includes(w)){$('note').textContent='这个成语用过啦，换一个吧！';return;}
+ if(!Object.hasOwn(words,w)){$('note').textContent='小词库还没有收录它，试试上面的选项吧。';return;}
+ s.chain.push(w);s.started=true;s.best=Math.max(s.best,s.chain.length-1);choose();render('接对了！点足迹里的成语可以看意思。');
+}
+function act(a){
+ if(a==='start')start();
+ else if(a==='close')closePanel();
+ else if(a.startsWith('try'))attempt(s.choices[+a.at(-1)]);
+ else if(a==='clue'){$('note').textContent='提示：'+words[s.choices.find(w=>w[0]===s.chain.at(-1)[3])];}
+ else if(a.startsWith('see')){let w=s.chain[+a.slice(3)];popup(w,'<p>'+words[w]+'</p>');}
+}
+$('form').onsubmit=e=>{e.preventDefault();attempt($('word').value.trim());};
+$('rules').onclick=()=>popup('成语接龙','<p>用上一个成语的最后一个字，作为下一个成语的第一个字。例如“一心一意”可以接“意气风发”。</p><p>同音不同字不算，同一轮不能重复。接满十个就过关。输入模式收录 '+dictionary.length+' 个成语，选项里一定有可以接上的成语。</p>');
+$('more').textContent='换一轮';$('more').onclick=()=>s.started&&!s.done?popup('换个龙头','<p>本轮尚未完成，要重新开始吗？最佳成绩会保留。</p><div class="row">'+btn('close','接着玩')+btn('start','换一轮','primary')+'</div>'):start();
+if(s)render();else start();
+</script></body></html>

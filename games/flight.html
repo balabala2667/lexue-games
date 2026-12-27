@@ -1,0 +1,407 @@
+<!doctype html><html lang="zh-CN">
+<head><script>if(self===top)location.replace("../#flight");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞行棋 · 乐学</title><style>*{box-sizing:border-box}
+:root{--brush:KaiTi,STKaiti,"Kaiti SC","楷体","Songti SC",serif;--tone:#18604f;--dark:#103f36;--lite:#e0f1e6;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color:#3e2c1e;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;background:#f8e5cd}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#ffeab624,#ffedcc55),url(art/clouds.webp) center/cover;z-index:-1}
+main{margin:22px auto 29px;width:min(96%,1000px);min-width:0}
+header,.tools,.row,.line,button{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{margin-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(32px,5.8svh,54px)/1.1 var(--brush);text-shadow:0 1px #fff6da,0 0 16px #fffef3,0 0 30px #fff1cc;white-space:nowrap}
+h2{font:bold clamp(24px,3.7vw,37px)/1.3 var(--brush)}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{background:linear-gradient(#fffef7,#f8e6c4);border:1px solid #bf985c;border-radius:10px;min-height:44px;padding:7px 15px;cursor:pointer;font-weight:600;justify-content:center;touch-action:manipulation;box-shadow:0 2px 4px #664c1f1a;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:translateY(1px)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.05);border-color:var(--tone)}}
+button.primary,button[aria-pressed=true],.tools button{background:linear-gradient(155deg,var(--tone),var(--dark));border-color:#deb978;color:#fff9df;box-shadow:inset 0 0 0 2px #fff1d017,0 2px 5px #53351a33}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #df9138;outline-offset:2px}
+article,aside,dialog{min-width:0;border-radius:18px;background:radial-gradient(ellipse at 45% 25%,#fffcf3,#fcf3de 78%,#f3e2c2);border:1px solid #885c2e;padding:24px;box-shadow:inset 0 0 0 2px #f3c989,inset 0 0 0 4px #fffaeb,inset 0 0 0 5px #d5b17b,0 4px #79502b,0 12px 29px #3e210f45}
+dialog{margin:auto;width:min(94vw,510px);max-height:86svh;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#1c231da6;backdrop-filter:blur(4px)}
+dialog h2{padding-right:28px;font-size:26px;margin-bottom:16px}
+dialog p{margin-block:12px;line-height:1.75}
+#close{position:absolute;right:11px;top:9px;background:none;border:0;box-shadow:none;font-size:28px;padding:0;width:42px}
+.art{aspect-ratio:1.3;background:url(art/trio.webp) var(--pos,0%) 50%/301% auto;border-radius:11px;box-shadow:0 0 0 1px #9f733b}
+.row{justify-content:center}
+.muted{font-size:.92rem;color:#74583c}
+.badge{background:var(--lite);color:var(--dark);font-size:.91rem;font-weight:600;border-radius:24px;padding:5px 13px}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ main{margin:12px auto 20px;width:calc(100% - 22px)}
+ .tools{gap:5px}
+ header{margin-bottom:12px;gap:5px}
+ h1{font-size:clamp(23px,6.65vw,36px)}
+ button,select{font-size:15px;padding:6px 10px;min-height:41px}
+ .tools button{font-size:14px;padding-inline:10px;white-space:nowrap}
+ .row,.line{gap:6px}
+ article,aside{padding:16px;border-radius:15px}
+ dialog{padding:18px}
+}
+@media(max-width:370px),(orientation:landscape) and (max-height:520px){
+ .tools button{padding-inline:8px;min-height:38px;font-size:14px}
+ .badge{font-size:13px;padding-inline:9px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ main{margin:7px auto 16px}
+ header{margin-bottom:8px}
+ h1{font-size:28px}
+ button,select{min-height:37px;font-size:14px;padding:4px 9px}
+ article,aside{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.flight{--tone:#25668c;--dark:#123e61;--lite:#d5e8ec;--w:min(75svh,100vw - 355px,780px);--side:clamp(285px,27vw,348px)}
+main{width:calc(var(--w) + var(--side) + 22px)}
+.layout{display:grid;grid-template-columns:var(--w) var(--side);gap:22px}
+.board{position:relative;width:var(--w);aspect-ratio:1;isolation:isolate;border:5px solid #29526b;outline:2px solid #fbd591;border-radius:5%;background:radial-gradient(ellipse,#fffcdf,#d9f1f6 70%,#9dd3e4);box-shadow:0 6px #133750,0 12px 28px #42281e65,inset 0 0 0 2px ivory}
+#track,#tokens{position:absolute;inset:1.3%}
+#track svg,.plane svg,#die svg{display:block;width:100%;height:100%}
+.plane{position:absolute;min-height:0;width:6.1%;aspect-ratio:1;border:0;border-radius:50%;background:#fffdf2;padding:0;box-shadow:0 1px 2px #172935bb,inset 0 0 0 1.6px var(--c);color:var(--c);translate:-50% -50%;cursor:default}
+.plane.ready{z-index:3;cursor:pointer;background:#ffed83;outline:2px solid #773c11;box-shadow:0 0 0 4px #ffe47d,0 0 10px #864000a6}
+.plane.ready:active{filter:brightness(1.1)}
+.plane b{position:absolute;bottom:-5%;right:-7%;display:grid;place-items:center;color:white;background:var(--c);border:1px solid #fff;font:bold clamp(9px,calc(var(--w)*.023),17px)/1 Arial;border-radius:50%;width:47%;height:47%;box-shadow:0 1px 1px #16283966}
+.plane.stack{width:4.9%}
+#teams{display:grid;gap:8px}
+.team{display:flex;gap:9px;align-items:center;border:1px solid #ddcdb0;padding:8px 11px;border-radius:12px;background:#fffcf1}
+.team svg{width:32px;height:32px;color:var(--c)}
+.team.active{background:var(--light);border-color:var(--c);box-shadow:inset 4px 0 var(--c)}
+.team strong{color:var(--c)}
+.team small{margin-left:auto;font-size:14px}
+article{display:flex;flex-direction:column;gap:14px;padding:clamp(15px,2vw,24px)}
+#turn{color:var(--c);font-size:clamp(24px,2.4vw,32px)}
+#history{min-height:35px;font-size:14px;padding:4px 10px}
+#console{margin:auto 0;display:grid;gap:12px;text-align:center}
+#result{font-weight:600;color:var(--dark);font-size:17px}
+#roll{min-height:65px;padding:8px 15px;font-size:20px;gap:15px}
+#roll:disabled{opacity:1;background:linear-gradient(#386c84,#23506b)}
+#die{display:block;width:46px;height:46px}
+#die.spin{animation:roll .35s ease-out}
+@keyframes roll{from{transform:rotate(-190deg) scale(.6)}}
+#choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#choices:empty{display:none}
+#choices button{min-height:43px;padding:3px;font-size:15px;color:var(--c)}
+#content{font-size:14px;line-height:1.5;color:#755331}
+#setup{display:grid;gap:13px}
+#setup label{display:flex;justify-content:space-between;align-items:center}
+#setup select{width:62%}
+#panel .art{aspect-ratio:2.4;margin-bottom:12px;background-position-y:42%}
+#panel .trail{margin-block:8px;text-align:left;padding:5px;border-bottom:1px solid #e7d9c0;font-size:15px}
+@media(orientation:portrait),(max-width:650px) and (min-height:590px){
+ .flight{--w:min(94vw,100svh - 337px,910px)}
+ main{width:min(94%,920px);margin:12px auto 20px}
+ .layout{grid-template-columns:100%;gap:17px}
+ .board{justify-self:center;width:max(min(91vw,285px),var(--w));border-width:4px}
+ article{padding:15px;gap:9px}
+ #teams{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .team{padding:6px;justify-content:center;gap:5px;flex-wrap:wrap}
+ .team svg{width:25px;height:25px}
+ .team small{margin-left:1px}
+ #console{margin:0;gap:8px}
+ #choices button{min-height:43px}
+ #roll{min-height:51px;font-size:18px;padding:5px 10px}
+ #die{width:40px;height:40px}
+}
+@media(orientation:portrait) and (max-width:600px){
+ .flight{--w:94vw}
+ .board{border-width:3px}
+ #teams .team{font-size:14px;gap:0;padding:4px 1px;display:grid;text-align:center}
+ .team small{font-size:13px}
+ .team svg{display:none}
+ .team .robot{font-size:12px;display:none}
+ article{padding:12px;gap:7px}
+ #turn{font-size:22px}
+ #result{font-size:15px}
+ #content{font-size:13px}
+ .plane b{font-size:10px;border-width:.7px;min-width:11px;min-height:11px}
+}
+@media(orientation:landscape) and (max-width:980px),(orientation:landscape) and (max-height:680px){
+ .flight{--side:clamp(244px,42vw,340px);--w:min(100svh - 25px,100vw - var(--side) - 40px)}
+ main{display:grid;grid-template-columns:var(--w) var(--side);grid-template-rows:auto 1fr;gap:9px 15px;width:calc(var(--w) + var(--side) + 15px);margin:8px auto 15px}
+ header{grid-area:1/2;margin:0;gap:4px}
+ .tools{gap:4px}
+ .tools button{padding-inline:7px;font-size:13px}
+ h1{font-size:clamp(21px,3.6vw,30px)}
+ .layout{display:contents}
+ .board{grid-area:1/1/3/2;align-self:center}
+ article{grid-area:2/2;gap:7px;padding:12px}
+ #teams{grid-template-columns:1fr 1fr;gap:5px}
+ .team{font-size:14px;line-height:1.25;padding:6px;gap:3px;justify-content:space-evenly}
+ .team small{font-size:13px;margin:0}
+ .team svg,.robot{display:none}
+ #turn{font-size:20px}
+ #console{gap:6px}
+ #result{font-size:14px}
+ #roll{min-height:40px;padding:2px 8px;font-size:17px}
+ #die{width:33px;height:33px}
+ #choices button{min-height:37px;font-size:14px}
+ #history{min-height:30px;font-size:13px}
+ #content{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:355px){
+ article{padding:10px;gap:4px}
+ .team{padding-block:4px}
+ #console{gap:4px}#content{font-size:12px}
+ #choices button{min-height:34px}
+}
+.plane.parked{width:8.7%}
+.plane.parked b{font-size:clamp(10px,calc(var(--w)*.03),22px)}
+@media(orientation:portrait),(orientation:landscape) and (max-height:620px){
+ #console:has(#choices:not(:empty)){grid-template-columns:52px minmax(0,1fr);align-items:center}
+ #console:has(#choices:not(:empty)) #roll{padding:1px}
+ #console:has(#choices:not(:empty)) #rollText{display:none}
+ #result,#content{grid-column:1/-1}
+ #choices button:not(:disabled){background:#fff3ca;outline:1px solid #bb883c}
+}
+@media(orientation:portrait){
+ #teams.teams2{grid-template-columns:1fr 1fr}
+ #teams.teams3{grid-template-columns:repeat(3,1fr)}
+}
+@media(orientation:portrait) and (min-width:601px){
+ .flight{--w:min(94vw,100svh - 372px,910px)}
+}
+@media(orientation:portrait) and (max-height:745px) and (max-width:600px){
+ main{margin:7px auto 14px}
+ header{margin-bottom:8px}
+ article{gap:6px;padding:10px}
+ .layout{gap:13px}
+ #teams .team{display:flex;flex-wrap:nowrap;gap:4px;padding:4px 0;font-size:13px}
+ .team small span{display:none}
+ #result{font-size:14px}
+ #console{gap:5px}
+ #die{width:33px;height:33px}
+ #roll{min-height:41px;padding-block:3px}
+ #turn{font-size:19px}
+ #history{min-height:32px}
+ #content{font-size:12px}
+}
+@media(max-height:590px) and (orientation:portrait){
+ .flight{--w:min(94vw,100svh - 289px)}
+ .board{width:var(--w)}
+}
+@media(max-height:370px) and (orientation:landscape){
+ #console:has(#choices:not(:empty)){grid-template-columns:38px minmax(0,1fr)}
+ #choices{gap:4px}
+ #choices button{font-size:13px}
+}
+</style><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:875px),(max-height:580px){
+  header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  header .tools #home span{display:none}
+  #home svg{width:20px;height:20px}
+}
+@media(max-width:365px),(max-height:460px) and (orientation:landscape){
+  header .tools #home{width:36px;min-width:36px;height:38px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style></head>
+<body class="flight"><main><header><h1>飞行棋</h1><div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+<button id="rules">玩法</button><button class="primary" id="more"></button></div></header>
+<div class="layout">
+<div class="board" id="field" aria-label="飞行棋棋盘"><div id="track"></div><div id="tokens"></div></div>
+<article><div class="line"><h2 id="turn"></h2><button id="history">记录</button></div>
+<div id="teams"></div>
+<div id="console"><div id="result" role="status"></div><button id="roll" class="primary"><span id="die"></span><span id="rollText">掷骰子</span></button>
+<div id="choices"></div><div id="content"></div></div>
+</article></div>
+
+</main>
+<dialog id="popup"><button id="close" aria-label="关闭">×</button><div id="panel"></div></dialog>
+<script>'use strict';
+const saveName='lexue-flight-1';
+const Flying=(()=>{
+ const runway=57;
+ function create(n=4,human=1,easy=true){
+   const order=n===2?[0,2]:[0,1,2,3].slice(0,n);
+   return {n,order,human,easy,planes:order.map(()=>[-1,-1,-1,-1]),turn:0,die:0,last:0,winner:-1,moves:[],note:'先掷骰子，让飞机起飞。'};
+ }
+ const index=(team,pos)=>(team*13+2+pos)%52;
+ const team=(s,i)=>s.order[i];
+ const count=(s,i)=>s.planes[i].filter(p=>p===runway).length;
+ const map=(s,i,pos)=>pos<0||pos>=52?-1:index(team(s,i),pos);
+ function options(s){
+   if(!s.die||s.winner>=0)return [];
+   return s.planes[s.turn].flatMap((p,k)=>p!==runway&&(p>=0||s.die===6||s.easy&&s.die===5)?[k]:[]);
+ }
+ function roll(s,v){
+   if(s.die||s.winner>=0||!Number.isInteger(v)||v<1||v>6)return false;
+   s.die=v;s.last=v;return true;
+ }
+ function preview(s,k){
+   const from=s.planes[s.turn][k],raw=from<0?0:from+s.die;
+   let pos=raw>runway?2*runway-raw:raw;
+   let tip=from<0?'起飞':pos===runway?'到达终点':raw>runway?'折返 '+(raw-runway)+' 格':'前进 '+s.die+' 格';
+   if(pos>0&&pos<48&&pos%4===0){
+     if(pos!==16){pos+=4;tip='同色跳 4 格';}
+     if(pos===16){pos+=12;tip='飞越 12 格';}
+   }
+   const target=map(s,s.turn,pos),hits=[];
+   if(target>=0)s.planes.forEach((set,i)=>{if(i!==s.turn)set.forEach((p,j)=>{if(map(s,i,p)===target)hits.push([i,j]);});});
+   return {k,from,pos,hits,tip};
+ }
+ function choose(s){
+   let best=-1,max=-1;
+   for(const k of options(s)){
+     const m=preview(s,k);
+     const score=(m.pos===runway?500:0)+m.hits.length*100+(m.from<0?18:0)+(m.pos>=52?21:0)+(m.pos-m.from)*2+m.pos*.25;
+     if(score>max){best=k;max=score;}
+   }
+   return best;
+ }
+ function move(s,k){
+   if(!s.die||s.winner>=0)return false;
+   const list=options(s),i=s.turn;
+   if(list.length?!list.includes(k):k!==-1)return false;
+   const event={i,k,die:s.die,text:'没有飞机能走'};
+   if(k>=0){
+     const m=preview(s,k);
+     for(const [a,b] of m.hits)s.planes[a][b]=-1;
+     s.planes[i][k]=m.pos;
+     event.text=(k+1)+' 号'+m.tip+(m.hits.length?'，撞回 '+m.hits.length+' 架':'');
+     if(count(s,i)===4)s.winner=i;
+   }
+   s.moves.push(event);
+   if(s.winner===-1&&s.die!==6)s.turn=(s.turn+1)%s.n;
+   s.die=0;return true;
+ }
+ return {create,runway,index,map,team,count,roll,move,preview,choose,options};
+})();
+if(typeof module!=='undefined')module.exports=Flying;
+
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(parent.gameStore.getItem(saveName));}catch{return null;}}
+function save(s){try{parent.gameStore.setItem(saveName,JSON.stringify(s));}catch{}}
+function shuffled(source){
+ const list=source.slice();
+ for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+function popup(title,content){
+ $('panel').innerHTML='<h2>'+title+'</h2>'+content;
+ $('popup').showModal();$('popup').scrollTop=0;
+}
+function closePanel(){$('popup').close();}
+$('close').onclick=closePanel;
+$('popup').onclick=e=>{if(e.target===$('popup'))closePanel();};
+const btn=(act,text,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
+});
+
+const F=Flying,colors=['#c33d35','#227757','#295fa9','#aa6714'],lights=['#ffdcd1','#c8f0d6','#cee6ff','#ffebaf'],names=['红','绿','蓝','黄'];
+const prior=load();
+let s=prior?.planes?.length===prior?.n&&prior?.order?prior:F.create(),timer;
+const point=(x,y)=>[x*100+50,y*100+50];
+function rotate([x,y],i){while(i-->0)[x,y]=[14-y,x];return [x,y];}
+const quarter=[[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6]];
+const course=Array.from({length:52},(_,i)=>rotate(quarter[i%13],Math.floor(i/13)));
+const base=k=>[10.65+(k%2)*2.15,1.55+Math.floor(k/2)*2.12];
+function plane(color,deg=0){
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate('+deg+' 50 50)"><path d="M50 6Q58 6 58 28L58 36 92 57 92 65 58 55 56 76 70 87 70 92 50 87 30 92 30 87 44 76 42 55 8 65 8 57 42 36 42 28Q42 6 50 6" fill="'+color+'" stroke="#fff9df" stroke-width="2.5" stroke-linejoin="round"/><path d="M46 27 Q50 20 54 27L54 34H46Z" fill="#ffe6a3"/></g></svg>';
+}
+function draw(){
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" aria-hidden="true">';
+ for(let t=0;t<4;t++){
+   const c=colors[t],light=lights[t];
+   svg+='<g transform="rotate('+t*90+' 750 750)"><rect x="944" y="20" width="515" height="518" rx="105" fill="'+light+'" stroke="'+c+'" stroke-width="9"/>'+
+    '<path d="M995 80H952L900 50" stroke="'+c+'" stroke-width="12" stroke-linecap="round" fill="none"/>';
+   for(let k=0;k<4;k++){
+     const [x,y]=point(...base(k));svg+='<circle cx="'+x+'" cy="'+y+'" r="78" fill="#fffbef" stroke="'+c+'" stroke-width="5" stroke-opacity=".68" stroke-dasharray="18 7"/>';
+   }
+   for(let j=1;j<=5;j++)svg+='<rect x="708" y="'+(100*j+8)+'" width="84" height="84" rx="23" stroke="'+c+'" stroke-width="5" fill="'+light+'"/><path d="M730 '+(100*j+39)+'l20 22 20-22" stroke="'+c+'" stroke-width="9" fill="none"/>';
+   svg+='<path d="M640 640L860 640 750 750Z" stroke="#fff8e7" stroke-width="6" fill="'+c+'"/></g>';
+ }
+ svg+='<circle cx="750" cy="750" r="44" fill="#fbc550" stroke="#fff" stroke-width="7"/><path fill="#fff9de" d="M750 716L759 738 782 740 764 756 770 779 750 766 730 779 736 756 718 740 741 738Z"/>';
+ const poly=course.concat([course[0]]).map(a=>point(...a).join(',')).join(' ');
+ svg+='<polyline points="'+poly+'" stroke="#98784f" stroke-width="17" fill="none"/>';
+ course.forEach((a,i)=>{
+   const [x,y]=point(...a),t=(i+2)%4,c=colors[t],start=i%13===2,fly=i%13===5;
+   const next=course[(i+1)%52],angle=Math.atan2(next[1]-a[1],next[0]-a[0])*180/Math.PI;
+   svg+='<g transform="translate('+x+' '+y+')"><rect x="-44" y="-44" width="88" height="88" rx="24" stroke="'+c+'" stroke-width="6" fill="'+(start?c:lights[t])+'"/>';
+   if(fly)svg+='<text y="22" font-size="63" fill="'+c+'" text-anchor="middle">★</text>';
+   else svg+='<path d="M-11 -19L10 0 -11 19" stroke="'+(start?'#fff':c)+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10" transform="rotate('+angle+')" opacity="'+(start?1:.72)+'"/>';
+   svg+='</g>';
+ });
+ $('track').innerHTML=svg+'</svg>';
+}
+function where(i,k){
+ const t=s.order[i],p=s.planes[i][k];
+ if(p<0)return rotate(base(k),t);
+ if(p<52)return course[F.index(t,p)];
+ return rotate([7,p-51],t);
+}
+function tokens(list){
+ const grouped=new Map();
+ s.planes.forEach((arr,i)=>arr.forEach((v,k)=>{
+   if(v===57)return;
+   const [x,y]=where(i,k),id=x+','+y;
+   if(!grouped.has(id))grouped.set(id,[]);
+   grouped.get(id).push({i,k,x,y,v});
+ }));
+ let html='';
+ for(const a of grouped.values())a.forEach(({i,k,x,y,v},j)=>{
+   const t=s.order[i],ready=list.includes(k)&&i===s.turn&&i<s.human;
+   let deg=t*90+180;
+   if(v<0)deg=t*90-40;
+   else if(v<51){const next=course[F.index(t,v+1)];deg=90+Math.atan2(next[1]-y,next[0]-x)*180/Math.PI;}
+   const label=names[t]+'方 '+(k+1)+' 号飞机',tag=ready?'button':'span';
+   if(a.length>1){x+=(j%2-.5)*.43;if(a.length>2)y+=(Math.floor(j/2)-.5)*.43;}
+   html+='<'+tag+' class="plane '+(v<0?'parked ':'')+(a.length>1?'stack ':'')+(ready?'ready':'')+'" style="--c:'+colors[t]+';left:'+((x+.5)/15*100)+'%;top:'+((y+.5)/15*100)+'%" aria-label="'+label+'" '+(ready?'data-act="move'+k+'"':'')+'>'+plane(colors[t],deg)+'<b>'+(k+1)+'</b></'+tag+'>';
+ });
+ $('tokens').innerHTML=html;
+}
+function die(v){
+ const pips=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+ return '<svg viewBox="0 0 60 60"><rect x="2" y="2" width="56" height="56" rx="12" fill="#fffcf2" stroke="#deb16c" stroke-width="3"/>'+pips[v].map(p=>'<circle cx="'+(15+p%3*15)+'" cy="'+(15+Math.floor(p/3)*15)+'" r="'+(v===1?9:5)+'" fill="'+(v===1||v===4?'#c73321':'#25435a')+'"/>').join('')+'</svg>';
+}
+const side=i=>names[s.order[i]]+'方';
+const describe=m=>side(m.i)+'掷出 '+m.die+'，'+m.text;
+function render(){
+ clearTimeout(timer);save(s);
+ const i=s.turn,cpu=i>=s.human,won=s.winner>=0,list=F.options(s),c=colors[s.order[i]];
+ $('turn').style.setProperty('--c',c);
+ $('turn').textContent=side(i)+(won?'获胜！':cpu?' · 电脑':s.human===1?' · 你':'行动');
+ $('teams').innerHTML=s.planes.map((set,j)=>{
+  const t=s.order[j];return '<div class="team '+(i===j?'active':'')+'" style="--c:'+colors[t]+';--light:'+lights[t]+'">'+plane('currentColor',45)+'<strong>'+side(j)+'</strong><small><span>到达 </span>'+F.count(s,j)+'/4</small></div>';
+ }).join('');
+ $('teams').className='teams'+s.n;
+ $('die').innerHTML=die(s.die||s.last||6);
+ $('die').classList.toggle('spin',!!s.die);
+ $('rollText').textContent=won?'再来一局':s.die?'掷出 '+s.die+' 点':cpu?'电脑掷骰中…':'掷骰子';
+ $('roll').disabled=!won&&(cpu||!!s.die);
+ $('result').textContent=won?'四架飞机全部到达终点':s.die?list.length?(cpu?'电脑正在选飞机':'点亮起的飞机或下方编号'):'本次不能起飞，轮到下一方':s.last===6?'掷到 6，再掷一次！':(s.easy?'掷到 5 或 6 可以起飞':'掷到 6 可以起飞');
+ $('choices').style.setProperty('--c',c);
+ $('choices').innerHTML=cpu||!list.length?'':[0,1,2,3].map(k=>list.includes(k)?btn('move'+k,(k+1)+' 号'):'<button disabled>'+(k+1)+' 号</button>').join('');
+ $('content').textContent=s.moves.length?describe(s.moves.at(-1)):'同色跳格，星星格可以飞越。';
+ tokens(list);
+ if(won||$('popup').open)return;
+ if(s.die&&(cpu||!list.length))timer=setTimeout(()=>{F.move(s,F.choose(s));render();},870);
+ else if(cpu)timer=setTimeout(roll,700);
+}
+function roll(){
+ if(s.winner>=0)s=F.create(s.n,s.human,s.easy);
+ else F.roll(s,1+Math.floor(Math.random()*6));render();
+}
+function act(a){
+ if(a.startsWith('move')&&s.turn<s.human&&F.move(s,+a.at(-1)))render();
+ if(a==='start'){
+  s=F.create(+$('players').value,+$('people').value,$('takeoff').value==='easy');closePanel();render();
+ }
+}
+$('roll').onclick=roll;
+$('popup').addEventListener('close',render);
+function pause(title,html){clearTimeout(timer);popup(title,html);}
+$('more').textContent='新对局';
+$('more').onclick=()=>{
+ const nums=(n,to,sel)=>Array.from({length:to-n+1},(_,i)=>'<option '+(i+n===sel?'selected':'')+' value="'+(i+n)+'">'+(i+n)+'</option>').join('');
+ pause('新对局','<div class="art"></div><div id="setup"><label>参赛方数<select id="players">'+nums(2,4,s.n)+'</select></label><label>同屏玩家人数<select id="people">'+nums(1,s.n,s.human)+'</select></label><label>起飞规则<select id="takeoff"><option value="easy">5 或 6 点起飞</option><option value="six" '+(!s.easy?'selected':'')+'>6 点起飞</option></select></label><div class="muted" id="setupTip"></div>'+btn('start','开始新对局','primary')+'</div>');
+ const tip=()=>{$('setupTip').textContent='从红方开始，前 '+$('people').value+' 方由玩家轮流操作，其余 '+($('players').value-$('people').value)+' 方由电脑操作。开始后会替换当前对局。';};
+ $('players').onchange=()=>{const count=+$('players').value;$('people').innerHTML=nums(1,count,Math.min(count,+$('people').value));tip();};
+ $('people').onchange=tip;tip();
+};
+$('rules').onclick=()=>pause('飞行棋玩法','<p>每方有四架飞机。点“掷骰子”，再点发亮的飞机或对应编号。新对局里可设置 2 到 4 方和同屏玩家人数。</p><p>默认掷到 5 或 6，可让一架飞机到同色起点，或者移动已起飞的飞机。掷到 6 可以再掷一次。</p><p>沿箭头前进，落到同色格向前跳 4 格。遇到同色星星格会飞越 12 格。跳到星星格也会飞越。进入外圈最后 4 格后不再跳格。</p><p>在外圈最后落脚的格子里，其他颜色的飞机会被撞回机场。同一方的飞机可以叠在一起，仍要分别移动。</p><p>绕完一圈，沿本色跑道进入中央终点。点数超出就往回走多出的步数。四架飞机最先全部到达的一方获胜。</p>');
+$('history').onclick=()=>pause('飞行记录',s.moves.length?s.moves.slice().reverse().map((m,i)=>'<p class="trail">'+(s.moves.length-i)+'　'+describe(m)+'</p>').join(''):'<p>还没有掷过骰子。</p>');
+draw();render();
+</script></body></html>

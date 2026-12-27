@@ -1,0 +1,252 @@
+<!doctype html><html lang="zh-CN">
+<head><script>if(self===top)location.replace("../#poetry");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>古诗背诵 · 乐学</title><style>*{box-sizing:border-box}
+:root{--brush:KaiTi,STKaiti,"Kaiti SC","楷体","Songti SC",serif;--tone:#18604f;--dark:#103f36;--lite:#e0f1e6;font:16px/1.55 "Microsoft YaHei","PingFang SC",sans-serif;color:#3e2c1e;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;align-items:center;background:#f8e5cd}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(#ffeab624,#ffedcc55),url(art/clouds.webp) center/cover;z-index:-1}
+main{margin:22px auto 29px;width:min(96%,1000px);min-width:0}
+header,.tools,.row,.line,button{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{margin-bottom:16px}
+h1,h2,h3,p{margin:0}
+h1{font:700 clamp(32px,5.8svh,54px)/1.1 var(--brush);text-shadow:0 1px #fff6da,0 0 16px #fffef3,0 0 30px #fff1cc;white-space:nowrap}
+h2{font:bold clamp(24px,3.7vw,37px)/1.3 var(--brush)}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%}
+button,select{background:linear-gradient(#fffef7,#f8e6c4);border:1px solid #bf985c;border-radius:10px;min-height:44px;padding:7px 15px;cursor:pointer;font-weight:600;justify-content:center;touch-action:manipulation;box-shadow:0 2px 4px #664c1f1a;-webkit-tap-highlight-color:transparent}
+button:not(:disabled):active{transform:translateY(1px)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.05);border-color:var(--tone)}}
+button.primary,button[aria-pressed=true],.tools button{background:linear-gradient(155deg,var(--tone),var(--dark));border-color:#deb978;color:#fff9df;box-shadow:inset 0 0 0 2px #fff1d017,0 2px 5px #53351a33}
+button:disabled{opacity:.56;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #df9138;outline-offset:2px}
+article,aside,dialog{min-width:0;border-radius:18px;background:radial-gradient(ellipse at 45% 25%,#fffcf3,#fcf3de 78%,#f3e2c2);border:1px solid #885c2e;padding:24px;box-shadow:inset 0 0 0 2px #f3c989,inset 0 0 0 4px #fffaeb,inset 0 0 0 5px #d5b17b,0 4px #79502b,0 12px 29px #3e210f45}
+dialog{margin:auto;width:min(94vw,510px);max-height:86svh;color:inherit;overscroll-behavior:contain}
+dialog::backdrop{background:#1c231da6;backdrop-filter:blur(4px)}
+dialog h2{padding-right:28px;font-size:26px;margin-bottom:16px}
+dialog p{margin-block:12px;line-height:1.75}
+#close{position:absolute;right:11px;top:9px;background:none;border:0;box-shadow:none;font-size:28px;padding:0;width:42px}
+.art{aspect-ratio:1.3;background:url(art/trio.webp) var(--pos,0%) 50%/301% auto;border-radius:11px;box-shadow:0 0 0 1px #9f733b}
+.row{justify-content:center}
+.muted{font-size:.92rem;color:#74583c}
+.badge{background:var(--lite);color:var(--dark);font-size:.91rem;font-weight:600;border-radius:24px;padding:5px 13px}
+[hidden]{display:none!important}
+@media(max-width:700px){
+ main{margin:12px auto 20px;width:calc(100% - 22px)}
+ .tools{gap:5px}
+ header{margin-bottom:12px;gap:5px}
+ h1{font-size:clamp(23px,6.65vw,36px)}
+ button,select{font-size:15px;padding:6px 10px;min-height:41px}
+ .tools button{font-size:14px;padding-inline:10px;white-space:nowrap}
+ .row,.line{gap:6px}
+ article,aside{padding:16px;border-radius:15px}
+ dialog{padding:18px}
+}
+@media(max-width:370px),(orientation:landscape) and (max-height:520px){
+ .tools button{padding-inline:8px;min-height:38px;font-size:14px}
+ .badge{font-size:13px;padding-inline:9px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ main{margin:7px auto 16px}
+ header{margin-bottom:8px}
+ h1{font-size:28px}
+ button,select{min-height:37px;font-size:14px;padding:4px 9px}
+ article,aside{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.poetry{--pos:50%;--tone:#335d81;--dark:#213d60;--lite:#e2eef6}
+.layout{display:grid;grid-template-columns:29% 1fr;gap:22px}
+aside,article,.book{display:flex;flex-direction:column;gap:15px}
+.art{aspect-ratio:1.16}
+.book{gap:5px;color:var(--dark);font-weight:bold}
+#tally{text-align:center;color:#96612d;margin-top:auto}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#content{margin:auto 0;display:grid;justify-items:center;gap:10px;text-align:center}
+#note{text-align:center;font-size:15px;min-height:1.6em;color:var(--tone)}
+.author{color:#9a582c;letter-spacing:.1em}
+.poem{display:grid;gap:4px;justify-items:center}
+.verse{font:clamp(25px,min(4vw,4svh),38px)/1.6 var(--brush);letter-spacing:.11em;text-align:center;padding:0;background:none;border:none;box-shadow:none;white-space:nowrap}
+button.verse{border-bottom:1px dashed #b49569;border-radius:0;color:var(--dark)}
+.emptyLine{color:#92462f}
+.answers{display:grid;gap:8px;width:min(100%,400px)}
+.answers button{font-size:18px}
+#known[aria-pressed=true]{background:#206247}
+@media(max-width:780px) and (orientation:portrait),(max-width:560px){
+ .layout{grid-template-columns:100%;gap:14px}
+ aside{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:8px;padding:13px}
+ .art{grid-row:1/3;width:clamp(54px,15vw,94px);aspect-ratio:.75}
+ .book label{display:none}
+ .book select{width:100%;padding:5px}
+ #tally{margin:0;font-size:14px}
+ #known{font-size:14px;padding-inline:4px}
+ article{min-height:clamp(386px,57svh,560px);gap:11px}
+ .verse{font-size:clamp(20px,7.3vw,35px);letter-spacing:.05em}
+ .poem{gap:2px}
+ #note,.answers button{font-size:15px}
+}
+@media(orientation:landscape) and (max-height:620px){
+ .layout{grid-template-columns:29% 1fr;gap:12px}
+ .art{display:none}
+ .book label{display:none}
+ .book{gap:0}
+ aside{align-self:start;gap:8px}
+ article{gap:6px}
+ #content{gap:4px}
+ .poem{gap:0}
+ .verse{font-size:clamp(17px,5svh,24px);line-height:1.45;min-height:26px}
+ #note{font-size:13px}
+ .author{font-size:13px}
+ h2{font-size:21px}
+}
+@media(max-width:365px){.art{display:none}aside{grid-template-columns:1fr 1fr}#tabs button{padding-inline:4px}}
+@media(max-width:365px){
+ article{gap:7px;min-height:0}
+ .verse{line-height:1.38}
+ .poem{gap:0}
+ #content{gap:6px}
+ .answers{gap:5px}
+ .answers button{min-height:37px}
+}
+@media(orientation:landscape) and (max-height:370px){
+ article{padding-block:10px;gap:3px}
+ #content{gap:1px}
+ .verse{line-height:1.23;min-height:22px}
+ #note{font-size:12px}
+}
+</style><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:875px),(max-height:580px){
+  header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  header .tools #home span{display:none}
+  #home svg{width:20px;height:20px}
+}
+@media(max-width:365px),(max-height:460px) and (orientation:landscape){
+  header .tools #home{width:36px;min-width:36px;height:38px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style></head>
+<body class="poetry"><main><header><h1>古诗背诵</h1><div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+<button id="rules">玩法</button><button class="primary" id="more"></button></div></header>
+<div class="layout"><aside><div class="art" role="img" aria-label="诗人望月"></div>
+<div class="book"><label for="group">选择学段</label><select id="group" aria-label="选择学段"><option>一二年级</option><option>三四年级</option><option>五六年级</option></select></div>
+<div class="book"><label for="poem">选择古诗</label><select id="poem" aria-label="选择古诗"></select></div>
+<div id="tally"></div><button id="known">我背会了</button></aside>
+<article><nav id="tabs"></nav><div id="content"></div>
+<p id="note" role="status"></p><div class="line"><button data-act="prev">上一首</button><button id="speak">听朗读</button><button class="primary" data-act="next">下一首</button></div>
+</article></div>
+
+</main>
+<dialog id="popup"><button id="close" aria-label="关闭">×</button><div id="panel"></div></dialog>
+<script>'use strict';
+const saveName='lexue-poetry-1';
+// 十首一组，由浅入深。用空格分开诗句，保留标点。
+const poems=`静夜思 唐 李白 床前明月光， 疑是地上霜。 举头望明月， 低头思故乡。
+咏鹅 唐 骆宾王 鹅，鹅，鹅， 曲项向天歌。 白毛浮绿水， 红掌拨清波。
+春晓 唐 孟浩然 春眠不觉晓， 处处闻啼鸟。 夜来风雨声， 花落知多少。
+悯农·其二 唐 李绅 锄禾日当午， 汗滴禾下土。 谁知盘中餐， 粒粒皆辛苦。
+登鹳雀楼 唐 王之涣 白日依山尽， 黄河入海流。 欲穷千里目， 更上一层楼。
+池上 唐 白居易 小娃撑小艇， 偷采白莲回。 不解藏踪迹， 浮萍一道开。
+小池 宋 杨万里 泉眼无声惜细流， 树阴照水爱晴柔。 小荷才露尖尖角， 早有蜻蜓立上头。
+夜宿山寺 唐 李白 危楼高百尺， 手可摘星辰。 不敢高声语， 恐惊天上人。
+江雪 唐 柳宗元 千山鸟飞绝， 万径人踪灭。 孤舟蓑笠翁， 独钓寒江雪。
+梅花 宋 王安石 墙角数枝梅， 凌寒独自开。 遥知不是雪， 为有暗香来。
+山行 唐 杜牧 远上寒山石径斜， 白云生处有人家。 停车坐爱枫林晚， 霜叶红于二月花。
+望天门山 唐 李白 天门中断楚江开， 碧水东流至此回。 两岸青山相对出， 孤帆一片日边来。
+望洞庭 唐 刘禹锡 湖光秋月两相和， 潭面无风镜未磨。 遥望洞庭山水翠， 白银盘里一青螺。
+绝句 唐 杜甫 两个黄鹂鸣翠柳， 一行白鹭上青天。 窗含西岭千秋雪， 门泊东吴万里船。
+题西林壁 宋 苏轼 横看成岭侧成峰， 远近高低各不同。 不识庐山真面目， 只缘身在此山中。
+饮湖上初晴后雨·其二 宋 苏轼 水光潋滟晴方好， 山色空蒙雨亦奇。 欲把西湖比西子， 淡妆浓抹总相宜。
+元日 宋 王安石 爆竹声中一岁除， 春风送暖入屠苏。 千门万户曈曈日， 总把新桃换旧符。
+九月九日忆山东兄弟 唐 王维 独在异乡为异客， 每逢佳节倍思亲。 遥知兄弟登高处， 遍插茱萸少一人。
+独坐敬亭山 唐 李白 众鸟高飞尽， 孤云独去闲。 相看两不厌， 只有敬亭山。
+早发白帝城 唐 李白 朝辞白帝彩云间， 千里江陵一日还。 两岸猿声啼不住， 轻舟已过万重山。
+泊船瓜洲 宋 王安石 京口瓜洲一水间， 钟山只隔数重山。 春风又绿江南岸， 明月何时照我还？
+游子吟 唐 孟郊 慈母手中线， 游子身上衣。 临行密密缝， 意恐迟迟归。 谁言寸草心， 报得三春晖。
+示儿 宋 陆游 死去元知万事空， 但悲不见九州同。 王师北定中原日， 家祭无忘告乃翁。
+题临安邸 宋 林升 山外青山楼外楼， 西湖歌舞几时休？ 暖风熏得游人醉， 直把杭州作汴州。
+观书有感·其一 宋 朱熹 半亩方塘一鉴开， 天光云影共徘徊。 问渠那得清如许？ 为有源头活水来。
+枫桥夜泊 唐 张继 月落乌啼霜满天， 江枫渔火对愁眠。 姑苏城外寒山寺， 夜半钟声到客船。
+春夜喜雨 唐 杜甫 好雨知时节， 当春乃发生。 随风潜入夜， 润物细无声。 野径云俱黑， 江船火独明。 晓看红湿处， 花重锦官城。
+送元二使安西 唐 王维 渭城朝雨浥轻尘， 客舍青青柳色新。 劝君更尽一杯酒， 西出阳关无故人。
+竹石 清 郑燮 咬定青山不放松， 立根原在破岩中。 千磨万击还坚劲， 任尔东西南北风。
+石灰吟 明 于谦 千锤万凿出深山， 烈火焚烧若等闲。 粉骨碎身浑不怕， 要留清白在人间。`.split('\n').map(row=>{const [name,dynasty,author,...lines]=row.split(' ');return {name,dynasty,author,lines};});
+
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(parent.gameStore.getItem(saveName));}catch{return null;}}
+function save(s){try{parent.gameStore.setItem(saveName,JSON.stringify(s));}catch{}}
+function shuffled(source){
+ const list=source.slice();
+ for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+function popup(title,content){
+ $('panel').innerHTML='<h2>'+title+'</h2>'+content;
+ $('popup').showModal();$('popup').scrollTop=0;
+}
+function closePanel(){$('popup').close();}
+$('close').onclick=closePanel;
+$('popup').onclick=e=>{if(e.target===$('popup'))closePanel();};
+const btn=(act,text,cls='')=>'<button data-act="'+act+'" class="'+cls+'">'+text+'</button>';
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
+});
+
+const old=load(),s=poems[old?.i]?old:{i:0,known:[],mode:0,started:false};
+let shown=new Set(),gap=1,options=[],solved=false;
+const current=()=>poems[s.i];
+const verse=v=>v.slice(0,-1);
+function question(){
+ const lines=current().lines;gap=(gap+lines.length)%lines.length;solved=false;
+ const answer=verse(lines[gap]);
+ const others=shuffled(poems.flatMap(p=>p.lines.map(verse)).filter(v=>v.length===answer.length && !lines.map(verse).includes(v)));
+ options=shuffled([answer,...new Set(others)].slice(0,3));
+}
+function render(note){
+ const p=current(),g=Math.floor(s.i/10);
+ $('group').selectedIndex=g;
+ $('poem').innerHTML=poems.slice(g*10,g*10+10).map(q=>'<option>'+q.name+'</option>').join('');
+ $('poem').selectedIndex=s.i%10;
+ $('known').textContent=s.known.includes(s.i)?'✓ 已背会':'我背会了';
+ $('known').setAttribute('aria-pressed',s.known.includes(s.i));
+ $('tally').textContent='已背会 '+s.known.length+' / '+poems.length;
+ $('tabs').innerHTML=['读原文','遮字背','补诗句'].map((name,i)=>'<button data-act="mode'+i+'" aria-pressed="'+(i===s.mode)+'">'+name+'</button>').join('');
+ const rows=p.lines.map((l,i)=>{
+   if(s.mode===1)return btn('line'+i,shown.has(i)?l:l[0]+'·'.repeat(Math.max(1,l.length-2))+l.at(-1),'verse');
+   if(s.mode===2&&i===gap&&!solved)return '<div class="verse emptyLine">'+'＿'.repeat(l.length-1)+l.at(-1)+'</div>';
+   return '<div class="verse">'+l+'</div>';
+ }).join('');
+ const bottom=s.mode===2?(solved?btn('again','再补一句','primary'):'<div class="answers">'+options.map((a,i)=>btn('pick'+i,a)).join('')+'</div>'):s.mode===1?btn('reveal',shown.size===p.lines.length?'重新遮住':'显示全诗'):'';
+ $('content').innerHTML='<h2>'+p.name+'</h2><div class="author">'+p.dynasty+' · '+p.author+'</div><div class="poem">'+rows+'</div>'+bottom;
+ $('note').textContent=note||['先读两遍，试着记住每句的开头。','先背一遍，点诗句就能对照原文。','选出横线上缺少的诗句。'][s.mode];
+ save(s);
+}
+function stopVoice(){window.speechSynthesis?.cancel();$('speak').textContent='听朗读';}
+function selectPoem(i){stopVoice();s.i=(i+poems.length)%poems.length;s.started=true;shown.clear();gap=1;question();render();}
+$('group').onchange=e=>selectPoem(10*e.target.selectedIndex);
+$('poem').onchange=e=>selectPoem(10*Math.floor(s.i/10)+e.target.selectedIndex);
+$('known').onclick=()=>{s.started=true;if(s.known.includes(s.i))s.known=s.known.filter(i=>i!==s.i);else s.known.push(s.i);render(s.known.includes(s.i)?'这首诗已记入背诵进度。':'已标为待复习。');};
+$('speak').onclick=()=>{
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){$('note').textContent='设备暂不支持朗读，可以自己大声读。';return;}
+ if($('speak').textContent==='停止'){stopVoice();return;}
+ const p=current(),u=new SpeechSynthesisUtterance([p.name,p.author,...p.lines].join('。').replace(/[，。？]。/g,'。'));
+ u.rate=.8;u.lang='zh-CN';u.voice=speechSynthesis.getVoices().find(v=>v.localService&&v.lang==='zh-CN')||null;
+ $('speak').textContent='停止';u.onend=()=>{$('speak').textContent='听朗读';};
+ u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))$('note').textContent='未能朗读，请检查设备的中文语音包。';u.onend();};
+ speechSynthesis.speak(u);
+};
+$('rules').textContent='方法';$('rules').onclick=()=>popup('背诗小方法','<p>按学段选择古诗。先看原文，读出停顿，再用“遮字背”试着背下来。点任意一句，可以单独查看或遮住。</p><p>“补诗句”里选出合适的诗句。自己能完整背诵后，点“我背会了”记录进度，再点一次可以取消。</p>');
+$('more').textContent='复习';$('more').onclick=()=>popup('背诵进度','<p>已背会 '+s.known.length+' 首，点诗名复习。</p><div class="answers">'+poems.map((p,i)=>btn('open'+i,(s.known.includes(i)?'✓ ':'')+p.name+' · '+p.author)).join('')+'</div>');
+function act(a){
+ s.started=true;
+ if(a==='prev'||a==='next')return selectPoem(s.i+(a==='prev'?-1:1));
+ if(a.startsWith('open')){closePanel();return selectPoem(+a.slice(4));}
+ if(a.startsWith('mode')){stopVoice();s.mode=+a.at(-1);shown.clear();question();}
+ if(a.startsWith('line')){let i=+a.slice(4);if(!shown.delete(i))shown.add(i);}
+ if(a==='reveal')shown=shown.size===current().lines.length?new Set():new Set(current().lines.map((_,i)=>i));
+ if(a.startsWith('pick')){
+   if(options[+a.at(-1)]!==verse(current().lines[gap])){$('note').textContent='再想想，句首是“'+current().lines[gap][0]+'”。';return;}
+   solved=true;render('补对了！把整首诗再背一遍吧。');return;
+ }
+ if(a==='again'){gap++;question();}
+ render();
+}
+question();render();
+</script></body></html>

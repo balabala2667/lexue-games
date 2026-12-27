@@ -4,7 +4,7 @@
   --gold:#b38b50;
   --pine:#1d4d43;
   --paper:radial-gradient(ellipse at 55% 75%,#fffcf2,#f9edd4 62%,#ead2a5);
-  --unit:min(14.5vw,25.4svh,264px);
+  --unit:min(12.35vw,25.4svh,251px);
   font:16px/1.5 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",sans-serif;
   color:#39281a;background:#fce5c9;
 }
@@ -16,7 +16,7 @@ button:focus-visible{outline:3px solid #298674;outline-offset:4px}
 #scene{position:fixed;inset:0;object-fit:fill;width:100%;height:100%;z-index:-1}
 #lobby{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;flex-direction:column;
   padding:2.3svh 0 3.5svh;background:linear-gradient(#fff7df0d,#f8ebcf18 42%,#6538251a)}
-header{display:flex;justify-content:center;align-items:center;position:relative;margin-bottom:1.6svh;width:min(94vw,calc(var(--unit)*6.4))}
+header{display:flex;justify-content:center;align-items:center;position:relative;margin-bottom:1.6svh;width:min(94vw,calc(var(--unit)*7.5))}
 h1,h2,h3{margin:0}
 h1{display:flex;align-items:center;justify-content:center;gap:.12em;letter-spacing:.11em;color:#30231c;
   font:bold clamp(40px,min(5vw,7.3svh),76px)/1.12 var(--brush);text-shadow:0 2px #fff7e4,0 0 25px #fff8dc,0 0 44px #fff2de}
@@ -43,7 +43,7 @@ h1{display:flex;align-items:center;justify-content:center;gap:.12em;letter-spaci
 .english{--color:#2c497a;--light:#4278a8;--pos:100% 50%}
 .riddle{--color:#814429;--light:#b26f41;--pos:0 50%}
 @media(min-width:821px){
-  #games.all,#games.chessList{--columns:6;display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--columns) * var(--unit) + (var(--columns) - 1) * clamp(12px,1.35vw,28px) + 2px)}
+  #games.all,#games.chessList{--columns:7;display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--columns) * var(--unit) + (var(--columns) - 1) * clamp(12px,1.35vw,28px) + 2px)}
   #games.all .card,#games.chessList .card{flex:0 0 var(--unit);width:var(--unit)}
   #games.chessList{--columns:4;--unit:min(21vw,26svh,264px)}
 }
@@ -143,14 +143,14 @@ dialog{overscroll-behavior:contain}
   #tabs{margin-bottom:12px}
 }
 @media(orientation:landscape) and (max-height:540px) and (min-width:550px){
-  #lobby{--usable:min(calc(100% - max(28px,env(safe-area-inset-left) * 2 + 12px)),1080px);padding-block:max(7px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));justify-content:center}
+  #lobby{--usable:min(calc(100% - max(26px,env(safe-area-inset-left) * 2 + 12px)),1080px);padding-block:max(7px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));justify-content:center}
   header{margin:0 0 10px;height:42px}
   h1{font-size:clamp(24px,4vw,34px)}
   #tabs{margin:-52px 0 10px;width:clamp(240px,43vw,360px);z-index:1;padding:2px}
   #tabs button{font-size:14px;min-height:36px}
   #saves{min-height:36px;font-size:13px}
   #games.all,#games.studyList,#games.chessList{--x:clamp(7px,1.45vw,15px);--unit:14vw;display:flex;flex-wrap:wrap;justify-content:center;width:min(var(--usable),202svh);gap:12px var(--x)}
-  #games.all .card{flex:0 0 calc((100% - 5 * var(--x))/6)}
+  #games.all .card{flex:0 0 calc((100% - 6 * var(--x))/7)}
   #games:is(.studyList,.chessList) .card{flex:0 0 calc((100% - 3 * var(--x))/4)}
   #games.chessList{width:min(var(--usable),140svh)}
   .card{padding:6px}
@@ -160,7 +160,56 @@ dialog{overscroll-behavior:contain}
   #games.studyList .name{font-size:clamp(16px,2.65vw,22px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.flight{--color:#194e73;--light:#3284af;--pos:0 50%}
+.poetry{--color:#383e65;--light:#59638c;--pos:50% 50%}
+.idiom{--color:#176154;--light:#328673;--pos:100% 50%}
+.flight .art,.poetry .art,.idiom .art{background-size:301% auto}
+@media(min-width:821px) and (orientation:landscape){
+  #games.studyList{--unit:min(23vw,25svh,275px);grid-template-columns:repeat(3,var(--unit))}
+}
+@media(min-width:600px) and (max-width:1100px) and (orientation:portrait){
+  #games.studyList{width:min(90%,870px)}
+  #games.studyList .card{--unit:min(28vw,268px);flex-basis:calc((100% - 2 * var(--x))/3)}
+  #games.all .start{display:none}
+  #games.all .card.resume .start{display:flex;width:auto;padding:3px 10px;min-height:0;font-size:13px;letter-spacing:0;position:absolute;top:7px;left:7px}
+  #games.all .start svg,#games.all .start:before{display:none}
+  #games.all .name{padding-bottom:0}
+}
+@media(max-width:599px) and (orientation:portrait){
+  #games.all .cover{aspect-ratio:1.19}
+  #games.all .cover .art{margin-top:-7%}
+  #games.all{row-gap:clamp(11px,1.65svh,17px)}
+}
+@media(max-width:599px) and (max-height:740px) and (orientation:portrait){
+  #games.all .cover{aspect-ratio:1.38}
+  #games.all .cover .art{margin-top:-13%}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:550px){
+  #games:is(.all,.chessList,.studyList){display:flex;flex-wrap:wrap;justify-content:center}
+  #games.all .card{min-width:0}
+  #games.all .name{font-size:clamp(11px,1.85vw,17px)}
+  #games.studyList{width:min(var(--usable),112svh)}
+  #games.studyList .card{flex-basis:calc((100% - 2 * var(--x))/3)}
+  #games.studyList .name{font-size:clamp(13px,2vw,18px);padding:5px 0 2px}
+}
+@media(max-width:599px) and (orientation:portrait) and (max-height:740px){
+  #games.all .cover{aspect-ratio:1.53}
+  #games.all .cover .art{margin-top:-17%}
+  #games.all .name{padding:6px 0 1px}
+  #games.all{row-gap:10px}
+}
+@media(min-width:600px) and (orientation:portrait) and (max-width:1100px){
+  #games.all .cover{aspect-ratio:1.18}
+  #games.all .cover .art{margin-top:-7%}
+}
+@media(min-width:821px) and (max-width:1050px) and (min-height:541px) and (orientation:landscape){
+  #games.all .name:before,#games.all .name:after{display:none}
+  #games.all .name{font-size:clamp(14px,1.85vw,19px);letter-spacing:0}
+  #games.all .start{font-size:14px;width:96%;gap:4px;letter-spacing:0}
+  #games.all .card{padding-inline:7px}
+}
 
+.flight .art,.poetry .art,.idiom .art{background-image:url(art/trio.webp)}
 .math .art,.chinese .art{background-image:url(art/bear.webp)}
 .english .art,.riddle .art{background-image:url(art/owl.webp)}
 .landlord .art{background-image:url(art/host.webp);background-size:cover;background-position:center}

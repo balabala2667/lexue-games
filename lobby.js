@@ -1,64 +1,79 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const games=['chess','xiangqi','gomoku','weiqi','army','jungle','landlord'];
-const studies=['chinese','math','english','riddle'];
+const games=['chess','xiangqi','gomoku','weiqi','army','jungle','landlord','flight'];
+const studies=['chinese','math','english','poetry','idiom','riddle'];
 const lists={all:games.concat(studies),chessList:games,studyList:studies};
 let filter='all';
 const pages={
   "chess": {
     "title": "国际象棋",
     "key": "cloud-chess-v1",
-    "url": "games/chess.html"
+    "url": "games/chess.html?v=14"
   },
   "xiangqi": {
     "title": "中国象棋",
     "key": "landscape-xiangqi-v1",
-    "url": "games/xiangqi.html"
+    "url": "games/xiangqi.html?v=14"
   },
   "gomoku": {
     "title": "五子棋",
     "key": "bamboo-gomoku-v1",
-    "url": "games/gomoku.html"
+    "url": "games/gomoku.html?v=14"
   },
   "weiqi": {
     "title": "围棋",
     "key": "pine-weiqi-v1",
-    "url": "games/weiqi.html"
+    "url": "games/weiqi.html?v=14"
   },
   "army": {
     "title": "军棋",
     "key": "jade-army-1",
-    "url": "games/army.html"
+    "url": "games/army.html?v=14"
   },
   "jungle": {
     "title": "斗兽棋",
     "key": "jade-jungle-1",
-    "url": "games/jungle.html"
+    "url": "games/jungle.html?v=14"
   },
   "landlord": {
     "title": "斗地主",
     "key": "landlord-1",
-    "url": "games/landlord.html"
+    "url": "games/landlord.html?v=14"
+  },
+  "flight": {
+    "title": "飞行棋",
+    "key": "lexue-flight-1",
+    "url": "games/flight.html?v=14"
+  },
+  "poetry": {
+    "title": "古诗背诵",
+    "key": "lexue-poetry-1",
+    "url": "games/poetry.html?v=14"
+  },
+  "idiom": {
+    "title": "成语接龙",
+    "key": "lexue-idiom-1",
+    "url": "games/idiom.html?v=14"
   },
   "chinese": {
     "title": "语文学习器",
     "key": "school-chinese-1",
-    "url": "games/chinese.html"
+    "url": "games/chinese.html?v=14"
   },
   "math": {
     "title": "数学学习器",
     "key": "school-math-1",
-    "url": "games/math.html"
+    "url": "games/math.html?v=14"
   },
   "english": {
     "title": "英语学习器",
     "key": "school-english-1",
-    "url": "games/english.html"
+    "url": "games/english.html?v=14"
   },
   "riddle": {
     "title": "脑筋急转弯",
     "key": "school-riddle-1",
-    "url": "games/riddle.html"
+    "url": "games/riddle.html?v=14"
   }
 };
 function showList(){
@@ -82,18 +97,18 @@ window.gameStore={
 function record(id){
   try{
     const saved=JSON.parse(gameStore.getItem(pages[id].key));
-    if(saved?.moves?.length || saved?.round && (saved.round.i>0 || saved.round.answers.length>0 || saved.wrong.length>0))return saved;
+    if(saved?.started || id==='flight'&&saved?.die || saved?.moves?.length || saved?.round && (saved.round.i>0 || saved.round.answers.length>0 || saved.wrong.length>0))return saved;
   }catch{}
   return null;
 }
 function card(id){
   const data=record(id),name=pages[id].title;
   return '<button class="card '+id+(data?' resume':'')+'" data-open="'+id+'"><span class="cover"><span class="art"></span></span>'+
-    '<span class="name">'+name+'</span><span class="start">'+(studies.includes(id)?(data?'继续学习':'开始学习'):(data?(id==='landlord'?(data.stage==='end'?'查看结果':'继续打牌'):'继续对弈'):'进入游戏'))+arrow+'</span></button>';
+    '<span class="name">'+name+'</span><span class="start">'+(studies.includes(id)?(data?'继续学习':'开始学习'):(data?(id==='landlord'?(data.stage==='end'?'查看结果':'继续打牌'):id==='flight'&&data.winner>=0?'查看结果':'继续对弈'):'进入游戏'))+arrow+'</span></button>';
 }
 function row(id){
   const data=record(id),n=data?.moves?.length;
-  const desc=id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
+  const desc=id==='flight'?data.n+' 方对弈 · '+(data.winner>=0?'已结束':'已掷 '+(n+(data.die?1:0))+' 次'):id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
   return '<button class="row '+id+'" data-open="'+id+'"><span class="art"></span><span><b>'+pages[id].title+'</b><small>'+desc+'</small></span>'+arrow+'</button>';
 }
 function showSaves(){
