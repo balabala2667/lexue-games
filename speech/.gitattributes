@@ -1,0 +1,4 @@
+# Keep upstream bundles and model archives byte-for-byte.
+vosk.js -text -diff
+*.tar.gz binary
+*LICENSE.txt -text

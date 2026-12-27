@@ -163,6 +163,12 @@ button.verse{border-bottom:1px dashed #b49569;border-radius:0;color:var(--dark)}
  #voiceForm button,#voiceForm input,.speechPair button.reveal{min-height:35px;padding-block:4px}
  #speechNote{font-size:13px}
 }
+#micTime{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.3}
+#micTime:empty{display:none}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm:not([data-folded]) #mic[aria-pressed=true]{width:64px;gap:3px}
+ #micTime{font-size:13px}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -240,8 +246,103 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-act]');if(b && !b.disabled)act(b.dataset.act);
 });
 
-// Only one short dictation can run at a time. Transcripts stay in the editable field.
+// On the hosted site, switch to in-browser recognition when the system service fails.
+const DeviceVoice=(()=>{
+ let library,cache,preferDevice=false;
+ const deviceKey='lexue-local-speech';
+ try{preferDevice=sessionStorage.getItem(deviceKey)==='1';}catch{}
+ const available=()=>typeof navigator!=='undefined'&&!!navigator.mediaDevices?.getUserMedia&&
+   !!window.WebAssembly&&!!window.Worker&&!!(window.AudioContext||window.webkitAudioContext)&&
+   /^https?:/.test(document.baseURI)&&window.isSecureContext;
+ function engine(){
+   if(!library)library=new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src=new URL('speech/vosk.js',document.baseURI).href;
+     script.onload=()=>resolve(window.Vosk);
+     script.onerror=()=>{library=null;reject(new Error('library'));};
+     document.head.append(script);
+   });
+   return library;
+ }
+ function dispose(){
+   cache?.model?.terminate();cache=null;
+ }
+ function load(lang){
+   preferDevice=true;
+   try{sessionStorage.setItem(deviceKey,'1');}catch{}
+   if(cache?.lang===lang)return cache.ready;
+   dispose();
+   const item=cache={lang};
+   item.ready=engine().then(Vosk=>new Promise((resolve,reject)=>{
+     if(item!==cache)return reject(new Error('stale'));
+     const file=lang==='en-US'?'en':'zh';
+     const model=item.model=new Vosk.Model(new URL('speech/'+file+'.tar.gz',document.baseURI).href,-1);
+     const timeout=setTimeout(()=>reject(new Error('timeout')),240000);
+     model.on('load',e=>{clearTimeout(timeout);if(e.result&&cache===item){item.loaded=true;resolve();}else reject(new Error('load'));});
+     model.on('error',()=>{clearTimeout(timeout);reject(new Error('model'));});
+   })).catch(error=>{if(item===cache)dispose();throw error;});
+   return item.ready;
+ }
+ class LocalRecognizer{
+   async start(){
+     try{
+       const Audio=window.AudioContext||window.webkitAudioContext;
+       this.context=new Audio();
+       const resumed=this.context.resume();
+       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+       if(this.closed){stream.getTracks().forEach(t=>t.stop());return;}
+       this.stream=stream;
+       await resumed;
+       if(this.closed)return;
+       // Share the whole English vocabulary. No hint about the correct word goes to the recognizer.
+       const grammar=this.lang==='en-US'&&typeof bank!=='undefined'?
+         JSON.stringify([...new Set(bank.flat().map(row=>row[1])),...'abcdefghijklmnopqrstuvwxyz','[unk]']):undefined;
+       const decoder=this.decoder=new cache.model.KaldiRecognizer(this.context.sampleRate,grammar);
+       let transcript='';
+       const publish=phrase=>{
+         if(!this.closed)this.onresult({results:[[{transcript:phrase.replaceAll('[unk]',' ')}]]});
+       };
+       decoder.on('partialresult',e=>{if(e.result.partial)publish(transcript+' '+e.result.partial);});
+       decoder.on('result',e=>{
+         if(this.closed)return;
+         if(e.result.text){transcript+=' '+e.result.text;publish(transcript);}
+         if(this.ending){this.abort();this.onend();}
+       });
+       const source=this.source=this.context.createMediaStreamSource(stream);
+       const node=this.node=this.context.createScriptProcessor(4096,1,1);
+       node.onaudioprocess=e=>{
+         if(this.closed||this.ending)return;
+         try{decoder.acceptWaveform(e.inputBuffer);}catch{this.abort();this.onerror({error:'audio-capture'});}
+       };
+       source.connect(node);node.connect(this.context.destination);
+       this.onstart();
+     }catch(e){
+       if(this.closed)return;
+       this.abort();this.onerror({error:e.name==='NotAllowedError'?'not-allowed':'audio-capture'});
+     }
+   }
+   release(){
+     this.stream?.getTracks().forEach(track=>track.stop());
+     if(this.node){this.node.onaudioprocess=null;this.node.disconnect();}
+     this.source?.disconnect();
+     if(this.context&&this.context.state!=='closed')this.context.close().catch(()=>{});
+     this.context=this.source=this.node=this.stream=null;
+   }
+   abort(){
+     if(this.closed)return;
+     this.closed=true;
+     this.release();
+     this.decoder?.remove();
+   }
+   stop(){
+     this.ending=true;this.release();this.decoder.retrieveFinalResult();
+   }
+ }
+ return {dispose,available,load,preferred:()=>preferDevice,ready:lang=>cache?.lang===lang&&cache.loaded,LocalRecognizer};
+})();
+// Only one dictation can run at a time. Transcripts stay in the editable field.
 const Dictation=(()=>{
+ const seconds=60;
  const mic='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
  const stop='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>';
  const wide=s=>s.normalize('NFKC').trim();
@@ -275,7 +376,7 @@ const Dictation=(()=>{
    '<button type="button" id="mic" aria-label="'+label+'" aria-pressed="false" title="'+label+'">'+mic+'<span>'+label+'</span></button>'+
    (submit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</form>';
  }
- let cancel=null;
+ let cancel=null,stopListening=null;
  function reset(){if(cancel)cancel('');}
  function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial}){
    reset();
@@ -294,21 +395,36 @@ const Dictation=(()=>{
      else{field.blur();note.textContent='点「查看答案」自己核对。';}
    };
    button.onclick=()=>{
-     if(cancel){cancel('已停止，可以重新说。');return;}
+     if(cancel){stopListening();return;}
      form.removeAttribute('data-folded');
-     const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+     const native=window.SpeechRecognition||window.webkitSpeechRecognition;
+     const supported=DeviceVoice.available();
+     const local=supported&&(!native||DeviceVoice.preferred());
+     const Recognition=local?DeviceVoice.LocalRecognizer:native;
+     function prepare(){
+       const language=lang==='en-US'?'英语':'中文';
+       note.textContent='正在准备本机'+language+'识别，首次加载约 40 MB，请稍候…';
+       button.disabled=true;
+       DeviceVoice.load(lang).then(()=>{
+         if(field.isConnected)note.textContent='本机识别已就绪，点麦克风开始。';
+       }).catch(()=>{
+         if(field.isConnected)note.textContent='语音包未能加载，点麦克风重试。'+fallback;
+       }).finally(()=>{button.disabled=false;});
+     }
+     if(local&&!DeviceVoice.ready(lang)){prepare();return;}
      if(!Recognition||window.isSecureContext===false){
        note.textContent=(!Recognition?'此浏览器不支持语音识别。':'请打开 HTTPS 网页使用语音。')+fallback;
        field.focus();return;
      }
      beforeStart?.();
      window.speechSynthesis?.cancel();
-     let recognition,timer;
+     let recognition,timer,ticker,deadline,started,stopping=false,silent=false,heard=false;
      const noSpeech='没听清，请再说一次。';
+     const check=submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。';
      function finish(message,abort=false){
        if(cancel!==stopNow)return;
-       cancel=null;
-       clearTimeout(timer);
+       cancel=stopListening=null;
+       clearTimeout(timer);clearInterval(ticker);
        button.innerHTML=normal;
        button.setAttribute('aria-label',button.title);
        button.setAttribute('aria-pressed','false');
@@ -316,44 +432,79 @@ const Dictation=(()=>{
        if(abort)try{recognition?.abort();}catch{}
      }
      const stopNow=message=>finish(message,true);
-     cancel=stopNow;
-     button.innerHTML=stop+'<span>停止</span>';
+     const done=()=>heard?check:stopping?'已停止，可以重新说。':noSpeech;
+     function stopSession(){
+       if(cancel!==stopNow||stopping)return;
+       stopping=true;
+       clearTimeout(timer);clearInterval(ticker);
+       if(!started||typeof recognition.stop!=='function'){stopNow(done());return;}
+       // Let the service finish the last word, but never wait indefinitely.
+       note.textContent='正在整理刚才的话…';
+       timer=setTimeout(()=>stopNow(done()),1500);
+       try{recognition.stop();}catch{stopNow(done());}
+     }
+     cancel=stopNow;stopListening=stopSession;
+     button.innerHTML=stop+'<span>停止</span><small id="micTime" aria-hidden="true"></small>';
      button.setAttribute('aria-label','停止语音输入');
      button.setAttribute('aria-pressed','true');
      note.textContent='请允许使用麦克风。';
      try{
        recognition=new Recognition();
-       recognition.lang=lang;recognition.continuous=false;recognition.interimResults=false;
-       recognition.onstart=()=>{if(cancel===stopNow)note.textContent='正在听，'+instruction;};
+       recognition.lang=lang;recognition.continuous=true;recognition.interimResults=true;
+       recognition.onstart=()=>{
+         if(cancel!==stopNow||stopping)return;
+         started=Date.now();silent=false;
+         if(!deadline){
+           // Count from microphone readiness. A brief silent restart shares this deadline.
+           deadline=started+seconds*1000;
+           clearTimeout(timer);timer=setTimeout(stopSession,seconds*1000);
+           const update=()=>{$('micTime').textContent=Math.max(0,Math.ceil((deadline-Date.now())/1000))+'秒';};
+           update();ticker=setInterval(update,1000);
+         }
+         note.textContent=(local?'本机识别中，':'正在听，')+instruction;
+       };
        recognition.onresult=e=>{
          if(cancel!==stopNow)return;
-         const result=e.results[e.resultIndex||0];
-         if(!result||result.isFinal===false)return;
-         const text=clean(result[0].transcript);
-         if(!text){finish(noSpeech);return;}
-         if(text.length>field.maxLength){finish('听到的内容太长，请简短地再说一次。');return;}
-         field.value=text;
-         finish(submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。');
+         // Results include earlier final phrases and a replaceable partial phrase.
+         const text=clean(Array.from(e.results,r=>r[0].transcript).join(' '));
+         if(!text)return;
+         if(text.length>field.maxLength){stopNow('输入太长了，请检查已识别的文字。');return;}
+         field.value=text;heard=true;
+         note.textContent=submit?'可以接着说，或点「'+submit.textContent+'」。':'可以接着说，或点「查看答案」。';
        };
        recognition.onerror=e=>{
+         if(cancel!==stopNow)return;
+         if(!local&&supported&&!stopping&&['network','service-not-allowed','language-not-supported'].includes(e.error)){
+           finish('');prepare();return;
+         }
+         if(e.error==='no-speech'){
+           silent=true;
+           return;
+         }
          const message={
            'not-allowed':'未获麦克风权限，请在浏览器里允许访问。',
            'service-not-allowed':'语音服务不可用。','audio-capture':'无法使用麦克风，请检查设备。',
-           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',
-           'no-speech':noSpeech,aborted:'已停止。'
+           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',aborted:'已停止。'
          }[e.error]||'未能识别语音。';
-         finish(message+(e.error==='no-speech'?'':fallback));
+         finish(message+fallback);
        };
-       recognition.onend=()=>finish(noSpeech);
-       timer=setTimeout(()=>stopNow('已超时，请重新点语音输入。'),20000);
+       recognition.onend=()=>{
+         if(cancel!==stopNow)return;
+         const now=Date.now();
+         if(silent&&!heard&&!stopping&&!document.hidden&&now-started>=1500&&now<deadline-1000){
+           try{silent=false;recognition.start();return;}catch{}
+         }
+         finish(done());
+       };
+       timer=setTimeout(()=>stopNow('等待麦克风超时，请重新点语音输入。'),seconds*1000);
        recognition.start();
-     }catch{stopNow('语音服务暂不可用。'+fallback);}
+     }catch{stopNow('语音服务暂不可用。'+fallback);if(supported&&!local)prepare();}
    };
  }
  document.addEventListener('click',event=>{
    if(cancel&&!event.target.closest('#mic'))reset();
  },true);
- window.addEventListener('pagehide',reset);
+ window.addEventListener('pagehide',()=>{reset();DeviceVoice.dispose();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
  return {form,connect,reset,choice,chinese,english,compact};
 })();
