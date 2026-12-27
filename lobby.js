@@ -1,0 +1,164 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const games=['chess','xiangqi','gomoku','weiqi','army','jungle','landlord'];
+const studies=['chinese','math','english','riddle'];
+const lists={all:games.concat(studies),chessList:games,studyList:studies};
+let filter='all';
+const pages={
+  "chess": {
+    "title": "国际象棋",
+    "key": "cloud-chess-v1",
+    "url": "games/chess.html"
+  },
+  "xiangqi": {
+    "title": "中国象棋",
+    "key": "landscape-xiangqi-v1",
+    "url": "games/xiangqi.html"
+  },
+  "gomoku": {
+    "title": "五子棋",
+    "key": "bamboo-gomoku-v1",
+    "url": "games/gomoku.html"
+  },
+  "weiqi": {
+    "title": "围棋",
+    "key": "pine-weiqi-v1",
+    "url": "games/weiqi.html"
+  },
+  "army": {
+    "title": "军棋",
+    "key": "jade-army-1",
+    "url": "games/army.html"
+  },
+  "jungle": {
+    "title": "斗兽棋",
+    "key": "jade-jungle-1",
+    "url": "games/jungle.html"
+  },
+  "landlord": {
+    "title": "斗地主",
+    "key": "landlord-1",
+    "url": "games/landlord.html"
+  },
+  "chinese": {
+    "title": "语文学习器",
+    "key": "school-chinese-1",
+    "url": "games/chinese.html"
+  },
+  "math": {
+    "title": "数学学习器",
+    "key": "school-math-1",
+    "url": "games/math.html"
+  },
+  "english": {
+    "title": "英语学习器",
+    "key": "school-english-1",
+    "url": "games/english.html"
+  },
+  "riddle": {
+    "title": "脑筋急转弯",
+    "key": "school-riddle-1",
+    "url": "games/riddle.html"
+  }
+};
+function showList(){
+  $('games').innerHTML=lists[filter].map(card).join('');
+  $('games').className=filter;
+  for(const id of Object.keys(lists))$(id).setAttribute('aria-pressed',filter===id);
+}
+
+const arrow='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+const fallback=new Map();
+window.gameStore={
+  getItem(k){
+    if(fallback.has(k))return fallback.get(k);
+    try{return localStorage.getItem('qiyuan:'+k);}catch{return null;}
+  },
+  setItem(k,s){
+    fallback.set(k,s);
+    try{localStorage.setItem('qiyuan:'+k,s);}catch{}
+  }
+};
+function record(id){
+  try{
+    const saved=JSON.parse(gameStore.getItem(pages[id].key));
+    if(saved?.moves?.length || saved?.round && (saved.round.i>0 || saved.round.answers.length>0 || saved.wrong.length>0))return saved;
+  }catch{}
+  return null;
+}
+function card(id){
+  const data=record(id),name=pages[id].title;
+  return '<button class="card '+id+'" data-open="'+id+'"><span class="cover"><span class="art"></span></span>'+
+    '<span class="name">'+name+'</span><span class="start">'+(studies.includes(id)?(data?'继续学习':'开始学习'):(data?(id==='landlord'?(data.stage==='end'?'查看结果':'继续打牌'):'继续对弈'):'进入游戏'))+arrow+'</span></button>';
+}
+function row(id){
+  const data=record(id),n=data?.moves?.length;
+  const desc=id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
+  return '<button class="row '+id+'" data-open="'+id+'"><span class="art"></span><span><b>'+pages[id].title+'</b><small>'+desc+'</small></span>'+arrow+'</button>';
+}
+function showSaves(){
+  const current=games.filter(record);
+  $('recent').innerHTML=current.length?current.map(row).join(''):'<p>在大厅里下棋或打牌后，可以从这里继续。</p>';
+
+  $('archive').showModal();
+}
+let active='';
+let request;
+async function route(){
+  request?.abort();
+  const id=location.hash.slice(1);
+  const page=Object.hasOwn(pages,id)?pages[id]:null;
+  $('archive').close();
+  $('lobby').hidden=!!page;$('play').hidden=!page;
+  if(!page){
+    $('play').replaceChildren();
+    document.title='游戏大厅 · 乐学';
+    showList();
+    if(active)$('games').querySelector('[data-open="'+active.replace(/\d+$/,'')+'"]')?.focus({preventScroll:true});
+    active='';return;
+  }
+  active=id;document.title=page.title+' · 乐学';
+const controller=request=new AbortController();
+  const loading=document.createElement('div');loading.id='loading';
+  loading.innerHTML='<span role="status"></span><div><button type="button" id="toLobby">返回大厅</button><button type="button" id="retry" hidden>重新加载</button></div>';
+  $('play').replaceChildren(loading);
+  const status=loading.querySelector('span');
+  status.textContent='正在打开'+page.title+'…';
+  $('toLobby').onclick=()=>{location.hash='';};
+  $('retry').onclick=route;
+  const timer=setTimeout(()=>controller.abort(),25000);
+  try{
+    const reply=await fetch(page.url,{signal:controller.signal});
+    if(!reply.ok)throw new Error('load failed');
+    const html=await reply.text();
+    if(controller!==request || $('play').hidden)return;
+    if(!html.includes('id="home"') || !html.includes('</html>'))throw new Error('incomplete');
+    const frame=document.createElement('iframe');
+    frame.title=page.title;
+    frame.srcdoc=html;
+    $('play').replaceChildren(frame);
+    frame.focus();
+  }catch{
+    if(request!==controller || $('play').hidden)return;
+    status.textContent=page.title+'暂时没能打开，请检查网络后重试。';
+    $('retry').hidden=false;
+  }finally{clearTimeout(timer);}
+}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-filter]');
+  if(tab){filter=tab.dataset.filter;showList();return;}
+  const button=e.target.closest('[data-open]');
+  if(button)location.hash=button.dataset.open;
+  if(e.target===$('archive') || e.target===$('close'))$('archive').close();
+});
+$('saves').onclick=showSaves;
+window.addEventListener('message',e=>{
+  if(e.source===$('play').firstElementChild?.contentWindow && e.data==='lobby-home'){
+    // Replace the game URL so the browser's Back button doesn't bounce to it.
+    try{history.replaceState(null,'',location.href.split('#')[0]);route();}
+    catch{location.hash='';}
+  }
+});
+window.addEventListener('hashchange',route);
+
+route();

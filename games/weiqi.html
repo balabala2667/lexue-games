@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>if(self===top)location.replace("../#weiqi");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#194a40">
+<meta name="description" content="松云围棋，支持双人、人机对弈与 9 路、13 路、19 路棋盘。">
+<title>围棋 · 松云对弈</title>
+<style>*{box-sizing:border-box}
+:root{
+  --ink:#35291f;--paper:#fbf4e3;--pine:#19493e;--brass:#af7940;
+  --size:clamp(468px,min(78svh,calc(100svh - 133px),64vw,calc(100vw - 348px)),790px);
+  --width:var(--size);
+  --brush:KaiTi,STKaiti,'Kaiti SC','楷体','华文楷体','Noto Serif CJK SC','SimSun',serif;
+  --side:clamp(290px,calc(var(--size)*.49),360px);
+  --gap:clamp(20px,2.1vw,36px);
+  --pad:clamp(16px,calc(var(--size)*.036),26px);
+  --serif:"STZhongsong","Songti SC","Noto Serif CJK SC","SimSun",serif;
+  --inlay:linear-gradient(115deg,#a36927,#ffe3a2 25%,#bc8141 50%,#f1cf84 78%,#986025);
+  --green:linear-gradient(165deg,#326558 0%,#1c5043 41%,#113d34 100%);
+  font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:16px;color:var(--ink);
+}
+body{margin:0;background:#77958d;min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:
+  linear-gradient(180deg,#fff1d530,#fffff506 42%,#16281c23),
+  radial-gradient(ellipse at center,#24351f08 48%,#2b29180d 100%),url(art/clouds.webp) center/100% 100% no-repeat}
+button{color:inherit;font:inherit;font-weight:600;cursor:pointer;padding:0;border:none;background:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,#record:focus-visible{outline:3px solid #428c91;outline-offset:3px;z-index:2}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+h1,h2,p{margin:0}
+.game{margin:24px auto 34px;display:grid;gap:clamp(18px,2.6svh,30px);width:calc(var(--width) + var(--gap) + var(--side))}
+header,.tools,h1,.btn,.modes button,.history-head,h2,.player,.turn,.actions,.choice{display:flex;align-items:center}
+header{justify-content:space-between;height:clamp(54px,7.2svh,68px)}
+h1{gap:.17em;position:relative;white-space:nowrap;font:700 clamp(2.6rem,6.9svh,3.78rem)/1.05 var(--brush);letter-spacing:.085em}
+.wordmark{color:#2a241d;filter:drop-shadow(0 1px 0 #fffde9);text-shadow:0 0 10px #fff1cf,0 0 22px #fff5d4,0 0 26px #fff5e5}
+.seal{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:.1em;font-size:.31em;background:#a72b20;color:#fff5dd;border:1.4px solid #9a221b;box-shadow:inset 0 0 0 1.4px #fce1b4,0 0 10px #fff0dc;border-radius:4px 5px 3px 5px;transform:rotate(4deg);height:2.54em;width:1.42em;padding-top:.1em}
+.icon,.piece{display:inline-block;flex:none;vertical-align:middle;line-height:0;user-select:none;pointer-events:none}
+.icon svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.icon{width:1.24em;height:1.24em}
+.tools{gap:12px}
+.btn{position:relative;justify-content:center;gap:.55em;border-radius:10px;border:1px solid #be9a64;
+  background:linear-gradient(#fffef7,#f6e9cc);box-shadow:0 2px 4px #452b1413,inset 0 1px #fffcf5,inset 0 -2px #b18b4a2b;
+  color:#493623;font-size:1rem;letter-spacing:.025em;padding:0 16px;height:45px;
+  transition:transform .15s,box-shadow .15s,filter .15s}
+.btn:enabled:hover{filter:brightness(1.045);transform:translateY(-1px);box-shadow:0 4px 10px #39200935,inset 0 1px #ffffff60}
+.btn:enabled:active,.choice:active{transform:translateY(1px);filter:brightness(.97)}
+.btn:disabled{background:#eadfc9b8;border-color:#d1bfa1;color:#978269;box-shadow:inset 0 1px 2px #a57c4121}
+.tools .btn{background:linear-gradient(160deg,#264b43f5,#142e2ae8);color:#fff7dd;border-color:#ebcb8f;box-shadow:0 2px 8px #2917055e,inset 0 1px 2px #fff3c23b,inset 0 0 0 3px #19262140}
+.tools .icon,.primary .icon,.modes button[aria-pressed=true] .icon{color:#ffdd99}
+#sound{padding:0;width:46px}
+#sound .icon{width:22px;height:22px}
+#rules .book{width:22px;height:22px}
+.play{display:grid;grid-template-columns:var(--width) var(--side);align-items:stretch;gap:var(--gap)}
+.board-frame,.panel{position:relative;border-radius:15px;isolation:isolate}
+.board-frame,.playfield{
+  background-image:url(art/walnut.webp);
+  background-size:cover;background-position:center;
+  background-color:#bc804f;isolation:isolate;
+}
+.board-frame:before,.playfield:before{
+  content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+}
+.board-frame:before{background:linear-gradient(170deg,#6921098c,#3c0f05a8 60%,#42180780)}
+.playfield:before{background:radial-gradient(ellipse at 48% 30%,#ffedbf60,#ffdb9620 65%,#c9803620),linear-gradient(100deg,#f7ca88ca,#faca88c7);box-shadow:inset 1px 2px 4px #57200855,inset 0 0 17px #77321144}
+.board-frame{
+  width:var(--width);height:var(--size);display:grid;padding:4.45%;border:1px solid #3c2113;
+  box-shadow:inset 0 0 0 1px #ffdb94b8,inset 0 0 0 3px #672e1424,inset 0 4px 5px #ffdb9691,inset 0 -4px 4px #2e1001a0,
+    inset 4px 0 5px #f8c78969,inset -4px 0 5px #351402a1,0 2px 0 #713b1b,0 4px 0 #52260f,0 6px 0 #30190c,0 12px 19px #24120055,0 24px 48px #24120452;
+}
+.trim{position:absolute;inset:.68%;border:1px solid #e3b672ae;box-shadow:0 1px #381402aa,inset 0 1px #481c12b0;border-radius:8px;pointer-events:none}
+.bolt{position:absolute;width:2.8%;aspect-ratio:1;border:1.5px solid #efd097;box-shadow:0 0 0 2px #713318;background:#682611;border-radius:2px;z-index:1}
+.bolt:before,.bolt:after{content:'';position:absolute;inset:18%;border:1px solid #dfad67;transform:rotate(45deg)}
+.bolt:after{inset:40%;background:#e5bd76}
+.tl,.tr{top:1.32%}.bl,.br{bottom:1.32%}.tl,.bl{left:1.42%}.br,.tr{right:1.42%}
+.playfield{position:relative;min-width:0;min-height:0;
+  outline:1px solid #311503;box-shadow:0 0 0 2px #daab6b,0 0 0 3px #301004ae,0 -2px 6px 3px #381807a3,inset 1px 2px 4px #57200855,inset 0 0 17px #77321144}
+#board,.lines{position:absolute;inset:0}
+#board{display:grid;grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);user-select:none;container-type:inline-size}
+.lines{color:#623718;pointer-events:none;user-select:none;filter:drop-shadow(0 .7px 0 #ffdfaa99)}
+.lines svg{display:block}
+.coords{position:absolute;display:grid;align-items:center;justify-items:center;color:#ffdfa6;font:600 clamp(11px,calc(var(--size)*.022),16px)/1 Georgia,serif;text-shadow:0 1px 1px #321002;user-select:none}
+.files{grid-template-columns:repeat(var(--n),1fr);left:0;right:0;top:100%;height:4.35%}
+.ranks{grid-template-rows:repeat(var(--n),1fr);top:0;bottom:0;right:100%;width:4.36%}
+.tile{position:relative;min-width:0;min-height:0;outline-offset:-2px!important;border-radius:50%}
+.tile[aria-disabled=true]{cursor:default}
+.piece{border-radius:50%;aspect-ratio:1;position:relative;display:inline-grid;place-items:center;font-family:Arial,sans-serif;font-weight:bold;line-height:1;
+  box-shadow:inset -.5px -1px 2px #0003,inset .5px .8px 1px #fff6,0 1px 1px #391700a1,1px 2px 3px #3c18037a,2px 4px 5px #45250641}
+.piece.black{color:#fffefa;background:
+  radial-gradient(ellipse 39% 24% at 33% 19%,#ffffff66,transparent 85%),
+  radial-gradient(ellipse at 36% 24%,#525563,#2a2d33 31%,#141518 54%,#070708 72%,#222126 82%,#060507 96%)}
+.piece.white{color:#32281d;background:
+  radial-gradient(ellipse 40% 31% at 32% 24%,#fff 0%,#fff9 24%,transparent 85%),
+  radial-gradient(ellipse at 38% 28%,#fff 5%,#fffcf5 39%,#ede9df 58%,#c1bcb3 77%,#e4dccf 87%,#ad9c89 99%)}
+.tile .piece{position:absolute;inset:3%;font-size:calc(43cqw / var(--n));font-variant-numeric:tabular-nums}
+.tile .piece.long{font-size:calc(35cqw / var(--n))}
+.tile.last .piece:empty:after{content:'';width:22%;aspect-ratio:1;border-radius:50%;background:#e84327;box-shadow:0 0 0 1px #fff8,0 1px 2px #3d0c0450}
+.tile.last .white:empty:after{background:#c43121;box-shadow:0 0 0 1px #91281830}
+.tile.last .piece:not(:empty){color:#ff9777}
+.tile.last .white:not(:empty){color:#c12613}
+.tile.dead .piece{opacity:.42}
+.tile.dead:after{content:"";position:absolute;inset:24%;background:linear-gradient(45deg,transparent 42%,#be2d1a 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#be2d1a 42% 58%,transparent 58%);filter:drop-shadow(0 0 1px #fff)}
+.tile.owned:before{content:"";position:absolute;inset:35%;background:#292322;border-radius:10%;box-shadow:0 .6px 1px #54351680}
+.tile.owned.pale:before{background:#fffdf7;box-shadow:0 0 0 .5px #986b3c,0 1px 1px #58350b70}
+.tile.dead.owned:before{display:none}
+.tile.markable:hover .piece{filter:brightness(1.15);transform:scale(.92)}
+#size .down{width:16px;height:16px}
+#size{gap:7px}
+#pass{color:#15483b}
+#pass.accept{background:#d5e6ce;border-color:#6b9b71}
+.move button.passed{font-size:.86rem;gap:4px}
+.move .passed b{width:3.3em}
+.move .capture{color:#a34528;font-size:.72rem;line-height:1}
+.scoring{overflow-y:auto;justify-content:safe center;gap:clamp(12px,2.2vh,24px)}
+.scoring h2{font:700 clamp(1.35rem,3.3svh,1.8rem) var(--brush);color:var(--pine)}
+.scoring p{color:#674d32;line-height:1.7;font-size:.95rem}
+#scores{border-block:1px solid #cba978;padding-block:10px}
+.tally{display:flex;align-items:center;gap:12px;padding:9px 0}
+.tally .piece{width:32px;flex:none}
+.tally .points{font:700 1.55rem Georgia,serif;margin-left:auto;color:var(--pine)}
+.tally strong{font-family:var(--serif);font-size:1.12rem}
+.tally small{color:#785a39;display:block;margin-top:5px;font-size:.85rem}
+#scores p{font-size:.86rem}
+#scores .lead{font-size:1.09rem;font-weight:600;color:#a13219;display:block;padding:8px 0 3px}
+.tallyActions{display:grid;gap:10px}
+.tallyActions .btn{white-space:nowrap}
+.sample{width:min(19vw,96px);aspect-ratio:1;background:#f2c789;border-radius:4px;display:block;color:#5b3820}
+.choice[aria-pressed=true]{background:#dae9d8;box-shadow:inset 0 0 0 2px #275f4c;border-color:#275f4c}
+.choice small{font-weight:400;font-size:.82rem;color:#64472a}
+.tile.hint:after,.tile.review:after{content:'';position:absolute;border-radius:50%;inset:10%;border:3px solid #13604a;box-shadow:0 0 0 2px #fff7cec2,inset 0 0 0 2px #fff7cec2;animation:breathe 1.2s infinite alternate}
+.tile.review:after{inset:0;border-color:#b3331c}
+@keyframes breathe{to{transform:scale(.82)}}
+.tile.played .piece{animation:place .2s ease-out}
+@keyframes place{0%{transform:translateY(-15%) scale(1.13);opacity:.7}70%{transform:scale(.97)}}
+@media(hover:hover) and (pointer:fine){
+  .tile.available:hover:before{content:'';position:absolute;inset:5%;border-radius:50%;opacity:.52;background:radial-gradient(circle at 35% 23%,#666,#111 70%);box-shadow:0 2px 4px #32160566}
+  #board[data-turn="2"] .tile.available:hover:before{background:radial-gradient(circle at 35% 23%,white,#eeeae3 60%,#a19683);opacity:.7}
+}
+.panel,dialog{
+  background:radial-gradient(ellipse at 65% 23%,#fffdf4b3,#fff6de40 65%,#deb5702b),linear-gradient(110deg,#f9edd4,#fcf5e6 54%,#f5e7cd);
+  border:1.5px solid #795027;
+  box-shadow:inset 0 0 0 2px #e4c48c,inset 0 0 0 4px #ffffef,inset 0 0 0 5px #c49750b8,inset 0 0 30px #bb883536,0 3px 0 #b58144,0 5px 0 #67411e,0 12px 23px #28190957,0 22px 42px #180c0533;
+}
+.panel{display:flex;flex-direction:column;gap:clamp(10px,calc(var(--size)*.025),20px);padding:var(--pad);min-height:0;height:var(--size)}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:#e9dbc2;border:1px solid #c5a87a;
+  padding:3px;gap:3px;border-radius:11px;box-shadow:inset 0 1px 5px #8d612b33,0 1px #fff;height:clamp(45px,calc(var(--size)*.085),57px);flex:none}
+.modes button{border:none;justify-content:center;gap:6px;font-size:clamp(.875rem,calc(var(--size)*.025),1.04rem);white-space:nowrap;color:#6f583d;border-radius:8px}
+.modes button[aria-pressed="false"]:hover{background:#fff6de80}
+.modes button[aria-pressed="true"]{color:#fff9e7;background:var(--green);box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #1e433a,0 2px 4px #4023013d;position:relative}
+.modes .icon{width:1.31em;height:1.31em}
+.player{flex:none;gap:14px;min-width:0;min-height:clamp(52px,calc(var(--size)*.106),78px);position:relative}
+.avatar{position:relative;flex:none;width:clamp(60px,calc(var(--size)*.12),86px);aspect-ratio:900/785;
+  background-image:url(art/bowls.webp);background-size:222.55556% auto;background-position:4% center;background-repeat:no-repeat;filter:drop-shadow(1px 3px 2px #5d2a0c46)}
+#white .avatar{background-position:95.35% center}
+.info{min-width:0;flex:1}
+.who{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.who strong{font-family:var(--serif);font-size:clamp(1.15rem,calc(var(--size)*.035),1.45rem);white-space:nowrap;letter-spacing:.045em}
+.who small{font-family:"Microsoft YaHei",sans-serif;font-weight:normal;font-size:.8125rem;color:#76644c;margin-left:4px;letter-spacing:0}
+.turn{gap:6px;white-space:nowrap;font-size:.875rem;font-weight:600;color:#205a45;background:#e1edda;padding:4px 10px;border-radius:20px;border:1px solid #aabfa18c}
+.turn:before{content:'';display:inline-block;background:#398265;width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 3px #43805718}
+.stats{font-size:.875rem;line-height:1.4;color:#806344;margin-top:5px;letter-spacing:.03em}
+.turn.done{color:#903625;background:#f9e2bc;border-color:#c59e5d}
+.turn.done:before{background:#ac3f20}
+.history{min-height:0;position:relative;display:flex;flex-direction:column;flex:1;padding:clamp(12px,calc(var(--size)*.027),21px) 0;gap:12px}
+.history:before,.history:after{position:absolute;left:0;right:0;height:1px;content:'';background:linear-gradient(to right,#93642a14,#bb9151 25%,#c19a5a 48%,#c19a5a 52%,#bb9151 75%,#93642a14);box-shadow:0 1px #fffdf1}
+.history:before{top:0}.history:after{bottom:0}
+.history-head{justify-content:space-between;flex:none}
+h2{font-size:1.0625rem;line-height:1.35;gap:8px;letter-spacing:.035em}
+.history-head .log{width:21px;height:21px;color:#976326}
+#numbers{font-weight:500;font-size:.875rem;color:#795e3e;display:flex;gap:6px;align-items:center}
+#numbers:before{content:'';width:25px;height:14px;background:radial-gradient(circle 5px at 7px center,#fffdf2 92%,transparent),#bba587;border-radius:10px;box-shadow:inset 0 1px 2px #482f2030}
+#numbers[aria-pressed=true]:before{background:radial-gradient(circle 5px at 18px center,#fffdf2 92%,transparent),#28614c}
+#record{flex:1;min-height:0;background:linear-gradient(115deg,#ede0c645,#f4ead598);border:1px solid #d9c098;box-shadow:inset 0 1px 6px #7c52231a,0 1px #fffcf3;border-radius:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#bb965e transparent;overscroll-behavior:contain}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:100%;font-size:.9375rem;color:#897050;letter-spacing:.06em}
+.empty .landscape{width:clamp(116px,calc(var(--size)*.235),182px);height:clamp(52px,calc(var(--size)*.109),82px);max-height:57%;color:#967447}
+.move{display:grid;grid-template-columns:17% 1fr 1fr;align-items:center;font:500 1rem/2.26 Georgia,serif;padding:0 4px}
+.move button{font:600 .98rem Arial,sans-serif;line-height:2.18;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:5px}
+.move button:hover,.move button:focus-visible{background:#ebd5ab}
+.move .piece{width:16px;box-shadow:0 1px 2px #5328069c,inset -.3px -1px 2px #0002}
+.move>span{color:#937248;text-align:center;font-size:.94rem}
+.move b{width:2em;text-align:left}
+.move:nth-child(even){background:#fffbeb90}
+.move .latest{color:#144f3f;background:#d6e3cc;border-radius:5px}
+.actions{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,calc(var(--size)*.018),14px) 9px}
+.actions .btn{grid-column:span 2;font-size:clamp(.88rem,calc(var(--size)*.025),1rem);gap:.36em}
+.actions #pass,.actions #restart{grid-column:span 3;font-size:1rem;height:clamp(43px,calc(var(--size)*.08),55px)}
+.actions .btn:disabled{color:#978269}
+.actions .btn{padding:0 4px;white-space:nowrap;height:clamp(38px,calc(var(--size)*.072),50px)}
+.actions .icon{width:19px;height:19px}
+.btn.primary{background:var(--green);box-shadow:inset 0 1px #ffffff4f,inset 0 -2px #162e295c,0 2px 4px #39220d2e;border:1px solid #153c35;color:#fff7db}
+.btn.primary:before{content:'';position:absolute;inset:3px;border:1px solid #ecc27c8f;border-radius:6px;pointer-events:none}
+.primary .flag{width:22px;height:22px}
+dialog{color:var(--ink);padding:0;width:min(92vw,476px);max-height:88svh;border-radius:16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#b9935a transparent}
+dialog::backdrop{background:#0f1c1a96;backdrop-filter:blur(3px)}
+.dialog-content{padding:28px 26px 30px}
+.close{position:absolute;right:20px;top:23px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:#7e603a}
+.close:hover{background:#eed5aa}
+.close .icon{width:21px;height:21px}
+dialog h2{font-size:1.38rem;font-family:var(--serif);gap:10px;margin-bottom:16px;padding-right:32px}
+dialog h2 .icon{color:var(--brass)}
+dialog p{line-height:1.75;color:#604933;margin:.7em 0}
+.dialog-actions{display:flex;gap:13px;margin-top:22px}
+.dialog-actions button{flex:1}
+.lesson{display:flex;align-items:center;gap:16px}
+.lesson .sample{width:104px;flex:none;position:relative}
+.lesson .piece{position:absolute;width:28%;box-shadow:0 1px 2px #402411aa}
+.lesson .breath{position:absolute;inset:44%;border-radius:50%;background:#bd341d;box-shadow:0 0 0 2px #fff3c0}
+.rule-notes{border-top:1px solid #cfb486;margin-top:16px;padding-top:6px}
+.rule-notes p{font-size:.96rem;line-height:1.72}
+.choices{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.choice{flex:1;justify-content:center;flex-direction:column;background:#f3e5c9;border:1px solid #bd965a;border-radius:10px;box-shadow:0 2px 3px #7645071c;padding:10px 5px;gap:7px}
+.choice:hover{background:#e4d2ab;box-shadow:inset 0 0 0 1px #9a6a24}
+.choice .piece{width:55px;margin:6px auto}
+.difficulty{display:flex;gap:6px;margin-bottom:20px}
+.difficulty button{flex:1;border:1px solid #c7a368;border-radius:8px;min-height:44px;color:#6f4d27}
+.difficulty button[aria-pressed=true]{background:var(--green);color:#fff3d9;border-color:#0e382e}
+#toast{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);max-width:94vw;padding:10px 22px;box-shadow:0 4px 18px #2716054d;background:#153e37ed;color:#fff9e5;border:1px solid #ebcc89;border-radius:24px;font-weight:600;z-index:20;text-align:center;pointer-events:none;width:max-content}
+@media(min-width:821px) and (max-height:700px){
+  :root{--size:clamp(460px,min(calc(100svh - 104px),65vw,calc(100vw - 348px)),590px)}
+  .game{margin:12px auto 20px;gap:14px}
+  .panel{gap:10px;--pad:16px}
+  .history{padding:10px 0;gap:8px}
+  .empty{gap:3px}
+}
+@media(max-width:820px){
+  :root{--width:min(calc(100vw - 35px),598px);--size:var(--width);--pad:16px}
+  body{align-items:start}
+  body:before{background-size:cover;background-position:14% center}
+  .game{width:var(--width);margin:17px auto 30px;gap:15px}
+  header{height:45px}
+  h1{font-size:clamp(1.45rem,8.9vw,2.4rem);gap:4px;letter-spacing:.015em}
+  .play{grid-template-columns:1fr;gap:18px}
+  .tools{gap:8px}
+  .tools .btn{height:38px;font-size:.875rem;padding:0 10px;gap:6px;border-radius:9px}
+  #rules .book,#sound .icon{width:18px;height:18px}
+  #sound{width:39px;padding:0}
+  .board-frame,.panel{border-radius:12px}
+  .trim{inset:.6%;border-radius:9px}
+  .coords{font-size:clamp(7.5px,2.23vw,12px)}
+  .tile.hint:after,.tile.review:after{border-width:2px}
+  .scoring{display:flex;gap:12px}
+  .tallyActions{grid-template-columns:1fr 1fr}
+  .tallyActions .btn{padding-inline:5px;font-size:.92rem}
+  .tally{padding-block:5px}
+  .tally .piece{width:27px}
+  .scoring p{font-size:.88rem}
+  #size{gap:4px}
+  .playfield{box-shadow:0 0 0 1.6px #daab6b,inset 0 0 5px #69270266}
+  .player .who small{font-size:.75rem}
+  .panel{display:grid;height:auto;grid-template-columns:1fr 1fr;gap:14px 12px;padding:16px}
+  .player{gap:10px;min-height:46px;min-width:0;grid-row:1}
+  #black{grid-column:1}#white{grid-column:2}
+  .avatar{width:clamp(47px,14vw,65px)}
+  .who{align-items:flex-start;flex-direction:column;gap:3px}
+  .who strong{font-size:1.0625rem}
+  .who small{white-space:nowrap}
+  .turn{font-size:.8125rem;padding:1px 6px;gap:5px}
+  .turn:before{width:6px;height:6px}
+  .stats{font-size:.78rem;margin-top:2px}.who:has(.turn)+.stats{display:none}
+  .player .who strong{letter-spacing:0;white-space:nowrap}
+  .modes{grid-column:1/-1;grid-row:2;height:43px}
+  .actions{grid-column:1/-1;grid-row:3;gap:8px}
+  .actions .btn,.actions #pass,.actions #restart{height:40px;font-size:.9rem;gap:5px;letter-spacing:0}
+  .actions .icon{width:17px;height:17px}
+  .history{grid-column:1/-1;grid-row:4;height:180px;border-bottom:none;padding:13px 0 0}
+  .history:after{display:none}
+  .dialog-content{padding:24px 20px}
+  .choices{gap:7px}
+  .choice .piece{width:50px;height:50px}
+}
+@media(max-width:380px){
+  .actions .icon,.tools .book{display:none}
+  .panel{padding-inline:13px}
+  .player{gap:6px}.avatar{width:39px}
+  .dialog-content{padding-inline:16px}
+  .choice .piece{width:47px;height:47px}
+  .who small{margin-left:2px}
+  .player .turn{font-size:.75rem}
+}
+@media(max-width:355px){
+  .player .who strong{font-size:.93rem}
+  .stats{font-size:.7rem}
+  .turn:before{display:none}
+  .player .turn{padding-inline:3px}
+  .modes button{gap:3px}
+  #size .icon.grid{display:none}
+  .tools .btn{padding:0 7px}
+  .tools{gap:5px}
+  #rules{font-size:.81rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20fill%3D%22%23f6c486%22%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%2F%3E%3Cpath%20stroke%3D%22%23512f1a%22%20d%3D%22M0%2010h32M0%2022h32M10%200v32M22%200v32%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22%23202326%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%228%22%20fill%3D%22%23fffcf2%22%2F%3E%3C%2Fsvg%3E">
+<script id="opponent-source" type="text/plain">// Coordinates follow the Go convention A–T, omitting I. Pass is -1.
+const Weiqi=(()=>{
+  'use strict';
+  const PASS=-1,komi=7.5,sizes=[9,13,19];
+  const files='ABCDEFGHJKLMNOPQRST';
+  const coord=(p,n)=>p===PASS?'停一手':files[p%n]+(n-Math.floor(p/n));
+  const tables={};
+  function adjacent(n){
+    if(!tables[n])tables[n]=Array.from({length:n*n},(_,p)=>{
+      const list=[];
+      if(p%n)list.push(p-1);
+      if(p%n<n-1)list.push(p+1);
+      if(p>=n)list.push(p-n);
+      if(p<n*n-n)list.push(p+n);
+      return list;
+    });
+    return tables[n];
+  }
+  function start(n=19){
+    if(!sizes.includes(n))throw new RangeError('Unsupported size');
+    const board=Array(n*n).fill(0);
+    return {n,board,turn:1,moves:[],positions:[board.join('')],removed:[],captures:[0,0,0],
+      phase:'play',dead:[],resigned:0};
+  }
+  function group(board,p,links=adjacent(Math.sqrt(board.length))){
+    const color=board[p],stones=[p],liberties=new Set(),seen=new Set([p]);
+    for(const i of stones)for(const j of links[i]){
+      if(!board[j])liberties.add(j);
+      else if(board[j]===color && !seen.has(j)){
+        stones.push(j);seen.add(j);
+      }
+    }
+    return {color,stones,liberties};
+  }
+  // Resolve captures first: a stone surrounded by opponents can still live.
+  function tryStone(board,p,c,seen,links=adjacent(Math.sqrt(board.length))){
+    if(!Number.isInteger(p) || board[p]!==0)return {error:'这里不能落子'};
+    const next=board.slice(),taken=[];
+    next[p]=c;
+    for(const j of links[p]){
+      if(next[j]!==3-c)continue;
+      const target=group(next,j,links);
+      if(!target.liberties.size){
+        for(const k of target.stones){taken.push(k);next[k]=0;}
+      }
+    }
+    const own=group(next,p,links);
+    if(!own.liberties.size)return {error:'这步棋没有气，不能落子'};
+    const key=next.join('');
+    if(seen.has(key))return {error:'打劫或全局同形，请在别处落子'};
+    return {board:next,taken,own,key};
+  }
+  function play(g,p){
+    if(g.phase!=='play')return '对局已暂停';
+    if(p!==PASS){
+      const out=tryStone(g.board,p,g.turn,new Set(g.positions));
+      if(out.error)return out.error;
+      g.board=out.board;
+      g.positions.push(out.key);g.removed.push(out.taken);
+      g.captures[g.turn]+=out.taken.length;
+    }else{
+      if(g.moves.at(-1)===PASS)g.phase='count';
+      g.positions.push(g.positions.at(-1));g.removed.push([]);
+    }
+    g.moves.push(p);g.turn=3-g.turn;
+    return null;
+  }
+  function pop(g){
+    g.turn=3-g.turn;
+    g.captures[g.turn]-=g.removed.pop().length;
+    g.positions.pop();g.moves.pop();
+    g.board=Array.from(g.positions.at(-1),Number);
+    g.dead=[];g.phase='play';g.resigned=0;
+  }
+  function undo(g,human=0){
+    const min=human===2?1:0;
+    if(g.moves.length<=min || g.phase!=='play')return false;
+    do{pop(g);}while(human && g.turn!==human && g.moves.length>min);
+    return true;
+  }
+  function resume(g,human=0){
+    if(g.phase!=='count')return;
+    pop(g);
+    if(!human || g.turn!==human)pop(g);
+  }
+  function mark(g,p){
+    if(g.phase!=='count' || !g.board[p])return;
+    const block=group(g.board,p).stones,dead=new Set(g.dead),clear=dead.has(p);
+    for(const j of block)clear?dead.delete(j):dead.add(j);
+    g.dead=[...dead];
+  }
+  // Connected empty regions are territory only when their boundary
+  // contains exactly one colour. The edge is a valid boundary.
+  function areas(board,links){
+    const owner=Array(board.length).fill(0),seen=new Uint8Array(board.length);
+    const stones=[0,0,0],land=[0,0,0];
+    for(let i=0;i<board.length;i++){
+      if(board[i]){stones[board[i]]++;continue;}
+      if(seen[i])continue;
+      const region=[i];seen[i]=1;
+      let border=0;
+      for(const p of region)for(const j of links[p]){
+        if(board[j])border|=board[j];
+        else if(!seen[j]){seen[j]=1;region.push(j);}
+      }
+      const c=border===3?0:border;
+      for(const p of region)owner[p]=c;
+      land[c]+=region.length;
+    }
+    return {owner,stones,land};
+  }
+  function score(g){
+    const board=g.board.slice();
+    for(const p of g.dead)board[p]=0;
+    const {owner,stones,land}=areas(board,adjacent(g.n));
+    const black=stones[1]+land[1],white=stones[2]+land[2]+komi;
+    return {owner,stones,land,black,white,margin:Math.abs(black-white),winner:g.resigned?3-g.resigned:black>white?1:2};
+  }
+  function restore(data){
+    const g=start(data.n);
+    if(!Array.isArray(data.moves))throw Error('Bad game');
+    for(const p of data.moves)if(play(g,p))throw Error('Invalid move');
+    if(g.phase==='count'){
+      if(Array.isArray(data.dead))for(const p of data.dead){
+        if(Number.isInteger(p) && g.board[p] && !g.dead.includes(p))mark(g,p);
+      }
+      if(data.phase==='end')g.phase='end';
+    }else if(data.resigned===g.turn){
+      g.phase='end';g.resigned=g.turn;
+    }
+    return g;
+  }
+  return {start,play,undo,resume,mark,score,restore,group,adjacent,areas,tryStone,coord,sizes,komi,PASS};
+})();
+if(typeof module!=='undefined')module.exports=Weiqi;
+
+// A lightweight local opponent. Rank legal moves by captures, safety,
+// pressure on nearby groups, connectivity and open space. At the highest
+// setting also look at the strongest few replies and the follow-up.
+const Opponent=(()=>{
+  'use strict';
+  const {adjacent,areas,group,tryStone,PASS}=typeof module==='undefined'?Weiqi:require('./weiqi.js');
+  function chains(board,links){
+    const at=[];
+    for(let p=0;p<board.length;p++){
+      if(!board[p] || at[p])continue;
+      const chain=group(board,p,links);
+      for(const j of chain.stones)at[j]=chain;
+    }
+    return at;
+  }
+  function rank(board,n,c,seen,ply){
+    const links=adjacent(n),at=chains(board,links),{owner,stones}=areas(board,links);
+    const both=stones[1]>0 && stones[2]>0,late=ply>n*n*.43;
+    const list=[];
+    for(let p=0;p<board.length;p++){
+      if(board[p])continue;
+      const friends=new Set(),enemies=new Set();
+      let empty=0;
+      for(const j of links[p]){
+        if(!board[j])empty++;
+        else if(board[j]===c)friends.add(at[j]);
+        else enemies.add(at[j]);
+      }
+      let capture=0,rescue=0,attack=0,defend=0;
+      for(const enemy of enemies){
+        const libs=enemy.liberties.size,count=enemy.stones.length;
+        if(libs===1)capture+=count;
+        if(libs===2)attack+=10+Math.min(6,count)*4;
+        if(libs===3)attack+=4;
+      }
+      for(const ally of friends){
+        const libs=ally.liberties.size,count=ally.stones.length;
+        if(libs===1)rescue+=count;
+        if(libs===2)defend+=9+Math.min(7,count)*3;
+        if(libs===3)defend+=2;
+      }
+      // Don't fill a surrounded eye or settled land without a tactical reason.
+      if(!capture && !rescue && !empty && !enemies.size)continue;
+      if(both && owner[p]===c && !rescue && !defend)continue;
+      if(late && both && owner[p]===3-c && !capture && !attack)continue;
+      const out=tryStone(board,p,c,seen,links);
+      if(out.error)continue;
+      const liberties=out.own.liberties.size;
+      if(!capture && liberties===1)continue;
+      const x=p%n,y=Math.floor(p/n),dx=Math.min(x,n-1-x),dy=Math.min(y,n-1-y);
+      const edge=Math.min(dx,dy),corner=n===9?2:3;
+      let diag=0,pressure=0,nearest=7;
+      for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){
+        if(x+a<0 || x+a>=n || y+b<0 || y+b>=n)continue;
+        const v=board[p+b*n+a];if(!v)continue;
+        const dist=Math.max(Math.abs(a),Math.abs(b));
+        nearest=Math.min(nearest,dist);
+        if(dist===1 && a && b && v===c)diag++;
+        if(dist<=2 && v!==c)pressure++;
+      }
+      const space=nearest>=3?15:nearest===2?8:0;
+      let shape=space+Math.min(5,liberties)*1.35+diag*2+Math.min(4,pressure);
+      if(edge===0)shape-=late?5:16;
+      if(edge===1)shape-=late?2:7;
+      if(edge===2 || edge===3)shape+=5;
+      if(ply<n){
+        if(dx===corner && dy===corner && nearest>=3)shape+=21;
+        else if(dx+dy===2*corner-1 && edge===corner-1 && nearest>=3)shape+=13;
+        if(n===9 && p===40 && nearest>=2)shape+=12;
+      }
+      if(friends.size>1)shape+=enemies.size?15:7;
+      if(enemies.size>1)shape+=friends.size?10:4;
+      if(!friends.size && enemies.size && liberties<3)shape-=12;
+      if(!friends.size && liberties===2 && pressure>=4)shape-=17;
+      if(liberties===2 && out.own.stones.length>=2)shape-=8;
+      if(both && owner[p]===3-c && !capture)shape-=late?28:14;
+      if(late && both && !owner[p])shape+=6;
+      const tactical=capture?(42+capture*22):0;
+      const saved=rescue && liberties>=2?31+rescue*18:0;
+      const value=shape+tactical+saved+attack+defend;
+      list.push({p,value,out,tactical:!!(capture || saved || attack>=14)});
+    }
+    return list.sort((a,b)=>b.value-a.value);
+  }
+  function choose(g,level='normal'){
+    const {board,n,turn,moves,positions}=g;
+    const seen=new Set(positions),ply=moves.length;
+    const list=rank(board,n,turn,seen,ply);
+    if(!list.length)return PASS;
+    const best=list[0],passed=moves.at(-1)===PASS;
+    if(passed && ply>n*n*.35 && !best.tactical && best.value<32)return PASS;
+    if(ply>n*n*.55 && best.value<9 && !best.tactical)return PASS;
+    if(level==='easy'){
+      const range=best.tactical?3:14;
+      return list[Math.floor(Math.random()**1.55*Math.min(range,list.length))].p;
+    }
+    if(level==='hard' && ply>=4){
+      const end=Date.now()+750;
+      let high=-Infinity,choice=best;
+      for(const move of list.slice(0,8)){
+        if(Date.now()>=end)break;
+        const after=new Set(seen).add(move.out.key);
+        const replies=rank(move.out.board,n,3-turn,after,ply+1);
+        let risk=0;
+        for(const reply of replies.slice(0,2)){
+          const again=new Set(after).add(reply.out.key);
+          const counter=rank(reply.out.board,n,turn,again,ply+2)[0];
+          risk=Math.max(risk,reply.value-.50*(counter?.value||0));
+        }
+        const value=move.value-.82*risk;
+        if(value>high){high=value;choice=move;}
+      }
+      return choice.p;
+    }
+    const options=list.filter(m=>best.value-m.value<2);
+    return options[Math.floor(Math.random()*options.length)].p;
+  }
+  return {choose};
+})();
+if(typeof module!=='undefined')module.exports=Opponent;
+
+
+self.onmessage=({data})=>self.postMessage(Opponent.choose(data.game,data.level));
+</script><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:820px){
+  #home{padding:0;width:39px}#home span{display:none}
+  header .tools{gap:6px}
+  #home svg{width:19px;height:19px}
+}
+@media(max-width:465px){
+  header .tools{gap:4px}
+  header .tools .btn{font-size:13px;padding-inline:7px}
+  header .tools .btn .book,header .tools #size .grid{display:none}
+  header .tools #size{gap:2px;padding-inline:5px}
+  header .tools #home,header .tools #sound{width:34px;height:36px;padding:0}
+  header .tools #rules,header .tools #size{height:36px}
+  header h1{font-size:clamp(20px,7.3vw,32px)}
+}
+@media(max-width:363px){
+  header .tools #size .down{display:none}
+  header h1 .icon{display:none}
+  header .tools #rules{font-size:12px;padding:0 5px}
+  header .tools #home,header .tools #sound{width:30px}
+}
+</style></head>
+<body>
+<main class="game">
+  <header>
+    <h1><span class="wordmark">围棋</span><span aria-hidden="true" class="seal">对弈</span></h1>
+    <div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+
+      <button class="btn" id="size" title="选择棋盘大小"><span data-icon="grid"></span><span id="sizeLabel">19 路</span><span data-icon="down"></span></button>
+      <button class="btn" id="sound" title="关闭音效" aria-label="关闭音效"></button>
+      <button class="btn" id="rules"><span data-icon="book"></span>规则说明</button>
+    </div>
+  </header>
+  <div class="play">
+    <section class="board-frame" aria-label="棋盘">
+      <div class="trim"></div>
+      <i class="bolt tl"></i><i class="bolt tr"></i><i class="bolt bl"></i><i class="bolt br"></i>
+      <div class="playfield">
+        <div id="ranks" class="ranks coords" aria-hidden="true"></div>
+        <div id="files" class="files coords" aria-hidden="true"></div>
+        <div class="lines" id="lines" aria-hidden="true"></div>
+        <div id="board" aria-label="围棋棋盘" role="group"></div>
+      </div>
+    </section>
+    <aside class="panel" id="playing" aria-label="对局信息">
+      <div class="modes" role="group" aria-label="对局模式">
+        <button id="local" aria-pressed="true"><span data-icon="users"></span>双人对弈</button>
+        <button id="cpu" aria-pressed="false"><span data-icon="bot"></span>人机对弈</button>
+      </div>
+      <div class="player" id="black"></div>
+      <div class="history">
+        <div class="history-head"><h2><span data-icon="log"></span>落子记录</h2><button id="numbers" aria-pressed="false" title="在棋子上显示落子顺序">显示手数</button></div>
+        <div id="record" tabindex="0" aria-label="落子记录"></div>
+      </div>
+      <div class="player" id="white"></div>
+      <div class="actions">
+        <button id="undo" class="btn"><span data-icon="undo"></span>悔棋</button>
+        <button id="hint" class="btn"><span data-icon="bulb"></span>提示</button>
+        <button id="resign" class="btn"><span data-icon="flag"></span>认输</button>
+        <button id="pass" class="btn"><span data-icon="pass"></span>停一手</button>
+        <button id="restart" class="btn primary"><span data-icon="fresh"></span>重新开局</button>
+      </div>
+    </aside>
+    <aside class="panel scoring" id="scoring" aria-label="终局数子" hidden>
+      <h2 id="scoreTitle"></h2>
+      <p id="guidance"></p>
+      <div id="scores" aria-live="polite"></div>
+      <div class="tallyActions">
+        <button id="resume" class="btn"><span data-icon="undo"></span>继续对弈</button>
+        <button id="finish" class="btn primary"></button>
+      </div>
+    </aside>
+  </div>
+  <div class="visually-hidden" aria-live="polite" id="announcement"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-content">
+    <button id="close" class="close" aria-label="关闭"><span data-icon="close"></span></button>
+    <h2 id="dialog-title"></h2>
+    <div id="dialog-body"></div>
+  </div>
+</dialog>
+<script>// Coordinates follow the Go convention A–T, omitting I. Pass is -1.
+const Weiqi=(()=>{
+  'use strict';
+  const PASS=-1,komi=7.5,sizes=[9,13,19];
+  const files='ABCDEFGHJKLMNOPQRST';
+  const coord=(p,n)=>p===PASS?'停一手':files[p%n]+(n-Math.floor(p/n));
+  const tables={};
+  function adjacent(n){
+    if(!tables[n])tables[n]=Array.from({length:n*n},(_,p)=>{
+      const list=[];
+      if(p%n)list.push(p-1);
+      if(p%n<n-1)list.push(p+1);
+      if(p>=n)list.push(p-n);
+      if(p<n*n-n)list.push(p+n);
+      return list;
+    });
+    return tables[n];
+  }
+  function start(n=19){
+    if(!sizes.includes(n))throw new RangeError('Unsupported size');
+    const board=Array(n*n).fill(0);
+    return {n,board,turn:1,moves:[],positions:[board.join('')],removed:[],captures:[0,0,0],
+      phase:'play',dead:[],resigned:0};
+  }
+  function group(board,p,links=adjacent(Math.sqrt(board.length))){
+    const color=board[p],stones=[p],liberties=new Set(),seen=new Set([p]);
+    for(const i of stones)for(const j of links[i]){
+      if(!board[j])liberties.add(j);
+      else if(board[j]===color && !seen.has(j)){
+        stones.push(j);seen.add(j);
+      }
+    }
+    return {color,stones,liberties};
+  }
+  // Resolve captures first: a stone surrounded by opponents can still live.
+  function tryStone(board,p,c,seen,links=adjacent(Math.sqrt(board.length))){
+    if(!Number.isInteger(p) || board[p]!==0)return {error:'这里不能落子'};
+    const next=board.slice(),taken=[];
+    next[p]=c;
+    for(const j of links[p]){
+      if(next[j]!==3-c)continue;
+      const target=group(next,j,links);
+      if(!target.liberties.size){
+        for(const k of target.stones){taken.push(k);next[k]=0;}
+      }
+    }
+    const own=group(next,p,links);
+    if(!own.liberties.size)return {error:'这步棋没有气，不能落子'};
+    const key=next.join('');
+    if(seen.has(key))return {error:'打劫或全局同形，请在别处落子'};
+    return {board:next,taken,own,key};
+  }
+  function play(g,p){
+    if(g.phase!=='play')return '对局已暂停';
+    if(p!==PASS){
+      const out=tryStone(g.board,p,g.turn,new Set(g.positions));
+      if(out.error)return out.error;
+      g.board=out.board;
+      g.positions.push(out.key);g.removed.push(out.taken);
+      g.captures[g.turn]+=out.taken.length;
+    }else{
+      if(g.moves.at(-1)===PASS)g.phase='count';
+      g.positions.push(g.positions.at(-1));g.removed.push([]);
+    }
+    g.moves.push(p);g.turn=3-g.turn;
+    return null;
+  }
+  function pop(g){
+    g.turn=3-g.turn;
+    g.captures[g.turn]-=g.removed.pop().length;
+    g.positions.pop();g.moves.pop();
+    g.board=Array.from(g.positions.at(-1),Number);
+    g.dead=[];g.phase='play';g.resigned=0;
+  }
+  function undo(g,human=0){
+    const min=human===2?1:0;
+    if(g.moves.length<=min || g.phase!=='play')return false;
+    do{pop(g);}while(human && g.turn!==human && g.moves.length>min);
+    return true;
+  }
+  function resume(g,human=0){
+    if(g.phase!=='count')return;
+    pop(g);
+    if(!human || g.turn!==human)pop(g);
+  }
+  function mark(g,p){
+    if(g.phase!=='count' || !g.board[p])return;
+    const block=group(g.board,p).stones,dead=new Set(g.dead),clear=dead.has(p);
+    for(const j of block)clear?dead.delete(j):dead.add(j);
+    g.dead=[...dead];
+  }
+  // Connected empty regions are territory only when their boundary
+  // contains exactly one colour. The edge is a valid boundary.
+  function areas(board,links){
+    const owner=Array(board.length).fill(0),seen=new Uint8Array(board.length);
+    const stones=[0,0,0],land=[0,0,0];
+    for(let i=0;i<board.length;i++){
+      if(board[i]){stones[board[i]]++;continue;}
+      if(seen[i])continue;
+      const region=[i];seen[i]=1;
+      let border=0;
+      for(const p of region)for(const j of links[p]){
+        if(board[j])border|=board[j];
+        else if(!seen[j]){seen[j]=1;region.push(j);}
+      }
+      const c=border===3?0:border;
+      for(const p of region)owner[p]=c;
+      land[c]+=region.length;
+    }
+    return {owner,stones,land};
+  }
+  function score(g){
+    const board=g.board.slice();
+    for(const p of g.dead)board[p]=0;
+    const {owner,stones,land}=areas(board,adjacent(g.n));
+    const black=stones[1]+land[1],white=stones[2]+land[2]+komi;
+    return {owner,stones,land,black,white,margin:Math.abs(black-white),winner:g.resigned?3-g.resigned:black>white?1:2};
+  }
+  function restore(data){
+    const g=start(data.n);
+    if(!Array.isArray(data.moves))throw Error('Bad game');
+    for(const p of data.moves)if(play(g,p))throw Error('Invalid move');
+    if(g.phase==='count'){
+      if(Array.isArray(data.dead))for(const p of data.dead){
+        if(Number.isInteger(p) && g.board[p] && !g.dead.includes(p))mark(g,p);
+      }
+      if(data.phase==='end')g.phase='end';
+    }else if(data.resigned===g.turn){
+      g.phase='end';g.resigned=g.turn;
+    }
+    return g;
+  }
+  return {start,play,undo,resume,mark,score,restore,group,adjacent,areas,tryStone,coord,sizes,komi,PASS};
+})();
+if(typeof module!=='undefined')module.exports=Weiqi;
+</script>
+<script>// A lightweight local opponent. Rank legal moves by captures, safety,
+// pressure on nearby groups, connectivity and open space. At the highest
+// setting also look at the strongest few replies and the follow-up.
+const Opponent=(()=>{
+  'use strict';
+  const {adjacent,areas,group,tryStone,PASS}=typeof module==='undefined'?Weiqi:require('./weiqi.js');
+  function chains(board,links){
+    const at=[];
+    for(let p=0;p<board.length;p++){
+      if(!board[p] || at[p])continue;
+      const chain=group(board,p,links);
+      for(const j of chain.stones)at[j]=chain;
+    }
+    return at;
+  }
+  function rank(board,n,c,seen,ply){
+    const links=adjacent(n),at=chains(board,links),{owner,stones}=areas(board,links);
+    const both=stones[1]>0 && stones[2]>0,late=ply>n*n*.43;
+    const list=[];
+    for(let p=0;p<board.length;p++){
+      if(board[p])continue;
+      const friends=new Set(),enemies=new Set();
+      let empty=0;
+      for(const j of links[p]){
+        if(!board[j])empty++;
+        else if(board[j]===c)friends.add(at[j]);
+        else enemies.add(at[j]);
+      }
+      let capture=0,rescue=0,attack=0,defend=0;
+      for(const enemy of enemies){
+        const libs=enemy.liberties.size,count=enemy.stones.length;
+        if(libs===1)capture+=count;
+        if(libs===2)attack+=10+Math.min(6,count)*4;
+        if(libs===3)attack+=4;
+      }
+      for(const ally of friends){
+        const libs=ally.liberties.size,count=ally.stones.length;
+        if(libs===1)rescue+=count;
+        if(libs===2)defend+=9+Math.min(7,count)*3;
+        if(libs===3)defend+=2;
+      }
+      // Don't fill a surrounded eye or settled land without a tactical reason.
+      if(!capture && !rescue && !empty && !enemies.size)continue;
+      if(both && owner[p]===c && !rescue && !defend)continue;
+      if(late && both && owner[p]===3-c && !capture && !attack)continue;
+      const out=tryStone(board,p,c,seen,links);
+      if(out.error)continue;
+      const liberties=out.own.liberties.size;
+      if(!capture && liberties===1)continue;
+      const x=p%n,y=Math.floor(p/n),dx=Math.min(x,n-1-x),dy=Math.min(y,n-1-y);
+      const edge=Math.min(dx,dy),corner=n===9?2:3;
+      let diag=0,pressure=0,nearest=7;
+      for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){
+        if(x+a<0 || x+a>=n || y+b<0 || y+b>=n)continue;
+        const v=board[p+b*n+a];if(!v)continue;
+        const dist=Math.max(Math.abs(a),Math.abs(b));
+        nearest=Math.min(nearest,dist);
+        if(dist===1 && a && b && v===c)diag++;
+        if(dist<=2 && v!==c)pressure++;
+      }
+      const space=nearest>=3?15:nearest===2?8:0;
+      let shape=space+Math.min(5,liberties)*1.35+diag*2+Math.min(4,pressure);
+      if(edge===0)shape-=late?5:16;
+      if(edge===1)shape-=late?2:7;
+      if(edge===2 || edge===3)shape+=5;
+      if(ply<n){
+        if(dx===corner && dy===corner && nearest>=3)shape+=21;
+        else if(dx+dy===2*corner-1 && edge===corner-1 && nearest>=3)shape+=13;
+        if(n===9 && p===40 && nearest>=2)shape+=12;
+      }
+      if(friends.size>1)shape+=enemies.size?15:7;
+      if(enemies.size>1)shape+=friends.size?10:4;
+      if(!friends.size && enemies.size && liberties<3)shape-=12;
+      if(!friends.size && liberties===2 && pressure>=4)shape-=17;
+      if(liberties===2 && out.own.stones.length>=2)shape-=8;
+      if(both && owner[p]===3-c && !capture)shape-=late?28:14;
+      if(late && both && !owner[p])shape+=6;
+      const tactical=capture?(42+capture*22):0;
+      const saved=rescue && liberties>=2?31+rescue*18:0;
+      const value=shape+tactical+saved+attack+defend;
+      list.push({p,value,out,tactical:!!(capture || saved || attack>=14)});
+    }
+    return list.sort((a,b)=>b.value-a.value);
+  }
+  function choose(g,level='normal'){
+    const {board,n,turn,moves,positions}=g;
+    const seen=new Set(positions),ply=moves.length;
+    const list=rank(board,n,turn,seen,ply);
+    if(!list.length)return PASS;
+    const best=list[0],passed=moves.at(-1)===PASS;
+    if(passed && ply>n*n*.35 && !best.tactical && best.value<32)return PASS;
+    if(ply>n*n*.55 && best.value<9 && !best.tactical)return PASS;
+    if(level==='easy'){
+      const range=best.tactical?3:14;
+      return list[Math.floor(Math.random()**1.55*Math.min(range,list.length))].p;
+    }
+    if(level==='hard' && ply>=4){
+      const end=Date.now()+750;
+      let high=-Infinity,choice=best;
+      for(const move of list.slice(0,8)){
+        if(Date.now()>=end)break;
+        const after=new Set(seen).add(move.out.key);
+        const replies=rank(move.out.board,n,3-turn,after,ply+1);
+        let risk=0;
+        for(const reply of replies.slice(0,2)){
+          const again=new Set(after).add(reply.out.key);
+          const counter=rank(reply.out.board,n,turn,again,ply+2)[0];
+          risk=Math.max(risk,reply.value-.50*(counter?.value||0));
+        }
+        const value=move.value-.82*risk;
+        if(value>high){high=value;choice=move;}
+      }
+      return choice.p;
+    }
+    const options=list.filter(m=>best.value-m.value<2);
+    return options[Math.floor(Math.random()*options.length)].p;
+  }
+  return {choose};
+})();
+if(typeof module!=='undefined')module.exports=Opponent;
+</script>
+<script>const Art=(()=>{
+  const piece=(side,label='')=>'<span class="piece '+(side===1?'black':'white')+'" aria-hidden="true">'+label+'</span>';
+  const shapes={
+    grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1.3"/>',
+    down:'<path d="m5 9 7 7 7-7" stroke-width="2.4"/>',
+    pass:'<path d="m4 5 10 7-10 7zM19 5v14"/>',
+    fresh:'<path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 2.5 7.4"/>',
+    volume:'<path d="M3 9h4l5-4.5v15L7 15H3zM16 8.5a5 5 0 0 1 0 7m2.8-10.1a9 9 0 0 1 0 13.2"/>',
+    mute:'<path d="M3 9h4l5-4.5v15L7 15H3zM16.5 9.5l5 5m0-5-5 5"/>',
+    book:'<path d="M2 5q5-2.4 10 .8Q17 2.6 22 5v14q-5-2.4-10 .8Q7 16.6 2 19ZM12 5.8v14"/><path d="M5 8q2-.5 4 .5M15 8.5q2-1 4-.5M5 11.5q2-.5 4 .5M15 12q2-1 4-.5" stroke-width="1.25"/>',
+    users:'<circle cx="9" cy="7.7" r="3.6"/><path d="M2 20a7 6 0 0 1 14 0zm13-15.5a3.4 3.4 0 0 1 0 6.5m2 3c3 .4 5 2.5 5 6h-3"/>',
+    bot:'<rect x="3" y="6.5" width="18" height="13" rx="4"/><path d="M12 3v3.5M9 11v2m6-2v2m-5 3h4M1 11v4m22-4v4"/><circle cx="12" cy="2.6" r=".75" fill="currentColor"/>',
+    undo:'<path d="M8.5 4.5 3 10l5.5 5.5M3 10h11.5a6 6 0 0 1 6 6v3.5"/>',
+    bulb:'<path d="M8.7 16.5c0-3-3.4-4-3.4-8a6.7 6.7 0 0 1 13.4 0c0 4-3.4 5-3.4 8ZM9 19.5h6M11 22h2M10 9l2 2 2-2m-2 2v5"/>',
+    crown:'<path d="m2 6 5 4 5-7 5 7 5-4-3 11H5ZM6 21h12"/>',
+    flag:'<path d="M4 21V4c6-4 10 4 16 0v11c-6 4-10-4-16 0"/><path fill="currentColor" stroke="none" opacity=".25" d="M5 5c5-4 10 4 14 .5v8c-5 4-9-4-14 0Z"/>',
+    close:'<path d="m5 5 14 14M19 5 5 19"/>',
+    log:'<path d="M6 3h12a3 3 0 0 1 3 3v2h-5m2-5a2 2 0 0 0-2 2v13a3 3 0 0 1-3 3H5M6 3a2 2 0 0 0-2 2v11m4-8h4m-4 4h4M2 16h9v2a3 3 0 1 0 6 0M2 16v2a3 3 0 0 0 3 3"/>'
+  };
+
+  const landscape=`<svg viewBox="0 0 168 76" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <circle r="10" cx="112" cy="23" stroke="none" fill="#bb5238" opacity=".68"/>
+    <g stroke-width=".9" opacity=".8"><path d="M3 57h56m7 0h14m39 0h46M21 61h18m-1 5h24m50-4h31m-46 6h29m-61 2h17"/>
+      <path d="M4 54 28 34l7 5 24-25 13 18 11-9 20 25 16-12 6 3 7-8 32 23" fill="currentColor" fill-opacity=".10"/>
+      <path d="m11 53 15-9 5-2 4-3 15-14 9-11-4 12 3 3-8 15 9-8 4 2 7-7m13-8-2 7 5 8-2 2 10 9m25-13-5 9-7 4m25-18 6 12 10 7"/>
+      <path d="m3 57 18-7 8 1 16-8 12 9 12-5 10 5m34 1 17-9 7 4 15-2 13 11" fill="currentColor" fill-opacity=".18"/>
+      <path d="M64 18q3-1 5 2 1-3 5-4m12-1q3 0 4 2 1-3 5-4M74 9q3 0 4 2 1-3 4-3"/>
+    </g><g stroke-width="1.5"><path d="M66 56q18 5 45-1l-7 6q-12 3-31 0ZM81 57v-7q8-6 16 0v7m-11-8v8m9-8v8M74 55v-5l-5 15"/>
+    <path d="M34 56V38M34 42l7-4m-7 11-8-5m6 4 9-5M25 43h5m-3 3h5m1-8h5m1 1h4m-7 6h8m89 11V42m-4 6 4 3 6-5m-11 2h5m-3-6h6m1 4h7"/></g>
+  </svg>`;
+  function icon(id){
+    const svg=id==='landscape'?landscape:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[id]+'</svg>';
+    return '<span class="icon '+id+'" aria-hidden="true">'+svg+'</span>';
+  }
+  function boardLines(n){
+    const at=i=>50+100*i,span=(n-1)*100,width=n*100;
+    const center=(n-1)/2,edge=n===9?2:3;
+    let grid='',points='';
+    for(let i=1;i<n-1;i++)grid+='M50 '+at(i)+'h'+span+'M'+at(i)+' 50v'+span;
+    for(const x of [edge,center,n-1-edge])for(const y of [edge,center,n-1-edge]){
+      if(n!==19 && (x===center)!==(y===center))continue;
+      points+='<circle cx="'+at(x)+'" cy="'+at(y)+'" r="'+(n===9?7.5:10.5)+'"/>';
+    }
+    return '<svg viewBox="0 0 '+width+' '+width+'" preserveAspectRatio="none" width="100%" height="100%">'+
+      '<g stroke="currentColor" fill="none"><path d="'+grid+'" stroke-width="'+(n*.208)+'"/>'+
+      '<rect x="50" y="50" width="'+span+'" height="'+span+'" stroke-width="'+(n*.33)+'"/></g>'+
+      '<g fill="currentColor">'+points+'</g></svg>';
+  }
+  return {piece,icon,boardLines};
+})();
+</script>
+<script>(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const {piece,icon}=Art;
+  const {start,play,undo,mark,score,restore:readGame,coord:label,komi,sizes,PASS}=Weiqi;
+  const side=['','黑棋','白棋'];
+  const levels={easy:'入门',normal:'标准',hard:'挑战'};
+  const board=$('board'), dialog=$('dialog'), cells=[];
+  let game=start(), mode='local',human=1,level='normal',sound=true,numbers=false;
+  let N=19,worker=null,timer,toastTimer,audio=null,hint=-1,review=-1,showArea=true;
+  const coord=p=>label(p,N);
+  const computer=()=>mode==='cpu' && game.turn!==human && game.phase==='play';
+  const saveName='pine-weiqi-v1';
+  document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+  function save(){
+    const {moves,n,dead,phase,resigned}=game;
+    try{parent.gameStore.setItem(saveName,JSON.stringify({mode,human,sound,level,numbers,moves,n,dead,phase,resigned}));}catch{}
+  }
+  function restore(){
+    try{
+      const data=JSON.parse(parent.gameStore.getItem(saveName));
+      if(!data)return;
+      game=readGame(data);
+      mode=data.mode==='cpu'?'cpu':'local';human=data.human===2?2:1;
+      if(Object.hasOwn(levels,data.level))level=data.level;
+      sound=data.sound!==false;numbers=!!data.numbers;
+    }catch{}
+  }
+  function activateAudio(){
+    if(!sound) return;
+    try{
+      audio ||= new (window.AudioContext||window.webkitAudioContext)();
+      if(audio.state==='suspended') audio.resume().catch(()=>{});
+    }catch{}
+  }
+  function tap(dark=false,delay=0){
+    if(!sound || !audio) return;
+    const time=audio.currentTime+delay,duration=dark?.135:.095;
+    const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*duration),audio.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      const t=i/audio.sampleRate,a=t*(dark?2710:3550);
+      data[i]=(.36*Math.sin(a)+.22*Math.sin(a*2.6)+.13*Math.sin(a*4.1))*Math.exp(-t*56)+
+        .18*(Math.random()-.5)*Math.exp(-t*220);
+    }
+    const src=audio.createBufferSource();src.buffer=buffer;src.connect(audio.destination);src.start(time);
+  }
+  function toast(text){
+    $('toast').textContent=text;$('toast').hidden=false;
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2100);
+  }
+  function updateSound(){
+    $('sound').innerHTML=icon(sound?'volume':'mute');
+    $('sound').title=sound?'关闭音效':'开启音效';
+    $('sound').setAttribute('aria-label',$('sound').title);
+  }
+  function layout(){
+    N=game.n;cells.length=0;board.replaceChildren();
+    $('files').replaceChildren();$('ranks').replaceChildren();
+    board.parentElement.style.setProperty('--n',N);
+    $('sizeLabel').textContent=N+' 路';
+    $('lines').innerHTML=Art.boardLines(N);
+    for(let i=0;i<N;i++){
+      const file=document.createElement('span'),rank=document.createElement('span');
+      file.textContent=coord(i)[0];rank.textContent=N-i;
+      $('files').append(file);$('ranks').append(rank);
+    }
+    for(let p=0;p<N*N;p++){
+      const tile=document.createElement('button');
+      tile.tabIndex=p===(N*N-1)/2?0:-1;
+      tile.dataset.point=p;
+      tile.onclick=()=>{
+        if(game.phase==='count'){
+          if(!game.board[p]){toast('请点棋子标记死子');return;}
+          mark(game,p);render();save();return;
+        }
+        if(game.phase!=='play' || game.board[p] || computer())return;
+        activateAudio();commit(p);
+      };
+      cells.push(tile);board.append(tile);
+    }
+  }
+  board.addEventListener('focusin',e=>{
+    if(!e.target.matches('button'))return;
+    for(const tile of cells)tile.tabIndex=tile===e.target?0:-1;
+  });
+  board.addEventListener('keydown',e=>{
+    const p=+e.target.dataset.point,x=p%N;
+    const next={ArrowLeft:x>0?p-1:p,ArrowRight:x<N-1?p+1:p,ArrowUp:p-N,ArrowDown:p+N,Home:p-x,End:p-x+N-1};
+    if(Object.hasOwn(next,e.key)){
+      e.preventDefault();cells[next[e.key]]?.focus();
+    }
+  });
+  function draw(played=-1,tally=null){
+    board.dataset.turn=game.turn;
+    const order=new Int32Array(N*N);
+    game.moves.forEach((p,i)=>{if(p!==PASS)order[p]=i+1;});
+    const last=game.moves.at(-1),dead=new Set(game.dead);
+    cells.forEach((tile,p)=>{
+      const c=game.board[p],available=!c && !computer() && game.phase==='play';
+      const editable=game.phase==='count' && !!c,owner=tally?.owner[p];
+      const classes=['tile'];
+      if(available)classes.push('available');
+      if(editable)classes.push('markable');
+      if(p===played)classes.push('played');
+      if(p===last && !tally)classes.push('last');
+      if(tally && dead.has(p))classes.push('dead');
+      if(owner)classes.push('owned',owner===2?'pale':'dark');
+      if(p===hint)classes.push('hint');
+      if(p===review)classes.push('review');
+      tile.className=classes.join(' ');
+      tile.setAttribute('aria-disabled',String(!(available || editable)));
+      const name=c?side[c]+' 第'+order[p]+'手'+(dead.has(p)?' 死子':''):owner?side[owner]+'围地':'空位';
+      tile.setAttribute('aria-label',coord(p)+' '+name+(p===hint?' 建议落点':''));
+      const mark=numbers && !tally?order[p]:'';
+      if(tile.dataset.stone!==c+'-'+mark){
+        tile.innerHTML=c?piece(c,mark):'';
+        if(c && mark>=100)tile.firstChild.classList.add('long');
+        tile.dataset.stone=c+'-'+mark;
+      }
+    });
+  }
+  function renderPlayer(c){
+    const isCPU=mode==='cpu' && c!==human;
+    const player=mode==='cpu'?(isCPU?'电脑':'你'):(c===1?'先手':'后手');
+    const ended=game.phase==='end';
+    const status=ended?(score(game).winner===c?'获胜':''):
+      (c===game.turn?(isCPU?'思考中':'请落子'):(game.moves.at(-1)===PASS?'已停一手':''));
+    $(c===1?'black':'white').innerHTML='<div class="avatar" aria-hidden="true"></div>'+
+      '<div class="info"><div class="who"><strong>'+side[c]+'<small>'+player+'</small></strong>'+
+      (status?'<span class="turn'+(ended?' done':'')+'">'+status+'</span>':'')+
+      '</div><div class="stats">'+(isCPU?levels[level]+' · ':'')+'提子 '+game.captures[c]+'</div></div>';
+  }
+  function history(){
+    const record=$('record'),moves=game.moves;
+    if(!moves.length){
+      record.innerHTML='<div class="empty">'+icon('landscape')+'黑棋先行，请落子</div>';
+      return;
+    }
+    const button=i=>{
+      const c=i%2+1,p=moves[i];
+      if(p==null)return '';
+      const num=game.removed[i].length;
+      const label='第 '+(i+1)+' 手，'+side[c]+' '+coord(p)+(num?'，提 '+num+' 子':'');
+      return '<button title="'+label+'" aria-label="'+label+'" data-index="'+i+'" class="'+
+        (p===PASS?'passed ':'')+(i===moves.length-1?'latest':'')+'">'+piece(c)+'<b>'+coord(p)+'</b>'+
+        (num?'<span class="capture">+'+num+'</span>':'')+'</button>';
+    };
+    let rows='';
+    for(let i=0;i<moves.length;i+=2){
+      rows+='<div class="move"><span>'+(i/2+1)+'</span>'+button(i)+button(i+1)+'</div>';
+    }
+    record.innerHTML=rows;
+    record.scrollTop=record.scrollHeight;
+  }
+  $('record').onclick=e=>{
+    const button=e.target.closest('button[data-index]');
+    if(!button)return;
+    const i=+button.dataset.index,p=game.moves[i];
+    hint=-1;review=review===p?-1:p;
+    draw();if(review>=0 || p===PASS)toast(button.title);else $('toast').hidden=true;
+  };
+  function renderScore(t){
+    const end=game.phase==='end';
+    $('scoreTitle').innerHTML=icon(end?'crown':'grid')+(end?side[t.winner]+'获胜':'终局数子');
+    $('guidance').textContent=end?'黑白小方块标出双方围住的空点，红叉代表死子。':
+      '双方已连续停一手。点棋子标记整块死子，再点可撤销。小方块标出围地。';
+    const line=c=>'<div class="tally">'+piece(c)+'<div><strong>'+side[c]+'</strong><small>活子 '+t.stones[c]+' ＋ 围地 '+t.land[c]+'</small></div>'+
+      '<span class="points">'+(c===1?t.black:t.white)+'</span></div>';
+    $('scores').innerHTML=line(1)+line(2)+'<p>白棋已加贴目 '+komi+'，公气等中立点 '+t.land[0]+' 个。</p>'+
+      '<span class="lead">'+side[t.winner]+(end?'胜 ':'领先 ')+t.margin+' 目</span>';
+    $('resume').innerHTML=icon(end?'log':'undo')+(end?'查看棋谱':'继续对弈');
+    $('finish').innerHTML=icon(end?'fresh':'crown')+(end?'再来一局':'确认结果');
+  }
+  function render(played=-1){
+    const ended=game.phase==='end',count=game.phase==='count' || (ended && !game.resigned && showArea);
+    $('playing').hidden=count;$('scoring').hidden=!count;
+    updateSound();
+    if(count){
+      const tally=score(game);draw(-1,tally);renderScore(tally);
+      $('announcement').textContent=$('scoreTitle').textContent;
+      return;
+    }
+    $('local').setAttribute('aria-pressed',mode==='local');
+    $('cpu').setAttribute('aria-pressed',mode==='cpu');
+    $('numbers').setAttribute('aria-pressed',numbers);
+    $('hint').disabled=ended || computer();
+    $('undo').disabled=ended || game.moves.length<=(mode==='cpu' && human===2?1:0);
+    $('resign').disabled=ended || computer();
+    $('pass').disabled=!!game.resigned || computer();
+    const passed=game.moves.at(-1)===PASS;
+    $('pass').innerHTML=icon(ended?'grid':'pass')+(ended?'查看结果':'停一手');
+    $('pass').classList.toggle('accept',passed && !ended);
+    $('pass').title=passed?'双方连续停一手将进入数子阶段':'跳过本手';
+    renderPlayer(1);renderPlayer(2);draw(played);history();
+    $('announcement').textContent=ended?side[score(game).winner]+'获胜':
+      (played>=0?side[game.board[played]]+'落在 '+coord(played)+'。':'')+side[game.turn]+(computer()?'思考中':'请落子');
+  }
+  function quitAI(){
+    clearTimeout(timer);worker?.terminate();worker=null;
+  }
+  function playAI(){
+    quitAI();
+    if(!computer())return;
+    const current=game;
+    timer=setTimeout(()=>{
+      const finish=p=>{
+        if(game!==current || !computer())return;
+        quitAI();
+        commit(p);
+      };
+      const fallback=()=>finish(Opponent.choose(current,level));
+      try{
+        const source=$('opponent-source');
+        if(source){
+          const url=URL.createObjectURL(new Blob([source.textContent],{type:'text/javascript'}));
+          try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+        }else worker=new Worker('./opponent.js');
+        const active=worker;
+        worker.onmessage=e=>{if(worker===active)finish(e.data);};
+        worker.onerror=e=>{e.preventDefault();if(worker===active)fallback();};
+        worker.postMessage({game:current,level});
+      }catch{fallback();}
+    },330);
+  }
+  function commit(p){
+    const error=play(game,p);
+    if(error){toast(error);return;}
+    hint=review=-1;$('toast').hidden=true;
+    if(p===PASS){
+      if(game.phase==='play')toast(side[3-game.turn]+'停一手，再停一手就数子');
+    }else{
+      tap(game.board[p]===1);
+      const taken=game.removed.at(-1);
+      if(taken.length){tap(false,.08);toast(side[3-game.turn]+'提了 '+taken.length+' 子');}
+    }
+    render(p);save();playAI();
+  }
+  function show(title,body,id){
+    $('toast').hidden=true;
+    $('dialog-title').innerHTML=icon(id)+title;$('dialog-body').innerHTML=body;
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  function actions(primary,other){
+    return '<div class="dialog-actions"><button class="btn" id="cancel">'+other+'</button><button class="btn primary" id="confirm">'+primary+'</button></div>';
+  }
+  function choice(c,label){
+    return '<button class="choice" data-value="'+c+'">'+piece(c)+label+'</button>';
+  }
+  function reset(newMode=mode,c=human,n=game.n){
+    quitAI();dialog.close();$('toast').hidden=true;
+    activateAudio();mode=newMode;human=c;game=start(n);hint=review=-1;showArea=true;
+    layout();render();save();playAI();
+  }
+  function askReset(newMode){
+    const changing=newMode!==mode;
+    if(!game.moves.length && changing){reset(newMode,1);return;}
+    show(changing?'切换为双人对弈':'重新开局','<p>'+(game.moves.length?'开始新局会清空当前棋盘和落子记录。':'黑棋先行。')+'确定要重新开始吗？</p>'+actions('开始新局','取消'),'flag');
+    $('cancel').onclick=()=>dialog.close();$('confirm').onclick=()=>reset(newMode,changing?1:human);
+  }
+  $('size').onclick=()=>{
+    const desc={9:'快速练习',13:'小盘对弈',19:'标准棋盘'};
+    let size=N;
+    show('选择棋盘','<div class="choices">'+sizes.map(n=>
+      '<button data-n="'+n+'" class="choice" aria-pressed="'+(n===N)+'"><span class="sample">'+Art.boardLines(n)+
+      '</span>'+n+' 路<small>'+desc[n]+'</small></button>').join('')+'</div>'+
+      '<p>所有棋盘均采用数子法，白棋贴 7.5 目。'+(game.moves.length?'开始新局会清空当前棋局。':'')+'</p>'+
+      actions('开始新局','取消'),'grid');
+    const controls=$('dialog-body').querySelectorAll('[data-n]');
+    controls.forEach(el=>el.onclick=()=>{
+      size=+el.dataset.n;controls.forEach(b=>b.setAttribute('aria-pressed',b===el));
+    });
+    $('cancel').onclick=()=>dialog.close();$('confirm').onclick=()=>reset(mode,human,size);
+  };
+  $('pass').onclick=()=>{
+    if(game.phase==='end'){showArea=true;review=-1;render();return;}
+    if(!computer()){activateAudio();commit(PASS);}
+  };
+  $('resume').onclick=()=>{
+    if(game.phase==='end')showArea=false;
+    else Weiqi.resume(game,mode==='cpu'?human:0);
+    render();save();playAI();
+  };
+  $('finish').onclick=()=>{
+    if(game.phase==='end'){reset();return;}
+    game.phase='end';showArea=true;render();save();
+  };
+  $('resign').onclick=()=>{
+    if(computer() || game.phase!=='play')return;
+    show('确认认输','<p>'+side[game.turn]+'认输后，'+side[3-game.turn]+'将获胜。确定结束这局棋吗？</p>'+
+      actions('确认认输','取消'),'flag');
+    $('cancel').onclick=()=>dialog.close();
+    $('confirm').onclick=()=>{
+      game.resigned=game.turn;game.phase='end';hint=review=-1;
+      dialog.close();render();save();toast(side[3-game.turn]+'中盘胜');
+    };
+  };
+  $('sound').onclick=()=>{sound=!sound;activateAudio();updateSound();tap();save();};
+  $('numbers').onclick=()=>{numbers=!numbers;$('numbers').setAttribute('aria-pressed',numbers);draw();save();};
+  $('hint').onclick=()=>{
+    if(computer() || game.phase!=='play')return;
+    review=-1;
+    if(hint!==-1){hint=-1;$('toast').hidden=true;}
+    else{
+      hint=Opponent.choose(game);
+      toast(hint===PASS?'建议'+side[game.turn]+'停一手':'建议'+side[game.turn]+'下在 '+coord(hint));
+    }
+    draw();
+  };
+  $('undo').onclick=()=>{
+    if(!undo(game,mode==='cpu'?human:0))return;
+    quitAI();hint=review=-1;$('toast').hidden=true;
+    render();save();tap();playAI();
+  };
+  $('restart').onclick=()=>askReset(mode);
+  $('local').onclick=()=>{if(mode!=='local')askReset('local');};
+  $('cpu').onclick=()=>{
+    const tabs=Object.entries(levels).map(([value,name])=>
+      '<button aria-pressed="'+(level===value)+'" data-level="'+value+'">'+name+'</button>').join('');
+    show('人机对弈','<p>选择电脑难度</p><div class="difficulty" role="group" aria-label="选择难度">'+tabs+
+      '</div><p>选择执棋方，黑棋先行。'+(game.moves.length?'开始后将清空当前棋局。':'')+'</p><div class="choices">'+
+      choice(1,'执黑先手')+choice(2,'执白后手')+'</div>','bot');
+    const controls=$('dialog-body').querySelectorAll('[data-level]');
+    let picked=level;
+    controls.forEach(el=>el.onclick=()=>{
+      picked=el.dataset.level;
+      controls.forEach(b=>b.setAttribute('aria-pressed',b===el));
+    });
+    $('dialog-body').querySelectorAll('.choice').forEach(el=>el.onclick=()=>{level=picked;reset('cpu',+el.dataset.value);});
+  };
+  $('close').onclick=()=>dialog.close();
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  $('rules').onclick=()=>{
+    const stone=(c,x,y)=>piece(c).replace('class=', 'style="left:'+x+'%;top:'+y+'%" class=');
+    const example='<div class="sample">'+Art.boardLines(3)+stone(1,36,36)+stone(2,3,36)+stone(2,69,36)+
+      stone(2,36,3)+'<i class="breath" style="top:78%;bottom:10%"></i></div>';
+    show('围棋规则','<p><strong>黑先白后</strong>　轮流在空交叉点落一子。活棋和围住的空地合计更多的一方获胜。</p>'+
+      '<div class="lesson">'+example+'<p><strong>气与提子</strong>　上下左右相邻的空点叫作气。图中黑子只剩红点这一口气，白棋下在红点就能提掉它。</p></div>'+
+      '<p>横竖相连的同色棋子共用气。落子后先提对方无气的棋块，自己的棋块也必须有气。不能让全盘棋子排列与之前相同，因此打劫不能马上回提。</p>'+
+      '<div class="rule-notes"><p><strong>停一手</strong>　双方连续停一手就进入数子阶段。点选死子后确认结果。有争议时可以继续对弈。</p>'+
+      '<p><strong>中国数子法</strong>　每个活子和每个只被一方围住的空点各算 1 分，中立点不计。提子不另加分，白棋加 7.5 分。双方总分之差以目显示。</p>'+
+      '<p><strong>操作</strong>　上方可选棋盘大小。点击落子记录可定位，红点标记最后一手。人机对弈悔棋会退回到你落子之前。</p></div>','book');
+  };
+  restore();layout();render();playAI();
+})();
+</script>
+</body>
+</html>
