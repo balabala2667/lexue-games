@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><head><script>if(self===top)location.replace("../#music");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>音乐教室 · 乐学</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#253e38;--pine:#125b50;--soft:#e5f1e8;--line:#dfcba5;--red:#b33827;--paper:#fffcf2;--hint:#6f6351;--amber:#97521b;font:16px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:#f8e9cc}
+body{margin:0;background:linear-gradient(#fff2d94a,#fae6bd80),url(art/clouds.webp) center/cover fixed;min-height:100svh;padding:clamp(16px,3.3vw,46px) max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom))}
+main,header{width:min(1050px,100%);margin:auto}header,.bar,.tools,.row,button{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}header{margin-bottom:20px}.row,.bar{flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font:900 clamp(26px,4.1vw,44px)/1.2 KaiTi,STKaiti,serif;letter-spacing:.045em;color:#362916;text-shadow:0 2px 4px #fff9d8;display:flex;align-items:center;gap:9px}
+h1:after{content:"乐学";font:600 15px/1.25 KaiTi,serif;writing-mode:vertical-rl;letter-spacing:2px;background:#ae3120;border:3px double #ffcd89;color:white;padding:3px 2px;border-radius:5px;transform:rotate(4deg)}
+h2{font-size:clamp(21px,3vw,29px);line-height:1.45}h3{font-size:18px}button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea,.tag{border-radius:12px;border:1px solid var(--line);background:#fffdf6;padding:10px 15px;line-height:1.4;min-height:44px}
+button{cursor:pointer;font-weight:650;justify-content:center;box-shadow:0 2px 3px #70472110;transition:background .2s}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #de981f;outline-offset:2px}
+button.primary,button[aria-pressed=true],#home{color:white;background:var(--pine);border-color:#125548;box-shadow:0 3px 0 #0d4038}
+@media(hover:hover){button:not(:disabled):hover{border-color:#b57928;filter:brightness(.96)}}
+svg{width:22px;height:22px;flex-shrink:0}input,textarea,select{min-width:0;width:100%;padding:10px;background:white}input::placeholder,textarea::placeholder{color:#837866}
+small,.hint{color:var(--hint);font-size:14px}.tag{font-size:15px;color:#7e440e;font-weight:700;background:#ffefbe;border-color:#e0b663;display:inline-flex;align-items:center;gap:6px}
+.paper{background:linear-gradient(145deg,#fffdf5,#fff6e2);box-shadow:0 4px 0 #ad7d43,0 10px 34px #55320e29;border:1px solid #b88444;outline:1px solid #e0b16d;outline-offset:-5px;border-radius:23px;padding:clamp(18px,2.6vw,32px)}
+.stack{display:grid;gap:17px;align-content:start;min-width:0}.tabs{display:flex;gap:6px;background:#eedfc6;border-radius:15px;padding:5px}.tabs button{background:none;border:0;flex:1;box-shadow:none;white-space:nowrap;color:#725537}
+.tabs button[aria-pressed=true]{background:#fffdf3;box-shadow:0 2px 6px #533c2321;color:var(--pine)}
+.cover{background:url(art/music.webp) center/cover;border-radius:15px;min-height:210px;border:1px solid #bf894e}
+.center{text-align:center}.center .row{justify-content:center}.grow{flex:1;min-width:0}.wrong{color:var(--red)}.right{color:var(--pine)}[hidden],:empty.notice{display:none!important}.notice{padding:10px 14px;background:#fff0c9;border-radius:12px;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){body{padding-top:15px}header{margin-bottom:14px;gap:5px}h1{gap:4px;font-size:clamp(23px,6.8vw,30px)}h1:after{font-size:12px}button{padding-inline:11px;gap:6px}.tag{padding:7px;font-size:14px}.tools{gap:6px}.tabs{gap:3px}.tabs button{padding:8px 5px}.stack{gap:13px}.cover{min-height:160px}.paper{border-radius:17px}}
+@media(max-width:365px){h1:after{display:none}}
+#nav{width:min(100%,540px);margin:0 auto 18px;background:#ead2aa;border:1px solid #d0a469}#nav button[aria-pressed=true]{background:var(--pine);color:white}
+.layout{display:grid;grid-template-columns:.85fr 1.25fr;gap:20px;align-items:start}.layout>*{min-width:0}
+.pic{aspect-ratio:1;display:block;background-size:400% 400%;background-repeat:no-repeat;mix-blend-mode:multiply;background-image:url(art/keys.webp);width:100%;margin:auto}
+.pic.winds{background-image:url(art/winds.webp)}.feature .pic{max-width:260px}.feature{justify-items:center;gap:13px}.feature p{text-align:left}
+.feature button,.quiz button.primary{padding:12px 32px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile{display:block;min-width:0;padding:7px 3px;background:#fffdf3;font-size:clamp(14px,1.5vw,17px)}
+.tile span:last-child{display:block;min-height:2.9em;align-content:center}.tile[aria-pressed=true],.tile.chosen{background:#e6f0df;color:var(--pine);box-shadow:0 0 0 2px #267266;border-color:#fff}.tile.miss{color:var(--red);background:#ffede7;border-color:var(--red)}.tile:disabled{opacity:1}.library .tabs{display:grid;grid-template-columns:repeat(2,1fr)}.library .tabs button{padding-inline:4px}.library small{text-align:center}
+.quiz{max-width:800px;margin:auto}.quiz .grid{margin:8px 0}.quiz .cover{height:175px;min-height:0;background-position:center 43%}.quiz .tile{padding:8px}.quiz .tile .pic{max-width:105px}
+.player .cover{min-height:0;aspect-ratio:1.5}.player h2,.song strong{overflow-wrap:anywhere}.player audio{width:100%;height:46px}.song{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.song.playing strong{color:#ae4623}.song button{padding:8px 11px;font-size:15px}.song small{display:block}.queue{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.queue p{margin-top:6px}.library .bar,.songs .bar{gap:6px}#tracks,#lineup{max-height:45svh;overflow:auto}
+@media(max-width:850px){.layout{grid-template-columns:.86fr 1.14fr;gap:12px}.layout .paper{padding:18px}.grid{gap:7px}.song{gap:5px}.song button{padding-inline:8px}.player .row{gap:6px}.player button{padding-inline:8px;font-size:14px}}
+@media(max-width:710px){.layout{grid-template-columns:1fr}.feature{grid-template-columns:34% 1fr;align-items:center;gap:8px 12px}.feature .pic{grid-row:1/4;align-self:center}.feature p{font-size:14px;line-height:1.55}.feature button{padding:9px 16px}.feature h2{font-size:22px}.library .bar h2{font-size:19px}.library .tabs button{font-size:14px;min-height:39px}.tile{font-size:13px;padding:4px 1px}.quiz .grid{grid-template-columns:1fr 1fr}.quiz .tile .pic{max-width:76px}.quiz .tile span:last-child{min-height:0}.quiz .cover{height:115px}.player .cover{aspect-ratio:2.7}.player{gap:9px}.player h2{font-size:20px}.songs{gap:8px}.library{gap:10px}#nav{margin-bottom:13px}.quiz .row button{padding-inline:14px}}
+</style><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:875px),(max-height:580px){
+  header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  header .tools #home span{display:none}
+  #home svg{width:20px;height:20px}
+}
+@media(max-width:365px),(max-height:460px) and (orientation:landscape){
+  header .tools #home{width:36px;min-width:36px;height:38px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style></head>
+<body><header><h1>音乐教室</h1><div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+</div></header>
+<main><nav id="nav" class="tabs" aria-label="音乐教室"><button data-mode="learn" aria-pressed="true">认识乐器</button><button data-mode="quiz">听音猜猜</button><button data-mode="songs">点歌台</button></nav><audio id="sample" hidden></audio><audio id="player" hidden controls preload="metadata" playsinline></audio><input hidden id="files" type="file" accept="audio/*" multiple><p id="error" class="notice" role="status"></p><div id="content"></div></main>
+<script>
+'use strict';
+const saveName='lexue-music-1';
+const media=["audio/0.mp3","audio/1.mp3","audio/2.mp3","audio/3.mp3","audio/4.mp3","audio/5.mp3","audio/6.mp3","audio/7.mp3","audio/8.mp3","audio/9.mp3","audio/10.mp3","audio/11.mp3","audio/12.mp3","audio/13.mp3","audio/14.mp3","audio/15.mp3","audio/16.mp3","audio/17.mp3","audio/18.mp3","audio/19.mp3","audio/20.mp3","audio/21.mp3","audio/22.mp3","audio/23.mp3","audio/24.mp3","audio/25.mp3","audio/26.mp3","audio/27.mp3","audio/28.mp3","audio/29.mp3","audio/30.mp3","audio/31.mp3","audio/32.mp3","audio/33.mp3","audio/34.mp3","audio/35.mp3"];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function icon(name){
+ const paths={camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',image:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M15 8h.01',play:'M6 4l13 8-13 8z',volume:'M3 9h4l5-5v16l-5-5H3z M16 9q3 3 0 6 M19 6q6 6 0 12',music:'M9 17V5l12-2v12 M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',edit:'M16 4l4 4-12 12H4v-4z M13 7l4 4',plus:'M12 4v16M4 12h16'};
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+}
+function recall(){try{return JSON.parse(parent.gameStore.getItem(saveName))||{};}catch{return {};}}
+function keep(obj){try{parent.gameStore.setItem(saveName,JSON.stringify(obj));}catch{}}
+
+const families=['键盘与弓弦','弹拨与打击','木管与铜管','世界乐器'];
+const instruments=[
+ ['钢琴','按下琴键，小木槌就会敲打琴弦。仔细听，清亮的声音慢慢变弱。'],
+ ['管风琴','按下键盘，空气就流进音管。长短不同的音管能发出不同高低的声音。'],
+ ['手风琴','一边拉合风箱，一边按键。空气带动簧片振动，像在一呼一吸。'],
+ ['电钢琴','把琴键按下，电路和扬声器就会送出琴声。听一听，它的声音像不像一串小铃铛？'],
+ ['小提琴','把琴夹在下巴和肩膀之间，用弓摩擦琴弦。它的声音高而明亮。'],
+ ['大提琴','坐着演奏，琴底的支撑杆立在地上。它的中低音厚实，像人在轻声歌唱。'],
+ ['低音提琴','个子比大提琴还高，常常要站着拉。它用低沉的声音托住整个乐队。'],
+ ['竖琴','三角形琴架上排着许多琴弦。用手指轻轻拨动琴弦，就能听到通透的声音。'],
+ ['古典吉他','圆圆的音孔外有六根弦。用手指拨动尼龙弦，声音柔和温暖。'],
+ ['电吉他','拾音器把琴弦的振动变成电信号，接上音箱就能发出丰富多变的声音。'],
+ ['班卓琴','琴身像一面圆鼓。拨一下琴弦，蒙在鼓面上的薄膜也跟着振动。'],
+ ['电贝司','看上去像电吉他，常见的有四根粗弦。听听它又低又有弹性的声音。'],
+ ['钟琴','用小槌敲击一排金属音条，声音像小铃铛一样清脆，余音长。'],
+ ['木琴','音条用木头制成，敲一下就发出短短的声音。和钟琴比一比吧。'],
+ ['定音鼓','鼓身像一口大锅。演奏者可以用踏板改变鼓皮的松紧，调出不同音高。'],
+ ['钢鼓','把钢桶的一端敲成不同音区。用鼓槌敲不同位置，就能奏出旋律。'],
+ ['长笛','把笛身横着举起，对着吹孔边缘吹气。它虽常用金属做，却属于木管乐器。'],
+ ['单簧管','吹嘴上有一片薄薄的簧片。吹气使它振动，低音圆润，高音明亮。'],
+ ['中音萨克斯','弯弯的金属管上有许多按键。它用一片簧片发声，也是木管家族的成员。'],
+ ['巴松管','也叫大管。两片簧片一起振动，长长的管子能发出浑厚的低音。'],
+ ['小号','让嘴唇振动，把气吹进号嘴。按动活塞改变气流走过的长度，声音清亮。'],
+ ['圆号','长长的管子盘成圆圈。演奏时常把右手放进喇叭口，调整音色。'],
+ ['长号','推拉伸缩管就能改变音高。管子伸得越长，同样吹法下声音越低。'],
+ ['大号','铜管家族里的大个子。它能吹出厚实的低音，为乐队打好基础。'],
+ ['排箫','把长短不同的管子排成一排。沿管口吹气，短管声音高，长管声音低。'],
+ ['陶笛','圆鼓鼓的身体里装着空气。用手指开合音孔，就能吹出柔和的乐音。'],
+ ['口琴','小小的琴里藏着许多簧片。吹气、吸气都可以发声，试着听听它的鼻音。'],
+ ['竖笛','竖着握住笛子，把气吹进吹口。用指肚盖严音孔，能让声音更稳定。'],
+ ['苏格兰风笛','先给气袋充气，再用手臂挤压气袋。吹奏者换气的时候，笛声仍能持续。'],
+ ['西塔琴','来自印度，琴颈很长。拨弦时，下面的共鸣弦也会跟着响起来。'],
+ ['日本筝','琴身细长，常见的有十三根弦。移动弦下面的小琴码就能调音。'],
+ ['三味线','这件日本乐器只有三根弦。用宽大的拨子弹琴，节奏特别鲜明。']
+];
+
+const saved=recall();
+let chosen=Number.isInteger(saved.chosen)&&instruments[saved.chosen]?saved.chosen:0;
+let mode='learn',round=null,playing=0,loop=false,search='',queue=[],historyList=[];
+const player=$('player'),sample=$('sample');
+const songs=[['花园捉迷藏','轻快 · 木琴与单簧管'],['月亮摇篮曲','舒缓 · 钢琴与弦乐'],['荷塘小舟','悠扬 · 筝与笛声'],['小象巡游','欢快 · 铜管与小鼓']].map(([title,desc],i)=>({title,desc,url:media[32+i]}));
+const picture=i=>'<span class="pic '+(i>=16?'winds':'')+'" style="background-position:'+(i%4*100/3)+'% '+(Math.floor(i%16/4)*100/3)+'%" aria-hidden="true"></span>';
+function tile(i,quiz=false){
+ const state=quiz&&round.pick!==null?i===round.answer?'chosen':i===round.pick?'miss':'':'';
+ return '<button data-do="'+(quiz?'guess':'select')+'" data-i="'+i+'" class="tile '+state+'" '+(quiz?(round.pick!==null?'disabled':''):'aria-pressed="'+(chosen===i)+'"')+'>'+picture(i)+'<span>'+instruments[i][0]+'</span></button>';
+}
+function sound(i){
+ $('error').textContent='';
+ sample.src=media[i];
+ sample.play().catch(err=>{if(err.name!=='AbortError')$('error').textContent='暂时无法播放，请检查音量和网络后重试。';});
+}
+function learn(){
+ const family=Math.floor(chosen/8),[name,info]=instruments[chosen];
+ $('content').innerHTML='<div class="layout"><section class="feature paper stack center">'+picture(chosen)+'<h2>'+name+'</h2><p>'+info+'</p><button class="primary" data-do="hear">'+icon('volume')+'听音色</button></section>'+
+ '<section class="library paper stack"><div class="bar"><h2>乐器图鉴</h2><small>第 '+(chosen+1)+' / 32 件</small></div>'+
+ '<div class="tabs">'+families.map((f,i)=>'<button data-do="family" data-i="'+i+'" aria-pressed="'+(i===family)+'">'+f+'</button>').join('')+'</div>'+
+ '<div class="grid">'+Array.from({length:8},(_,i)=>tile(i+family*8)).join('')+'</div><small>点一下乐器，听一听它的声音。</small></section></div>';
+}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function question(){
+ if(!round||round.index===8)round={deck:shuffle(instruments.map((_,i)=>i)),index:0,score:0};
+ round.answer=round.deck[round.index++];
+ round.pick=null;
+ round.options=shuffle([round.answer,...shuffle(round.deck.filter(n=>n!==round.answer)).slice(0,3)]);
+ quiz();sound(round.answer);
+}
+function quiz(){
+ const {index,score,answer,pick,options}=round,done=pick!==null,finish=done&&index===8;
+ $('content').innerHTML='<section class="quiz paper stack center"><div class="bar"><b>第 '+index+' / 8 题</b><span class="tag">答对 '+score+' 题</span></div><div class="cover"></div><h2>是哪件乐器在演奏？</h2>'+
+ '<div class="row"><button data-do="hear">'+icon('volume')+'再听一次</button></div><div class="grid">'+options.map(i=>tile(i,true)).join('')+'</div>'+
+ '<p aria-live="polite" class="'+(done&&pick!==answer?'wrong':'right')+'">'+(done?(pick===answer?'答对啦！':'这次听到的是'+instruments[answer][0]+'。')+(finish?' 这轮答对了 '+score+' 题。':''):'听完后选一件乐器。')+'</p>'+
+ (done?'<div class="row"><button class="primary" data-do="next">'+(finish?'再玩一轮':'下一题 →')+'</button></div>':'')+'</section>';
+}
+function track(i,at){
+ const {title,desc}=songs[i],queued=Number.isInteger(at);
+ return '<div class="song '+(i===playing&&!queued?'playing':'')+'"><div class="grow"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></div>'+
+ '<button data-do="play" data-i="'+i+'" '+(queued?'data-at="'+at+'"':'')+' aria-label="播放'+esc(title)+'">播放</button>'+
+ (queued?'<button data-do="remove" data-i="'+at+'">移除</button>':'<button data-do="add" data-i="'+i+'" aria-label="点歌 '+esc(title)+'">点歌</button>')+'</div>';
+}
+function renderList(){
+ const query=search.trim().toLowerCase();
+ $('tracks').innerHTML=songs.map((s,i)=>(s.title+' '+s.desc).toLowerCase().includes(query)?track(i):'').join('')||'<p>没有找到，换个名字试试吧。</p>';
+ $('lineup').innerHTML=queue.map((i,n)=>track(i,n)).join('')||'<p class="hint">点“点歌”加入队列。队列播完会按曲库顺序播放。</p>';
+ $('count').textContent='已点 '+queue.length+' 首';
+ $('now').textContent=songs[playing].title;
+}
+function sing(){
+ $('content').innerHTML='<div class="layout"><section class="player paper stack center"><div class="cover" role="img" aria-label="小熊猫在演奏小提琴"></div><h2 id="now"></h2><div id="deck"></div>'+
+ '<div class="row"><button data-do="prev">上一首</button><button data-do="loop" id="loop" aria-pressed="'+loop+'">'+(loop?'单曲循环':'顺序播放')+'</button><button data-do="forward">下一首</button></div>'+
+ '<button data-do="import">'+icon('music')+'选择本机歌曲</button><small>仅在本机播放。退出音乐教室后需重新选择。</small></section>'+
+ '<section class="paper stack songs"><div class="bar"><h2>点歌台</h2><small>原创纯音乐 · 本机歌曲</small></div><input type="search" id="search" placeholder="搜索歌名或乐器" aria-label="搜索歌名或乐器">'+
+ '<div id="tracks"></div><div class="queue"><div class="bar"><h3 id="count"></h3><button data-do="clear">清空队列</button></div><div id="lineup" aria-live="polite"></div></div></section></div>';
+ $('search').value=search;
+ $('search').oninput=e=>{search=e.target.value;renderList();};
+ $('deck').append(player);player.hidden=false;
+ if(!player.getAttribute('src'))player.src=songs[playing].url;
+ renderList();
+}
+function play(i,history=true){
+ if(history)historyList.push(playing);
+ playing=i;player.src=songs[i].url;
+ $('error').textContent='';
+ player.play().catch(err=>{if(err.name!=='AbortError')$('error').textContent='请点播放器上的播放按钮重试，或选择设备支持的音频格式。';});
+ renderList();
+}
+function forward(){play(queue.length?queue.shift():(playing+1)%songs.length);}
+player.onended=()=>{if(mode==='songs')forward();};
+$('files').onchange=e=>{
+ const files=Array.from(e.target.files);
+ if(!files.length)return;
+ const first=songs.length;
+ for(const f of files)songs.push({title:f.name.replace(/\.[^.]+$/,''),desc:'本机歌曲',url:URL.createObjectURL(f)});
+ e.target.value='';$('search').value=search='';renderList();
+ $('tracks').scrollTop=$('tracks').scrollHeight;
+ $('error').textContent='已加入 '+(songs.length-first)+' 首本机歌曲，可以点歌了。';
+};
+function switchMode(next){
+ if(mode===next)return;
+ sample.pause();player.pause();$('error').textContent='';
+ if(mode==='songs'){player.hidden=true;document.body.append(player);}
+ mode=next;
+ for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+ if(mode==='learn')learn();else if(mode==='quiz'){round=null;question();}else sing();
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)switchMode(b.dataset.mode);});
+$('content').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const i=Number(b.dataset.i);
+ switch(b.dataset.do){
+  case 'family':case 'select':
+   chosen=b.dataset.do==='family'?i*8:i;keep({chosen});learn();sound(chosen);break;
+  case 'hear':sound(mode==='quiz'?round.answer:chosen);break;
+  case 'guess':if(round.pick===null){round.pick=i;if(i===round.answer)round.score++;quiz();}break;
+  case 'next':question();break;
+  case 'import':$('files').click();break;
+  case 'prev':play(historyList.pop()??(playing+songs.length-1)%songs.length,false);break;
+  case 'forward':forward();break;
+  case 'play':if(b.dataset.at!==undefined)queue.splice(Number(b.dataset.at),1);play(i);break;
+  case 'loop':loop=!loop;player.loop=loop;b.setAttribute('aria-pressed',loop);b.textContent=loop?'单曲循环':'顺序播放';break;
+  case 'add':queue.push(i);renderList();$('error').textContent='已点《'+songs[i].title+'》，排在第 '+queue.length+' 首。';break;
+  case 'remove':queue.splice(i,1);renderList();$('error').textContent='';break;
+  case 'clear':queue=[];renderList();$('error').textContent='';break;
+ }
+});
+window.addEventListener('pagehide',()=>{player.pause();sample.pause();for(const s of songs.slice(4))URL.revokeObjectURL(s.url);});
+learn();
+
+</script></body></html>

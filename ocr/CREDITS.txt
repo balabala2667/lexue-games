@@ -1,0 +1,6 @@
+Tesseract.js 6.0.1, Tesseract.js-core 6.0.0
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Simplified Chinese and English language models from tessdata_fast
+https://github.com/tesseract-ocr/tessdata_fast
+Apache License, Version 2.0. See LICENSE.txt and accompanying bundle license files.

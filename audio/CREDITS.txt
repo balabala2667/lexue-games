@@ -1,0 +1,61 @@
+Tracks 32–35 are original instrumental recordings created for 乐学 with OpenAI Sound.
+Tracks 0–31 are individual instrument samples (no songs).
+FluidR3 GM by Frank Wen, rendered as individual MP3 notes by Benjamin Gleitz.
+https://github.com/gleitz/midi-js-soundfonts/tree/gh-pages/FluidR3_GM
+Attribution and license: https://creativecommons.org/licenses/by/3.0/us/
+Unmodified MP3 samples, renamed as follows.
+0.mp3   acoustic_grand_piano-mp3/C4.mp3
+1.mp3   church_organ-mp3/C3.mp3
+2.mp3   accordion-mp3/C4.mp3
+3.mp3   electric_piano_1-mp3/C4.mp3
+4.mp3   violin-mp3/A4.mp3
+5.mp3   cello-mp3/C3.mp3
+6.mp3   contrabass-mp3/E2.mp3
+7.mp3   orchestral_harp-mp3/C4.mp3
+8.mp3   acoustic_guitar_nylon-mp3/G3.mp3
+9.mp3   electric_guitar_clean-mp3/G3.mp3
+10.mp3   banjo-mp3/G3.mp3
+11.mp3   electric_bass_finger-mp3/E2.mp3
+12.mp3   glockenspiel-mp3/G5.mp3
+13.mp3   xylophone-mp3/C5.mp3
+14.mp3   timpani-mp3/C3.mp3
+15.mp3   steel_drums-mp3/C4.mp3
+16.mp3   flute-mp3/C5.mp3
+17.mp3   clarinet-mp3/G3.mp3
+18.mp3   alto_sax-mp3/C4.mp3
+19.mp3   bassoon-mp3/C3.mp3
+20.mp3   trumpet-mp3/C4.mp3
+21.mp3   french_horn-mp3/G3.mp3
+22.mp3   trombone-mp3/C3.mp3
+23.mp3   tuba-mp3/F2.mp3
+24.mp3   pan_flute-mp3/G4.mp3
+25.mp3   ocarina-mp3/C5.mp3
+26.mp3   harmonica-mp3/C4.mp3
+27.mp3   recorder-mp3/C5.mp3
+28.mp3   bagpipe-mp3/A4.mp3
+29.mp3   sitar-mp3/G3.mp3
+30.mp3   koto-mp3/C4.mp3
+31.mp3   shamisen-mp3/C4.mp3
+
+Original soundfont license
+MIT License
+
+Copyright (c) 2000–2002 Frank Wen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

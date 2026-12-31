@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN"><head><script>if(self===top)location.replace("../#grading");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>作业批改器 · 乐学</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#253e38;--pine:#125b50;--soft:#e5f1e8;--line:#dfcba5;--red:#b33827;--paper:#fffcf2;--hint:#6f6351;--amber:#97521b;font:16px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:#f8e9cc}
+body{margin:0;background:linear-gradient(#fff2d94a,#fae6bd80),url(art/clouds.webp) center/cover fixed;min-height:100svh;padding:clamp(16px,3.3vw,46px) max(12px,env(safe-area-inset-right)) max(36px,env(safe-area-inset-bottom))}
+main,header{width:min(1050px,100%);margin:auto}header,.bar,.tools,.row,button{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}header{margin-bottom:20px}.row,.bar{flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font:900 clamp(26px,4.1vw,44px)/1.2 KaiTi,STKaiti,serif;letter-spacing:.045em;color:#362916;text-shadow:0 2px 4px #fff9d8;display:flex;align-items:center;gap:9px}
+h1:after{content:"乐学";font:600 15px/1.25 KaiTi,serif;writing-mode:vertical-rl;letter-spacing:2px;background:#ae3120;border:3px double #ffcd89;color:white;padding:3px 2px;border-radius:5px;transform:rotate(4deg)}
+h2{font-size:clamp(21px,3vw,29px);line-height:1.45}h3{font-size:18px}button,input,select,textarea{font:inherit;color:inherit}button,input,select,textarea,.tag{border-radius:12px;border:1px solid var(--line);background:#fffdf6;padding:10px 15px;line-height:1.4;min-height:44px}
+button{cursor:pointer;font-weight:650;justify-content:center;box-shadow:0 2px 3px #70472110;transition:background .2s}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus{outline:3px solid #de981f;outline-offset:2px}
+button.primary,button[aria-pressed=true],#home{color:white;background:var(--pine);border-color:#125548;box-shadow:0 3px 0 #0d4038}
+@media(hover:hover){button:not(:disabled):hover{border-color:#b57928;filter:brightness(.96)}}
+svg{width:22px;height:22px;flex-shrink:0}input,textarea,select{min-width:0;width:100%;padding:10px;background:white}input::placeholder,textarea::placeholder{color:#837866}
+small,.hint{color:var(--hint);font-size:14px}.tag{font-size:15px;color:#7e440e;font-weight:700;background:#ffefbe;border-color:#e0b663;display:inline-flex;align-items:center;gap:6px}
+.paper{background:linear-gradient(145deg,#fffdf5,#fff6e2);box-shadow:0 4px 0 #ad7d43,0 10px 34px #55320e29;border:1px solid #b88444;outline:1px solid #e0b16d;outline-offset:-5px;border-radius:23px;padding:clamp(18px,2.6vw,32px)}
+.stack{display:grid;gap:17px;align-content:start;min-width:0}.tabs{display:flex;gap:6px;background:#eedfc6;border-radius:15px;padding:5px}.tabs button{background:none;border:0;flex:1;box-shadow:none;white-space:nowrap;color:#725537}
+.tabs button[aria-pressed=true]{background:#fffdf3;box-shadow:0 2px 6px #533c2321;color:var(--pine)}
+.cover{background:url(art/grading.webp) center/cover;border-radius:15px;min-height:210px;border:1px solid #bf894e}
+.center{text-align:center}.center .row{justify-content:center}.grow{flex:1;min-width:0}.wrong{color:var(--red)}.right{color:var(--pine)}[hidden],:empty.notice{display:none!important}.notice{padding:10px 14px;background:#fff0c9;border-radius:12px;font-size:15px;overflow-wrap:anywhere}
+@media(max-width:640px){body{padding-top:15px}header{margin-bottom:14px;gap:5px}h1{gap:4px;font-size:clamp(23px,6.8vw,30px)}h1:after{font-size:12px}button{padding-inline:11px;gap:6px}.tag{padding:7px;font-size:14px}.tools{gap:6px}.tabs{gap:3px}.tabs button{padding:8px 5px}.stack{gap:13px}.cover{min-height:160px}.paper{border-radius:17px}}
+@media(max-width:365px){h1:after{display:none}}
+.welcome{display:grid;grid-template-columns:1fr 1.12fr;gap:clamp(20px,4vw,52px)}
+.welcome .stack{padding-block:14px}.welcome .cover{background-position:center 44%}.welcome .row button{min-height:55px;font-size:18px}
+.reward{color:var(--amber);font-weight:700;margin-top:6px}.guide{display:flex;justify-content:space-around;gap:10px;margin:24px auto 15px;background:#fff9e8ef;border:1px solid #daad6b;padding:15px;border-radius:16px;font-weight:600}
+.guide b,.line>b{display:inline-grid;place-items:center;border-radius:50%;width:28px;height:28px;background:var(--soft);color:var(--pine);margin-right:9px}
+.privacy{margin:auto;width:fit-content;background:#fffcf0dc;border-radius:12px;padding:5px 12px;color:#56402a;font-size:14px}
+.workspace{display:grid;gap:20px;align-items:start}.withPhoto{grid-template-columns: .92fr 1.08fr}
+aside{position:sticky;top:14px}#picture{max-height:65svh;overflow:auto}canvas{width:100%;cursor:crosshair;display:block;border-radius:12px}
+.entry,.bulk,.explain{background:#ffffffa6;border:1px solid var(--line);border-radius:15px;padding:15px}.entry{gap:8px}.entry button{padding:6px 10px;min-height:36px;font-size:14px}.entry strong,summary{color:var(--pine)}
+summary{cursor:pointer;font-weight:bold;line-height:2}.entry summary,label{font-size:14px;color:#6e5432}label input{margin-top:4px;font-size:16px}.fields,.extra{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:12px;align-items:end}.extra{grid-template-columns:1fr 2fr}
+.foot{position:sticky;bottom:0;background:#fff8e8;box-shadow:0 -5px 10px #74431810;padding:12px 6px;border-radius:12px}.foot button{padding-inline:30px}
+.summary,.line{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}.summary{background:var(--soft);border-radius:14px;padding:10px 20px;flex-wrap:wrap;justify-content:space-between}.summary strong{color:#995811;font-size:26px}.line{border-bottom:1px dashed var(--line);padding:12px 0}.line strong{max-width:35%;padding:3px 12px}.line>b{flex:none;margin:0}.line strong.no{border:2px solid var(--red);border-radius:60% 48% 65% 48%;transform:rotate(-3deg)}.yes,.explain strong{color:var(--pine)}.no{color:var(--red)}.wait{color:#925400}.explain{overflow-wrap:anywhere;border-left:4px solid}.explain p{color:#544125;margin-top:6px}.explain b{color:var(--red)}
+@media(max-width:850px){.withPhoto{grid-template-columns:1fr}aside{position:static}#picture{max-height:50svh}.welcome{grid-template-columns:.84fr 1fr}.welcome .row button{font-size:16px}.guide{font-size:14px}}
+@media(max-width:660px){.welcome{grid-template-columns:1fr;gap:14px}.welcome .stack{padding:0}.welcome .row button{min-height:48px}.welcome .cover{aspect-ratio:2/1}.guide{padding:10px 5px;font-size:13px;text-align:center}.guide b{display:block;margin:0 auto 4px;line-height:28px}.privacy{text-align:center}.fields{grid-template-columns:1fr 1fr;gap:7px}.fields label:first-child{grid-column:1/-1}.entry{padding:12px}.entry button{padding-inline:7px}.extra{grid-template-columns:1fr}.line{gap:6px;font-size:14px}.line strong{padding-inline:7px}.summary{gap:0}.summary span{font-size:14px}}
+@media(max-width:360px){.welcome .row button{padding-inline:4px;font-size:15px}.guide{font-size:12px;gap:2px}}
+.review{display:flex;gap:9px;align-items:center;border-radius:10px;padding:8px 10px;background:#fff0ce;color:#7e4009;font-weight:600}.review input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--pine)}.review:has(:checked){background:var(--soft);color:var(--pine)}.entry .fields label,.extra label,.fields>*{min-width:0}
+</style><style>#home svg{color:#ffda96;flex:none}
+@media(max-width:875px),(max-height:580px){
+  header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  header .tools #home span{display:none}
+  #home svg{width:20px;height:20px}
+}
+@media(max-width:365px),(max-height:460px) and (orientation:landscape){
+  header .tools #home{width:36px;min-width:36px;height:38px}
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+</style></head>
+<body><header><h1>作业批改器</h1><div class="tools"><button id="home" class="btn" aria-label="返回大厅" title="返回游戏大厅" onclick="parent.postMessage('lobby-home','*')"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg><span>返回大厅</span></button>
+<span class="tag" id="score" aria-live="polite"></span></div></header>
+<main><input id="camera" type="file" hidden accept="image/*" capture="environment"><input id="album" hidden type="file" accept="image/*"><div id="content"></div></main>
+<script>
+'use strict';
+const saveName='lexue-grading-1';
+const english=[["cat","猫"],["dog","狗"],["fish","鱼"],["bird","鸟"],["rabbit","兔子"],["elephant","大象"],["tiger","老虎"],["panda","熊猫"],["duck","鸭子"],["monkey","猴子"],["apple","苹果"],["banana","香蕉"],["bread","面包"],["milk","牛奶"],["egg","鸡蛋"],["rice","米饭"],["carrot","胡萝卜"],["grape","葡萄"],["cake","蛋糕"],["watermelon","西瓜"],["book","书"],["pencil","铅笔"],["ruler","尺子"],["schoolbag","书包"],["school","学校"],["pen","钢笔"],["teacher","老师"],["chair","椅子"],["clock","钟"],["scissors","剪刀"],["sun","太阳"],["moon","月亮"],["star","星星"],["tree","树"],["flower","花"],["cloud","云"],["rain","雨"],["snow","雪"],["rainbow","彩虹"],["mountain","山"],["red","红色"],["blue","蓝色"],["green","绿色"],["yellow","黄色"],["black","黑色"],["white","白色"],["purple","紫色"],["orange","橙色"],["brown","棕色"],["pink","粉色"],["run","跑"],["swim","游泳"],["read","阅读"],["write","写"],["sing","唱歌"],["dance","跳舞"],["sleep","睡觉"],["draw","画画"],["walk","走路"],["listen","听"],["student","学生"],["desk","课桌"],["window","窗户"],["water","水"],["house","房子"],["mother","妈妈"],["father","爸爸"],["brother","兄弟"],["sister","姐妹"],["family","家庭"],["friend","朋友"],["hello","你好"],["one","一"],["two","二"],["three","三"],["four","四"],["five","五"],["six","六"],["seven","七"],["eight","八"],["nine","九"],["ten","十"],["boy","男孩"],["girl","女孩"],["pear","梨"],["orange","橙子"],["horse","马"],["bear","熊"],["lion","狮子"],["car","汽车"],["bus","公共汽车"],["train","火车"],["plane","飞机"],["happy","开心"],["door","门"],["table","桌子"],["hand","手"],["head","头"],["eye","眼睛"],["nose","鼻子"],["mouth","嘴"],["ear","耳朵"]],chinese=[["“小鸟”的“鸟”读什么？","niǎo","liǎo","niáo","鸟的声母是 n，读第三声。小鸟在树上唱歌。"],["“月亮”的“月”读什么？","yuè","yuě","yù","月读第四声，像在说“月光”。"],["哪个字读 shān？","山","三","水","山是翘舌音 sh，三是平舌音 s。山上有一棵树。"],["“春天”的“春”读什么？","chūn","cūn","chún","春读第一声，声母是 ch。春暖花开。"],["“太阳”的“阳”读什么？","yáng","yǎng","yàn","阳光的阳是第二声，韵母是 ang。"],["“花朵”的“花”读什么？","huā","huà","hā","花读第一声。画画的“画”才读第四声。"],["哪个字读 shuǐ？","水","手","书","水读第三声，韵母 ui。喝水时要小口喝。"],["“竹子”的“竹”读什么？","zhú","zú","zhù","竹读第二声，声母是 zh。大熊猫爱吃竹子。"],["哪一个字和“晴”读音相同？","情","清","请","晴和情都读 qíng，第二声。清读 qīng，请读 qǐng。"],["“星星”的第一个“星”读什么？","xīng","xīn","xǐng","星有后鼻音 ing，读第一声。星光闪闪。"],["一（　）雨伞。","把","条","朵","带把手的东西常用“把”，如一把雨伞、一把扫帚。"],["一（　）小鱼。","条","张","颗","鱼的身体长长的，通常说“一条鱼”。"],["“高”的反义词是哪一个？","矮","大","长","高和矮表示相反的高度。大树高，小草矮。"],["什么字加上“木”能组成“林”？","木","口","日","两个木并排站，就是树林的林。"],["阳光从窗户（　）进来。","照","跑","喝","阳光照进来。“照”可以表示光线射到物体上。"],["下雨了，快把窗户（　）上。","关","穿","喝","窗户打开后可以关上，衣服才用“穿”。"],["学校门口有一（　）大树。","棵","颗","只","树木用“棵”，小而圆的东西常用“颗”，比如一颗豆子。"],["小明（　）教室里看书。","在","再","早","“在”表示地点。“再”表示又一次，比如再看一遍。"],["（　）水很清，小鱼游来游去。","河","和","合","与水有关的“河”带三点水。河水、河边都用它。"],["今天是个大（　）天。","晴","睛","请","天气晴朗的晴有日字旁，眼睛的睛有目字旁。"],["“银行”的“行”怎么读？","háng","xíng","hàng","表示行业、机构时常读 háng。行走的行读 xíng。"],["“重新”的“重”怎么读？","chóng","zhòng","chǒng","重读 chóng 时可以表示再一次。重量的重读 zhòng。"],["“快乐”的“乐”怎么读？","lè","yuè","luò","表示高兴时读 lè，表示音乐时读 yuè。"],["“朝霞”的“朝”怎么读？","zhāo","cháo","zāo","朝霞是早晨的彩霞。表示早晨时读 zhāo。"],["“清澈”的“澈”怎么读？","chè","cè","zhè","澈读 chè，表示水清而透明。"],["“尽管”的“尽”怎么读？","jǐn","jìn","jīng","尽管读 jǐn guǎn，表示让步。尽力的尽读 jìn。"],["“薄饼”的“薄”怎么读？","báo","bó","bào","形容饼的厚度小时读 báo。薄饼就是很薄的饼。"],["“假期”的“假”怎么读？","jià","jiǎ","jiā","休息的日子叫假期，假读 jià。真假的假读 jiǎ。"],["“安静”的近义词是哪个？","宁静","热闹","吵闹","宁静和安静都可以表示没有嘈杂的声音。"],["补全成语：画蛇添（　）。","足","手","目","蛇没有脚，添上脚反而多余。比喻做多余的事。"],["“弯弯的月亮像小船。”这句话用了什么修辞？","比喻","夸张","反问","月亮和小船形状相似。“像”把它们联系起来。"],["“风儿在窗前唱歌。”用了什么修辞？","拟人","排比","反问","把风写得像人一样会唱歌，这叫拟人。"],["请选出没有错别字的词。","坚持","坚特","坚侍","持是提手旁，表示保持、继续做下去。"],["弟弟（　）地捧起刚出壳的小鸟。","小心翼翼","争先恐后","人山人海","小鸟很脆弱，要特别小心。“小心翼翼”形容非常谨慎。"],["“红红的枫叶飘落了。”去掉修饰部分，主干是？","枫叶飘落了","红红的枫叶","红红的飘落了","先找什么东西，再找它怎么样。这里是枫叶飘落了。"],["（　）下着雨，他（　）按时到了学校。","虽然，还是","因为，所以","只要，就","下雨可能造成迟到，结果却按时到了，前后是转折关系。"],["“情不自禁”的“禁”读什么？","jīn","jìn","jǐng","在这里指忍住，读 jīn。禁止的禁才读 jìn。"],["“参差不齐”的“差”读什么？","cī","chā","chà","参差读 cēn cī，形容长短、高低不一致。"],["“载歌载舞”的“载”读什么？","zài","zǎi","zāi","载歌载舞表示又唱歌又跳舞。两个载都读 zài。"],["“惟妙惟肖”的“肖”读什么？","xiào","xiāo","qiào","肖表示相像。惟妙惟肖形容模仿或描写得非常像。"],["“勉强”的“强”怎么读？","qiǎng","qiáng","jiàng","勉强读 miǎn qiǎng。坚强的强读 qiáng。"],["“处境”的“处”读什么？","chǔ","chù","cǔ","处境指所处的情况。这里的处读 chǔ。"],["“悄无声息”的“悄”读什么？","qiǎo","qiāo","xiǎo","悄无声息读 qiǎo wú shēng xī，悄悄话中的悄读 qiāo。"],["“开卷有益”的“卷”怎么读？","juàn","juǎn","quàn","这里的卷指书本，读 juàn。把纸卷起来的卷读 juǎn。"],["下面哪个词书写正确？","再接再厉","再接再励","再接再历","再接再厉表示继续努力，不停歇。记住最后是“厉”。"],["下列哪一句没有语病？","我养成了阅读的习惯。","我养成了阅读的兴趣。","我增加了阅读的习惯。","习惯可以养成，兴趣可以培养。注意动词和宾语要搭配。"],["“他急得像热锅上的蚂蚁。”主要用了什么修辞？","比喻","反问","排比","用热锅上蚂蚁的动作，把着急的样子写得更具体。"],["哪一句是反问句？","难道我们不该守信吗？","你几点到家？","今天谁值日？","反问用问句表达肯定或否定的意思。这句话强调应该守信。"],["（　）明天下雨，比赛（　）改到室内。","如果，就","不但，而且","既，又","前半句提出假设，后半句说明在这种情况下会怎样。"],["“浏览”和“精读”有什么不同？","浏览侧重快速了解大意","浏览要求逐字研究","两者完全一样","浏览适合找大意，精读适合分析词句与细节。"],["“滥竽充数”常用来比喻什么？","没有真本领却混在其中","做事格外细心","乐于帮助别人","不会吹竽却混在乐队里凑数，是这个成语的故事。"],["“教室里安静得连一根针掉在地上都听得见。”突出安静的方法是什么？","夸张","排比","设问","把安静的程度放大，给人留下鲜明的印象。"]];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function icon(name){
+ const paths={camera:'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',image:'M3 3h18v18H3z M3 17l6-6 5 5 3-3 4 4 M15 8h.01',play:'M6 4l13 8-13 8z',volume:'M3 9h4l5-5v16l-5-5H3z M16 9q3 3 0 6 M19 6q6 6 0 12',music:'M9 17V5l12-2v12 M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0',edit:'M16 4l4 4-12 12H4v-4z M13 7l4 4',plus:'M12 4v16M4 12h16'};
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>';
+}
+function recall(){try{return JSON.parse(parent.gameStore.getItem(saveName))||{};}catch{return {};}}
+function keep(obj){try{parent.gameStore.setItem(saveName,JSON.stringify(obj));}catch{}}
+
+const names={math:'数学',cn:'语文',en:'英语'};
+const clean=s=>String(s||'').normalize('NFKC').trim().replace(/\s+/g,' ');
+const fold=s=>clean(s).toLowerCase().replace(/([一-龥]) +(?=[一-龥])/g,'$1').replace(/[。.!！?？]$/,'');
+const formula=s=>clean(s).replace(/[✖✕xX*·]/g,'×').replace(/[／/∶]/g,'÷').replace(/[–−—﹣]/g,'-').replace(/\s/g,'');
+function ratio(a,b=1n){
+ if(!b)throw Error('除数不能是 0');
+ if(b<0n){a=-a;b=-b;}
+ let g=a<0n?-a:a,r=b;
+ while(r)[g,r]=[r,g%r];
+ a/=g;b/=g;
+ const k=a<0n?-a:a;
+ let rem=k%b,display=(a<0n?'-':'')+String(k/b);
+ if(rem){display+='.';for(let j=0;j<12&&rem;j++){display+=String(rem*10n/b);rem=rem*10n%b;}}
+ return {a,b,text:rem?a+'/'+b:display};
+}
+// Recursive descent with exact fractions. Unknown notation stays ungraded.
+function calculate(s,answer=false){
+ const src=formula(s).replace(/=$/,'');
+ if(!src||src.length>120||/[^0-9.+×÷()-]/.test(src))return null;
+ if(answer&&!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:÷\d+)?$/.test(src))return null;
+ let i=0;const steps=[];
+ function value(){
+  if(src[i]==='('){i++;const v=sum();if(src[i++]!==')')throw Error();return v;}
+  const raw=src.slice(i).match(/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)/)?.[0];
+  if(!raw)throw Error();
+  i+=raw.length;
+  return ratio(BigInt(raw.replace('.','')),10n**BigInt(raw.split('.')[1]?.length||0));
+ }
+ function combine(l,op,r){
+  const {a,b}=l,{a:c,b:d}=r;
+  const out=op==='+'?ratio(a*d+b*c,b*d):op==='-'?ratio(a*d-b*c,b*d):op==='×'?ratio(a*c,b*d):ratio(a*d,b*c);
+  const part=x=>/[-/]/.test(x.text)?'('+x.text+')':x.text;
+  steps.push(part(l)+' '+op+' '+part(r)+' = '+out.text);
+  return out;
+ }
+ function product(){let x=value();while(['×','÷'].includes(src[i]))x=combine(x,src[i++],value());return x;}
+ function sum(){let x=product();while(['+','-'].includes(src[i]))x=combine(x,src[i++],product());return x;}
+ try{const v=sum();if(i!==src.length||(!answer&&!steps.length))return null;
+  let why=steps.length>1?(/[(]/.test(src)?'先算括号里的部分，再按运算顺序计算。':/[×÷]/.test(src)&&/[+-]/.test(src)?'先算乘除，再算加减。':'同一级运算从左到右算。')+steps.join('，')+'。':steps[0]+'。';
+  if(steps.length===1){
+   const m=src.match(/^(\d+)([+×÷-])(\d+)$/);
+   if(m){
+    const [,a,op,b]=m;
+    if(op==='+')why+=Number(a)%10+Number(b)%10>=10?'个位相加满十，要向十位进 1。':'把相同数位对齐，从个位开始相加。';
+    if(op==='-')why+=Number(a)>=Number(b)&&Number(a)%10<Number(b)%10?'个位不够减，向十位借 1，当作 10 再减。':'可以用加法检查，差加上 '+b+' 应等于 '+a+'。';
+    if(op==='×')why+='乘法表示相同的数连加，这里是 '+b+' 个 '+a+' 相加。';
+    if(op==='÷')why+='用乘法检查，'+v.text+' × '+b+' = '+a+'。';
+   }
+  }
+  return {key:v.text,why};
+ }catch{return null;}
+}
+const opposites='大 小|多 少|上 下|前 后|左 右|高 矮|快 慢|远 近|黑 白|长 短|开 关|冷 热|早 晚|粗 细|轻 重|难 易|好 坏|明 暗|新 旧|里 外|宽 窄|高兴 难过/伤心/悲伤/不高兴|开心 难过/伤心/不开心|快乐 悲伤/难过/痛苦/忧伤|漂亮 丑陋/难看|美丽 丑陋/难看|安静 热闹/吵闹/喧闹/嘈杂|勇敢 胆小/懦弱/怯懦|认真 马虎/粗心/敷衍|勤劳 懒惰|温暖 寒冷/冰冷|光明 黑暗|开始 结束|成功 失败|喜欢 讨厌/厌恶|简单 复杂/困难|安全 危险|干净 肮脏/脏|谦虚 骄傲/自满|容易 困难|丰富 贫乏|活泼 呆板'.split('|');
+const pinyin='山 shān|水 shuǐ|火 huǒ|木 mù|土 tǔ|日 rì|月 yuè|人 rén|口 kǒu|天 tiān|大 dà|小 xiǎo|花 huā|鸟 niǎo|春 chūn|马 mǎ|牛 niú|书 shū|雨 yǔ|云 yún|中国 zhōng guó|学校 xué xiào|朋友 péng you|苹果 píng guǒ|太阳 tài yáng|月亮 yuè liang|春天 chūn tiān|小鸟 xiǎo niǎo|老师 lǎo shī|学生 xué sheng|快乐 kuài lè|学习 xué xí'.split('|');
+function lookup(subject,question){
+ const q=fold(question).replace(/[:=]$/,'').trim();
+ if(!q)return null;
+ if(subject==='math')return calculate(q);
+ const item=(key,why,open=false)=>({key,why,open});
+ if(subject==='en'){
+  const t=q.replace(/^(请写出|请拼出|翻译|英译汉|汉译英|中文|英文|英语|单词)[: ]*/,'').replace(/(的英文|的英语|用英语怎么说|是什么意思|的中文|的意思|的英语单词)$/,'').replace(/[“”"']/g,'');
+  const terms=english.filter(([a,b])=>[fold(a),b].includes(t));
+  if(!terms.length)return null;
+  const keys=terms.map(([a,b])=>fold(a)===t?b:a);
+  return item(keys.join('|'),terms.map(([a,b])=>a+' 表示“'+b+'”。').join(''),/[a-z]/.test(t));
+ }
+ const t=q.replace(/[“”"'\s]/g,'');
+ const match=chinese.find(([a])=>fold(a).replace(/[“”"'\s]/g,'')===t);
+ if(match)return item(match[1],match[4]);
+ if(t.includes('反义词')){
+  const word=t.replace(/^(请)?(写出)?(下列)?(词语)?(的)?反义词[:：]?/,'').replace(/的?反义词(是|是什么)?$/,'');
+  for(const pair of opposites){
+   const [a,b]=pair.split(' ');
+   if(word===a||b.split('/').includes(word)){
+    const result=word===a?b.split('/'):[a];
+    return item(result.join('|'),'反义词的意思相反。“'+word+'”可以和“'+result[0]+'”配对。',true);
+   }
+  }
+ }
+ const w=t.replace(/^(看拼音写词语|拼音|写拼音|注音):?/,'').replace(/(的)?(拼音|怎么读|读什么|读音)$/,'');
+ for(const pair of pinyin){
+  const [a,...b]=pair.split(' '),py=b.join(' ');
+  if((w===a&&t!==w)||w===py.replace(/ /g,''))return item(w===a?py+'|'+b.join(''):a,'“'+a+'”读 '+py+'，注意声母、韵母和声调。');
+ }
+ return null;
+}
+function compare(subject,a,b){
+ if(subject==='math'){
+  const left=calculate(a,true),right=calculate(b,true);
+  if(left&&right)return left.key===right.key;
+ }
+ return fold(a)===fold(b);
+}
+function difference(a,b){
+ const x=Array.from(fold(a)),y=Array.from(fold(b));
+ let i=0;while(i<x.length&&x[i]===y[i])i++;
+ if(i===x.length)return '末尾少写了“'+y.slice(i).join('')+'”。';
+ if(i===y.length)return '末尾多写了“'+x.slice(i).join('')+'”。';
+ if(x.slice(i+1).join('')===y.slice(i).join(''))return '第 '+(i+1)+' 位多写了“'+x[i]+'”。';
+ if(x.slice(i).join('')===y.slice(i+1).join(''))return '第 '+(i+1)+' 位少写了“'+y[i]+'”。';
+ return '从第 '+(i+1)+' 位开始不同，写的是“'+x[i]+'”，这里应为“'+y[i]+'”。';
+}
+function check(subject,r){
+ const answer=clean(r.a),manual=clean(r.k),auto=lookup(subject,r.q);
+ const keys=[...new Set((manual||auto?.key||'').split('|').map(clean).filter(Boolean))];
+ const ref=keys.join(' 或 '),note=clean(r.note);
+ const wait=why=>({status:'wait',why});
+ if(r.mark==='yes')return {status:'yes'};
+ if(r.mark==='no')return note?{status:'no',ref,why:note}:wait('请补充错因，让孩子知道怎样改正。');
+ if(r.review&&!r.verified)return wait('这行识别不够确定，请返回对照照片，检查题目和答案后勾选“已核对”。');
+ if(!keys.length)return wait('这道题需要补充标准答案，或请家长判断。');
+ if(!answer)return wait('没有读到作答，请核对后补上答案。');
+ if(keys.some(k=>compare(subject,answer,k)))return {status:'yes'};
+ if(!manual&&auto.open)return wait('可能有其他正确说法，请家长确认。参考答案为“'+ref+'”。');
+ if(!manual&&subject==='math'&&!calculate(answer,true))return wait('答案格式需要核对，可填数字、小数或分数。');
+ const why=note||(!manual&&auto.why)||(auto&&keys.some(k=>compare(subject,k,auto.key))&&auto.why)||'';
+ const detail=subject==='math'&&why?'':difference(answer,keys[0]);
+ return {status:'no',ref,why:why+detail};
+}
+function row(q='',a='',k='',box=null){return {q,a,k,box,mark:'auto',note:''};}
+function splitText(subject,raw,box=null){
+ let s=clean(raw).replace(/^(?:\(\d{1,3}\)|\d{1,3}[、)]|\d{1,3}\.\s+)\s*/,'');
+ if(!s)return [];
+ if(subject==='math'){
+  s=s.replace(/([0-9])\s*[xX×*]\s*(?=\d)/g,'$1×');
+  const matches=[...s.matchAll(/(?:\(\d+\)\s*|\d+[、)]\s*)?([+\-−–—÷/:×*().\d ]+?)\s*=\s*([+\-]?\d+(?:\.\d+)?(?:\/\d+)?)(?=\s|$)/g)];
+  if(matches.length>1&&matches.map(m=>m[0]).join('').replace(/\s/g,'')===s.replace(/\s/g,'')){
+   return matches.map((m,i)=>{
+    const l=m.index+m[0].search(/\S/),r=m.index+m[0].length;
+    return row(m[1].trim(),m[2],'',box&&[box[0]+box[2]*l/s.length,box[1],box[2]*(r-l)/s.length,box[3]]);
+   });
+  }
+ }
+ const parts=s.includes('=')?s.split(/\s*=\s*/):s.split(/\s*[:：]\s*/);
+ if(parts.length===1&&subject==='en'){
+  const pair=s.match(/^([一-龥 ]+?)\s*([A-Za-z ]+)$/)||s.match(/^([A-Za-z ]+?)\s*([一-龥 ]+)$/);
+  if(pair)return [row(pair[1].trim(),pair[2].trim(),'',box)];
+ }
+ if(parts.length===1&&subject!=='math'){
+  const m=s.match(/^(.+?)\s+([^\s]+)$/);
+  if(m&&lookup(subject,m[1]))return [row(m[1],m[2],'',box)];
+ }
+ return [row(parts[0].trim(),parts[1]||'',parts[2]||'',box)];
+}
+
+let runId=0,worker=null,library;
+function stopReading(){
+ runId++;
+ if(worker){worker.terminate();worker=null;}
+}
+window.addEventListener('pagehide',stopReading);
+function engine(dir){
+ if(!library)library=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=dir+'tesseract.min.js';
+  script.onload=resolve;script.onerror=()=>{library=null;reject(Error('无法读取识别工具'));};
+  document.head.append(script);
+ });
+ return library;
+}
+async function scan(){
+ stopReading();
+ const id=runId;
+ const report=msg=>{if(id===runId)$('progress').textContent=msg;};
+ let timer;
+ const fail=()=>{if(id===runId){stopReading();edit('自动识别暂时不可用。照片已保留，点照片中的题目就能手动录入。');}};
+ try{
+  loading('正在准备本机识别工具…');
+  if(!/^https?:/.test(document.baseURI)){fail();return;}
+  const dir=new URL('ocr/',document.baseURI).href;
+  timer=setTimeout(fail,75000);
+  await engine(dir);
+  if(id!==runId)return;
+  const w=await window.Tesseract.createWorker(subject==='math'?'eng':subject==='cn'?'chi_sim':'chi_sim+eng',1,{
+   workerPath:dir+'worker.min.js',langPath:dir.slice(0,-1),corePath:dir.slice(0,-1),gzip:false,
+   errorHandler:fail,logger:m=>report(m.status==='recognizing text'?'正在读题 '+Math.round(m.progress*100)+'%':'正在加载识别工具，首次使用需要一点时间…')
+  });
+  if(id!==runId){w.terminate();return;}
+  worker=w;
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1',...(subject==='math'?{tessedit_char_whitelist:'0123456789+-×xX*÷/().= ' }:{})});
+  const {data}=await w.recognize(photo,{}, {blocks:true});
+  if(id!==runId)return;
+  rows=[];
+  for(const block of data.blocks||[])for(const para of block.paragraphs)for(const line of para.lines){
+   const {x0,y0,x1,y1}=line.bbox;
+   const box=[x0/photo.width,y0/photo.height,(x1-x0)/photo.width,(y1-y0)/photo.height];
+   // A slash immediately after a multiplication sign cannot begin an operand.
+   const text=subject==='math'?line.text.replace(/([×xX*])\s*\/\s*(?=\d)/g,'$1'):line.text;
+   const found=splitText(subject,text,box);
+   for(const r of found){
+    r.k='';
+    // Low-confidence lines and ambiguous operations must be checked before scoring.
+    r.review=line.confidence<58||subject==='math'&&(/[\/]/.test(line.text)||!calculate(r.q)||!calculate(r.a,true));
+    rows.push(r);
+   }
+  }
+  if(!rows.length&&data.text.trim())rows=data.text.split('\n').flatMap(line=>splitText(subject,line)).map(r=>({...r,k:'',review:true}));
+  edit(rows.length?'识别到 '+rows.length+' 条。'+(rows.some(r=>r.review)?'请先核对标黄的题目并勾选确认。':'请核对题目和作答。')+'删去标题等无关内容。':'没有读到清楚的题目。请点照片上的题目手动添加，或重拍。');
+ }catch{fail();}finally{clearTimeout(timer);if(id===runId)stopReading();}
+}
+async function upload(file){
+ if(!file)return;
+ stopReading();const id=runId;
+ const url=URL.createObjectURL(file);
+ try{
+  loading('正在打开照片…');
+  const image=new Image();
+  image.src=url;await image.decode();
+  if(id!==runId)return;
+  photo=document.createElement('canvas');
+  const scale=Math.min(2100/Math.max(image.naturalWidth,image.naturalHeight),1);
+  photo.width=Math.round(image.naturalWidth*scale);photo.height=Math.round(image.naturalHeight*scale);
+  const ctx=photo.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,photo.width,photo.height);
+  ctx.drawImage(image,0,0,photo.width,photo.height);
+  if(window.crypto?.subtle){
+   const hash=await window.crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+   if(id!==runId)return;
+   sheet='p'+Array.from(new Uint8Array(hash).slice(0,16)).join('-');
+  }
+  scan();
+ }catch{if(id===runId)start('这张图片无法打开，请选择清晰的 JPG 或 PNG 照片。');}
+ finally{URL.revokeObjectURL(url);}
+}
+function preview(results){
+ const area=$('picture');
+ if(!photo||!area)return;
+ const marked=document.createElement('canvas');
+ marked.width=photo.width;marked.height=photo.height;
+ const w=marked.width,h=marked.height,ctx=marked.getContext('2d'),size=Math.max(10,w*.022);
+ ctx.drawImage(photo,0,0);
+ const slots=rows.filter((r,i)=>r.box&&(!results||results[i].status==='no'));
+ for(const r of slots){
+  const [x,y,a,b]=r.box.map((v,i)=>v*(i%2?h:w));
+  const color=results?'#df211c':'#007664';
+  ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.21);ctx.beginPath();
+  ctx.ellipse(x+a/2,y+b/2,a*.55+size*.36,b*.72+size*.35,-.012,0,2*Math.PI);ctx.stroke();
+  const tx=Math.max(size,x-size),ty=Math.max(size,y-size*.1);
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(tx,ty,size*.88,0,2*Math.PI);ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px sans-serif';ctx.fillText(String(rows.indexOf(r)+1),tx,ty);
+ }
+ area.replaceChildren(marked);
+ if(results){
+  $('download').onclick=()=>{
+   const a=document.createElement('a');a.download=names[subject]+'作业批改.jpg';a.href=marked.toDataURL('image/jpeg',.94);a.click();
+  };
+ }else{
+  marked.onclick=e=>{
+   const box=marked.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+   const i=target??rows.length;
+   if(!rows[i])rows.push(row());
+   rows[i].box=[Math.max(0,Math.min(.8,x-.1)),Math.max(0,Math.min(.94,y-.03)),.2,.06];
+   target=null;edit();focusRow(i);
+  };
+ }
+}
+
+const book=recall();
+let subject=names[book.subject]?book.subject:'math',photo=null,rows=[],target=null,sheet;
+const examples={
+ math:[['28 + 17','45'],['6 × 7','40'],['36 ÷ 4 + 2','11'],['43 − 18','35']],
+ cn:[['“小鸟”的“鸟”读什么？','niǎo'],['看拼音写词语：píng guǒ','苹国'],['高兴的反义词','难过'],['“花朵”的“花”读什么？','huà']],
+ en:[['苹果','apple'],['学校','shcool'],['小狗','dog','dog'],['book','书']]
+};
+const hints={math:'自动验算加减乘除、括号和小数。应用题可补充标准答案。',cn:'支持常见拼音、反义词和课内词语。阅读、作文请家长判断。',en:'支持常见中英文单词互译。句子、听写可补充标准答案。'};
+const buttons=()=>'<nav class="tabs" aria-label="选择学科">'+Object.entries(names).map(([id,n])=>'<button data-subject="'+id+'" aria-pressed="'+(subject===id)+'">'+n+'</button>').join('')+'</nav>';
+function show(html){$('content').innerHTML=html;}
+function points(){$('score').textContent='★ 积分 '+(book.total||0);}
+function start(msg=''){
+ stopReading();photo=null;rows=[];target=null;sheet='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ show('<div class="welcome paper"><div class="cover" role="img" aria-label="小松鼠老师在书桌前批改作业"></div><div class="stack"><div><h2>今天要批改哪门作业？</h2><p class="reward">每答对 1 题，积 1 分</p></div>'+buttons()+
+ '<p class="hint">'+hints[subject]+'</p><div class="row"><button data-do="camera" class="primary grow">'+icon('camera')+'拍照批改</button><button data-do="album" class="grow">'+icon('image')+'选照片</button></div>'+
+ '<div class="row"><button class="grow" data-do="manual">'+icon('edit')+'手动录入</button><button class="grow" data-do="example">试试示例</button></div><p class="notice" role="alert">'+esc(msg)+'</p></div></div>'+
+ '<div class="guide"><div><b>1</b>拍清题目和答案</div><div><b>2</b>核对识别内容</div><div><b>3</b>看红圈和讲解</div></div><p class="privacy">照片只在本机处理。印刷体更容易识别，手写字请仔细核对。</p>');
+}
+function loading(msg){
+ show('<div class="paper center stack"><h2 id="progress" role="status">'+msg+'</h2><p>照片留在本机，不会上传。</p><div class="row"><button data-do="new">取消</button>'+(photo?'<button data-do="skip">直接手动核对</button>':'')+'</div></div>');
+}
+function focusRow(i){
+ const el=$('q'+i);if(!el)return;
+ el.scrollIntoView({block:'center'});el.focus({preventScroll:true});
+}
+function fields(r,i){
+ const n=i+1,auto=lookup(subject,r.q);
+ const input=(key,label,ph)=>'<label>'+label+'<input '+(key==='q'?'id="q'+i+'" ':'')+'data-index="'+i+'" data-key="'+key+'" aria-label="第'+n+'题'+label+'" placeholder="'+ph+'" value="'+esc(r[key])+'"></label>';
+ return '<article class="entry stack"><div class="bar"><strong>第 '+n+' 题</strong><div class="row">'+(photo?'<button data-do="place" data-i="'+i+'">'+(r.box?'调整位置':'标到照片')+'</button>':'')+
+ '<button data-do="remove" data-i="'+i+'" aria-label="删除第'+n+'题">删除</button></div></div>'+
+ (r.review?'<label class="review"><input type="checkbox" data-key="verified" data-index="'+i+'" '+(r.verified?'checked':'')+'>识别可能有误，我已对照照片核对</label>':'')+'<div class="fields">'+input('q','题目',examples[subject][0][0])+input('a','我的答案','填作答')+
+ '<label>标准答案<input type="password" autocomplete="off" data-index="'+i+'" data-key="k" aria-label="第'+n+'题标准答案" id="k'+i+'" value="'+esc(r.k)+'" placeholder="'+(auto?'可自动批改':'请补充')+'"></label></div>'+
+ '<details '+(r.mark!=='auto'||r.note?'open':'')+'><summary>家长判断与讲解</summary><div class="extra">'+
+ '<select data-index="'+i+'" data-key="mark" aria-label="第'+n+'题家长判断">'+[['auto','自动批改'],['yes','判为正确'],['no','判为错误']].map(([key,label])=>'<option value="'+key+'" '+(r.mark===key?'selected':'')+'>'+label+'</option>').join('')+'</select>'+
+ input('note','错因讲解','手动判错时请填写')+'</div><small>标准答案可用 | 分隔。填入后优先采用。英语忽略大小写。</small></details></article>';
+}
+function edit(msg=''){
+ show('<div class="paper stack"><div class="bar"><h2>'+names[subject]+' · 核对作业</h2><button data-do="new">换一份</button></div>'+
+ '<p class="notice" role="status">'+esc(msg)+'</p><div class="workspace '+(photo?'withPhoto':'')+'">'+
+ (photo?'<aside class="stack"><div id="picture"></div><p id="pin" class="hint">点照片可添加漏题。用“调整位置”把圈移到作答处。</p><button data-do="retry">重新识别照片</button></aside>':'')+
+ '<section class="stack"><div><p>'+hints[subject]+'</p><small>标准答案默认隐藏，能自动批改的题可留空。</small></div>'+
+ '<details class="bulk"><summary>一次输入多道题</summary><p class="hint">一行一题，用等号分开题目、作答和可选的标准答案。</p><textarea id="paste" rows="4" placeholder="'+esc({math:'12 + 5 = 17\n36 ÷ 6 = 5',cn:'水的拼音 = shuǐ\n填空 = 清 = 晴',en:'苹果 = apple\n书 = boook = book'}[subject])+'"></textarea><button data-do="paste">加入题目</button></details>'+
+ rows.map(fields).join('')+'<button data-do="add">'+icon('plus')+'添加一题</button></section></div>'+
+ '<div class="bar foot"><span>共 '+rows.length+' 题</span><button data-do="grade" class="primary" '+(rows.length?'':'disabled')+'>确认批改 →</button></div></div>');
+ preview();
+}
+function results(){
+ const checks=rows.map(r=>check(subject,r)),good=checks.filter(c=>c.status==='yes').length,bad=checks.filter(c=>c.status==='no').length;
+ const previous=book.sheets?.[sheet]||0,gain=Math.max(0,good-previous);
+ book.sheets={...book.sheets,[sheet]:Math.max(good,previous)};
+ book.total=(book.total||0)+gain;book.subject=subject;
+ keep(book);points();
+ const list=checks.map(({status},i)=>'<div class="line"><b>'+ (i+1) +'</b><span class="grow">'+esc(rows[i].q||'作答')+'</span><strong class="'+status+'">'+esc(rows[i].a||'未填')+'</strong><span class="'+status+'">'+({yes:'✓ 正确',no:'✗ 错误',wait:'待确认'}[status])+'</span></div>').join('');
+ const why=checks.map(({status,ref,why},i)=>status==='yes'?'':'<article class="explain '+status+'"><h3>第 '+(i+1)+' 题 · '+esc(rows[i].q||'作答')+'</h3>'+(status==='no'?'<p>你写了 <b>'+esc(rows[i].a||'未填')+'</b>'+(ref?'，正确答案是 <strong>'+esc(ref)+'</strong>':'')+'</p>':'')+'<p>'+esc(why)+'</p></article>').join('');
+ show('<div class="paper stack"><div class="bar"><h2>'+names[subject]+' · 批改结果</h2><button data-do="new">批改下一份</button></div>'+
+ '<div class="summary"><strong>★ +'+gain+' 分</strong><span>答对 '+good+' 题　错 '+bad+' 题　待确认 '+(rows.length-good-bad)+' 题</span></div>'+
+ '<small>同一份作业只奖励新增的答对题数。待确认的题可返回核对。</small>'+
+ '<div class="workspace '+(photo?'withPhoto':'')+'">'+(photo?'<aside class="stack"><div id="picture"></div><button id="download">保存批改照片</button>'+(checks.some((r,i)=>r.status==='no'&&!rows[i].box)?'<small>有错题缺少照片位置，请返回核对，点“标到照片”。</small>':'')+'</aside>':'')+
+ '<section class="stack"><div>'+list+'</div>'+(why?'<h2>错题讲解与待确认</h2>'+why:'<h2 class="right">全答对了，真棒！</h2>')+
+ '<div class="row"><button data-do="edit" class="grow">返回核对</button><button data-do="new" class="primary grow">再批一份</button></div></section></div></div>');
+ preview(checks);window.scrollTo(0,0);
+}
+$('content').addEventListener('input',e=>{
+ const {key,index}=e.target.dataset;
+ if(!key)return;
+ rows[index][key]=key==='verified'?e.target.checked:e.target.value;
+ if(key==='q')$('k'+index).placeholder=lookup(subject,e.target.value)?'可自动批改':'请补充';
+});
+for(const id of ['camera','album'])$(id).onchange=e=>{upload(e.target.files[0]);e.target.value='';};
+$('content').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const i=Number(b.dataset.i),act=b.dataset.do;
+ if(b.dataset.subject){subject=b.dataset.subject;book.subject=subject;keep(book);start();return;}
+ switch(act){
+  case 'new':if((photo||rows.some(r=>r.q||r.a||r.k||r.note))&&!$('download')&&!$('content').querySelector('.summary')&&$('content').querySelector('.foot')&&!window.confirm('换一份作业会清空本次录入，确定继续吗？'))return;start();window.scrollTo(0,0);break;
+  case 'camera':case 'album':$(act).click();break;
+  case 'manual':rows=[row()];edit();break;
+  case 'example':rows=examples[subject].map(r=>row(...r));sheet='example-'+subject;edit('这是一份示例作业，可以修改答案后试批。');break;
+  case 'skip':stopReading();edit();break;
+  case 'retry':if(!rows.length||window.confirm('重新识别会替换当前题目，确定继续吗？')){target=null;scan();}break;
+  case 'place':target=i;$('pin').textContent='请点照片上第 '+(i+1)+' 题的作答位置。';$('picture').scrollIntoView({block:'center'});break;
+  case 'add':rows.push(row());edit();focusRow(rows.length-1);break;
+  case 'remove':rows.splice(i,1);target=null;edit();break;
+  case 'paste':{
+   const next=$('paste').value.split(/\r?\n/).flatMap(line=>splitText(subject,line));
+   if(next.length){rows=rows.filter(r=>r.q||r.a||r.k||r.box).concat(next);target=null;edit();}
+   break;
+  }
+  case 'grade':target=null;results();break;
+  case 'edit':edit();break;
+ }
+});
+points();start();
+
+</script></body></html>

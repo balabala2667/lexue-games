@@ -43,7 +43,7 @@ h1{display:flex;align-items:center;justify-content:center;gap:.12em;letter-spaci
 .english{--color:#2c497a;--light:#4278a8;--pos:100% 50%}
 .riddle{--color:#814429;--light:#b26f41;--pos:0 50%}
 @media(min-width:821px){
-  #games.all,#games.chessList{--columns:7;display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--columns) * var(--unit) + (var(--columns) - 1) * clamp(12px,1.35vw,28px) + 2px)}
+  #games.all,#games.chessList{--columns:8;--unit:min(10.78vw,25.4svh,226px);display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--columns) * var(--unit) + (var(--columns) - 1) * clamp(12px,1.35vw,28px) + 2px)}
   #games.all .card,#games.chessList .card{flex:0 0 var(--unit);width:var(--unit)}
   #games.chessList{--columns:4;--unit:min(21vw,26svh,264px)}
 }
@@ -150,7 +150,7 @@ dialog{overscroll-behavior:contain}
   #tabs button{font-size:14px;min-height:36px}
   #saves{min-height:36px;font-size:13px}
   #games.all,#games.studyList,#games.chessList{--x:clamp(7px,1.45vw,15px);--unit:14vw;display:flex;flex-wrap:wrap;justify-content:center;width:min(var(--usable),202svh);gap:12px var(--x)}
-  #games.all .card{flex:0 0 calc((100% - 6 * var(--x))/7)}
+  #games.all .card{flex:0 0 calc((100% - 7 * var(--x))/8)}
   #games:is(.studyList,.chessList) .card{flex:0 0 calc((100% - 3 * var(--x))/4)}
   #games.chessList{width:min(var(--usable),140svh)}
   .card{padding:6px}
@@ -165,11 +165,11 @@ dialog{overscroll-behavior:contain}
 .idiom{--color:#176154;--light:#328673;--pos:100% 50%}
 .flight .art,.poetry .art,.idiom .art{background-size:301% auto}
 @media(min-width:821px) and (orientation:landscape){
-  #games.studyList{--unit:min(23vw,25svh,275px);grid-template-columns:repeat(3,var(--unit))}
+  #games.studyList{--unit:min(20vw,25svh,275px);grid-template-columns:repeat(4,var(--unit))}
 }
 @media(min-width:600px) and (max-width:1100px) and (orientation:portrait){
   #games.studyList{width:min(90%,870px)}
-  #games.studyList .card{--unit:min(28vw,268px);flex-basis:calc((100% - 2 * var(--x))/3)}
+  #games.studyList .card{--unit:min(21vw,230px);flex-basis:calc((100% - 3 * var(--x))/4)}
   #games.all .start{display:none}
   #games.all .card.resume .start{display:flex;width:auto;padding:3px 10px;min-height:0;font-size:13px;letter-spacing:0;position:absolute;top:7px;left:7px}
   #games.all .start svg,#games.all .start:before{display:none}
@@ -189,7 +189,7 @@ dialog{overscroll-behavior:contain}
   #games.all .card{min-width:0}
   #games.all .name{font-size:clamp(11px,1.85vw,17px)}
   #games.studyList{width:min(var(--usable),112svh)}
-  #games.studyList .card{flex-basis:calc((100% - 2 * var(--x))/3)}
+  #games.studyList .card{flex-basis:calc((100% - 3 * var(--x))/4)}
   #games.studyList .name{font-size:clamp(13px,2vw,18px);padding:5px 0 2px}
 }
 @media(max-width:599px) and (orientation:portrait) and (max-height:740px){
@@ -209,6 +209,32 @@ dialog{overscroll-behavior:contain}
   #games.all .card{padding-inline:7px}
 }
 
+.music{--color:#653922;--light:#a64e2d}
+.grading{--color:#115449;--light:#2d806b}
+.music .art,.grading .art{background-size:cover;background-position:center}
+#games.all .grading .name:before,#games.all .grading .name:after{display:none}
+@media(min-width:821px) and (orientation:landscape){
+ #games.all .name{font-size:clamp(13px,1.45vw,29px);letter-spacing:0}
+ #games.all .start{font-size:clamp(12px,1.26vw,18px);letter-spacing:0;gap:3px}
+}
+@media(max-width:1100px) and (min-width:821px) and (orientation:landscape){
+ #games.all .name:before,#games.all .name:after,#games.all .start svg{display:none}
+ #games.all .card{padding-inline:4px}
+}
+@media(max-height:540px) and (min-width:550px) and (orientation:landscape){
+ #games.all .name{font-size:clamp(10px,1.6vw,16px)}
+ #games.all .name:before,#games.all .name:after{display:none}
+}
+@media(min-width:350px) and (max-width:599px) and (orientation:portrait){
+ #games.all{--x:clamp(7px,2vw,11px);row-gap:clamp(14px,2.4svh,23px)}
+ #games.all .card{flex-basis:calc((100% - 3 * var(--x))/4);padding:clamp(5px,1.5vw,9px)}
+ #games.all .name{font-size:clamp(12px,3.48vw,19px);padding:10px 0 4px}
+ #games.all .cover{aspect-ratio:1}
+ #games.all .cover .art{margin-top:0}
+ #games.all .card.resume .start{font-size:10px;padding:3px 5px;left:5px;top:6px}
+}
+
+.music .art{background-image:url(art/music.webp)}.grading .art{background-image:url(art/grading.webp)}
 .flight .art,.poetry .art,.idiom .art{background-image:url(art/trio.webp)}
 .math .art,.chinese .art{background-image:url(art/bear.webp)}
 .english .art,.riddle .art{background-image:url(art/owl.webp)}
