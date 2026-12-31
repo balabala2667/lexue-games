@@ -80,6 +80,48 @@ small,.hint{color:var(--hint);font-size:14px}.tag{font-size:15px;color:#7e440e;f
 @media(max-width:360px){
  #voiceForm:not([data-folded]) #mic span{display:none}
 }
+.network{display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px;font-weight:650;cursor:pointer;color:var(--pine)}
+.network input{height:20px;width:20px;min-height:0;padding:0;margin:0;accent-color:var(--pine)}
+.songs #voiceForm{gap:6px}.songs #voiceForm input{padding-inline:8px}
+.songs #voiceForm button{padding-inline:10px}
+.songs #voiceForm #mic[aria-pressed=true] span{display:none}
+.songs #voiceForm button[type=submit]{padding-inline:14px}
+#onlineHint{margin-top:-6px}
+#catalog{gap:9px;padding-top:13px;border-top:1px solid var(--line)}
+#providerTitle{font-size:16px;overflow-wrap:anywhere}
+#providers{display:flex;flex-wrap:wrap;gap:7px}
+#catalog a{display:inline-flex;align-items:center;justify-content:center;line-height:1.35;padding:8px 10px;min-height:44px;border-radius:11px;font-weight:650;font-size:15px;text-decoration:none;color:var(--pine);background:var(--soft);border:1px solid #a9cbb7}
+#catalog a:focus-visible{outline:3px solid #de981f;outline-offset:2px}
+#catalog a:hover{filter:brightness(.95)}
+#catalogNote{font-weight:650;margin-top:6px}
+#onlineRows{max-height:41svh;overflow:auto;overscroll-behavior:contain}
+#onlineRows:empty{display:none}
+#catalog .remote a{color:#fff;background:var(--pine);border-color:var(--pine);white-space:nowrap;flex:none}
+.remote .number{font-size:14px;font-weight:700;color:#955824;min-width:1.3em;text-align:center}
+.remote small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.remote strong{line-height:1.5}
+#localSet h3{font-size:16px}
+.jukebox .queue{margin-top:0}
+@media(max-width:910px){
+ .songs #voiceForm:not([data-folded]) #mic{width:auto;min-width:44px;padding-inline:7px}
+ .songs #voiceForm #mic span{display:none}
+ #catalog a{font-size:14px;padding-inline:8px}
+}
+@media(max-width:710px){
+ .jukebox .songs{grid-row:1;gap:12px}
+ .jukebox .player{scroll-margin-top:10px}
+ #catalog{gap:7px}#providers{gap:6px}
+ #onlineRows{max-height:45svh}
+ .songs #voiceForm button[type=submit]{padding-inline:11px}
+}
+@media(min-width:381px) and (max-width:710px){
+ .songs #voiceForm:not([data-folded]) #mic[aria-pressed=false] span{display:inline}
+}
+@media(max-width:425px){
+ #providers a{flex:1;padding-inline:4px;font-size:13px}
+ #catalog #providers a:last-child{flex:1.2}
+ .remote .number{display:none}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -239,7 +281,7 @@ const Dictation=(()=>{
  }
  let cancel=null,stopListening=null;
  function reset(){if(cancel)cancel('');}
- function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial,onSearch}){
+ function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial,onSearch,onCommit}){
    reset();
    const form=$('voiceForm'),field=$('word'),button=$('mic');
    const normal=button.innerHTML,submit=form.querySelector('[type="submit"]');
@@ -249,7 +291,7 @@ const Dictation=(()=>{
    field.oninput=()=>{reset();note.textContent='';onSearch?.(field.value);};
    form.onsubmit=e=>{
      e.preventDefault();reset();
-     if(onSearch){onSearch(field.value);field.blur();note.textContent='';return;}
+     if(onSearch){onSearch(field.value);field.blur();note.textContent='';onCommit?.(field.value,'keyboard');return;}
      const text=clean(field.value);
      if(!text){note.textContent='先说出或输入答案吧。';field.focus();return;}
      field.value=text;
@@ -283,7 +325,7 @@ const Dictation=(()=>{
      let recognition,timer,ticker,quietTimer,deadline,started,stopping=false,silent=false,heard=false;
      const noSpeech='没听清，请再说一次。';
      const check=onSearch?'已输入文字，可以修改或点选搜索结果。':submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。';
-     function finish(message,abort=false){
+     function finish(message,abort=false,commit=false){
        if(cancel!==stopNow)return;
        cancel=stopListening=null;
        clearTimeout(timer);clearInterval(ticker);if(quietTimer)clearTimeout(quietTimer);
@@ -292,6 +334,7 @@ const Dictation=(()=>{
        button.setAttribute('aria-pressed','false');
        note.textContent=message;
        if(abort)try{recognition?.abort();}catch{}
+       if(commit&&heard)onCommit?.(field.value,'voice');
      }
      const stopNow=message=>finish(message,true);
      const done=()=>heard?check:stopping?'已停止，可以重新说。':noSpeech;
@@ -299,11 +342,11 @@ const Dictation=(()=>{
        if(cancel!==stopNow||stopping)return;
        stopping=true;
        clearTimeout(timer);clearInterval(ticker);
-       if(!started||typeof recognition.stop!=='function'){stopNow(done());return;}
+       if(!started||typeof recognition.stop!=='function'){finish(done(),true,true);return;}
        // Let the service finish the last word, but never wait indefinitely.
        note.textContent='正在整理刚才的话…';
-       timer=setTimeout(()=>stopNow(done()),1500);
-       try{recognition.stop();}catch{stopNow(done());}
+       timer=setTimeout(()=>finish(done(),true,true),1500);
+       try{recognition.stop();}catch{finish(done(),true,true);}
      }
      cancel=stopNow;stopListening=stopSession;
      button.innerHTML=stop+'<span>停止</span><small id="micTime" aria-hidden="true"></small>';
@@ -365,7 +408,7 @@ const Dictation=(()=>{
          if(silent&&!heard&&!stopping&&!document.hidden&&now-started>=1500&&now<deadline-1000){
            try{silent=false;recognition.start();return;}catch{}
          }
-         finish(done());
+         finish(done(),false,true);
        };
        timer=setTimeout(()=>stopNow('等待麦克风超时，请重新点语音输入。'),seconds*1000);
        recognition.start();
@@ -416,7 +459,122 @@ const instruments=[
  ['三味线','这件日本乐器只有三根弦。用宽大的拨子弹琴，节奏特别鲜明。']
 ];
 
+// External catalog lookups return text and official song page links only.
+// Tracks selected from the device and the four original songs use the local player.
+let pending=null;
+const recentResults=new Map();
+function songQuery(raw,voice){
+ const direct=cleanPhrase(raw).replace(/[《》“”]/g,'').trim();
+ if(!voice)return direct;
+ // Preserve actual track titles when a title happens to start with a command.
+ if(songs.some(s=>searchKey(s.title)===searchKey(direct)))return direct;
+ return direct.replace(/^(?:(?:请)?(?:帮我|给我|为我)?(?:我想听|我想要听|我想要点|我要听|我要点|我想点|想听|我想找|我想搜|我想看|放一下|播放一下|播放|来一首|点一首|来个|放一首|放首|点播|搜一下|搜索一下|搜索|查找|找一下|听一下|找一首|听一首|搜一首)(?:一首|首歌叫|一首歌叫|歌曲|这首歌)?)\s*/,'').trim()||direct;
+}
+function resetCatalog(){
+ pending?.abort();pending=null;
+ const panel=$('catalog');
+ if(panel){panel.hidden=true;$('onlineRows').replaceChildren();$('providers').replaceChildren();}
+}
+function serviceLink(caption,address,label){
+ const link=document.createElement('a');
+ link.href=address;
+ link.target='_blank';
+ link.rel='noopener noreferrer';
+ link.referrerPolicy='no-referrer';
+ link.setAttribute('aria-label',label);
+ link.textContent=caption+' ↗';
+ link.addEventListener('click',()=>{player.pause();sample.pause();});
+ return link;
+}
+function showProviders(term){
+ const q=encodeURIComponent(term);
+ const sites=[
+  ['QQ 音乐','https://y.qq.com/n/ryqq/search?w='+q+'&t=song'],
+  ['网易云音乐','https://music.163.com/#/search/m/?s='+q+'&type=1'],
+  ['Apple Music','https://music.apple.com/cn/search?term='+q]
+ ];
+ $('providers').replaceChildren(...sites.map(([name,href])=>serviceLink(name,href,'去'+name+'搜索'+term)));
+ $('catalog').hidden=false;
+ $('localSet').hidden=!$('tracks').querySelector('button');
+ $('providerTitle').textContent='去音乐平台搜“'+term+'”';
+}
+function catalogRows(data,term){
+ const list=[],ids=new Set();
+ const items=Array.isArray(data?.results)?data.results:[];
+ for(const item of items){
+  if(item?.kind!=='song'||item.trackExplicitness==='explicit'||item.collectionExplicitness==='explicit')continue;
+  if(typeof item.trackName!=='string'||typeof item.artistName!=='string'||!Number.isSafeInteger(item.trackId)||ids.has(item.trackId))continue;
+  let page;
+  try{page=new URL(item.trackViewUrl);}catch{continue;}
+  if(page.origin!=='https://music.apple.com'||page.username||page.password||
+     !/^\/(hk|us)\/album\//.test(page.pathname)||page.searchParams.get('i')!==String(item.trackId))continue;
+  ids.add(item.trackId);
+  list.push({name:item.trackName,artist:item.artistName,album:item.collectionName||'',href:page.href});
+ }
+ const key=searchKey(term);
+ const rank=s=>searchKey(s.name)===key?0:searchKey(s.name).includes(key)?1:2;
+ return list.sort((a,b)=>rank(a)-rank(b)).slice(0,8);
+}
+function showOnline(items){
+ $('catalogNote').textContent=items.length?'Apple Music · '+items.length+' 个结果':'暂时没找到匹配的歌曲。试试上面的平台，或加上歌手名再搜。';
+ $('onlineRows').replaceChildren(...items.map((s,i)=>{
+  const row=document.createElement('div');row.className='song remote';
+  row.innerHTML='<span class="number">'+(i+1)+'</span><div class="grow"><strong>'+esc(s.name)+'</strong><small>'+esc(s.artist)+(s.album&&s.album!==s.name?' · '+esc(s.album):'')+'</small></div>';
+  row.append(serviceLink('去收听',s.href,'去 Apple Music 收听'+s.artist+'的'+s.name));
+  return row;
+ }));
+}
+async function queryCatalog(term){
+ showProviders(term);
+ const key=term.toLowerCase();
+ if(recentResults.has(key)){showOnline(recentResults.get(key));return;}
+ const controller=pending=new AbortController();
+ $('catalogNote').textContent='正在联网搜索歌曲和歌手…';
+ const timer=setTimeout(()=>controller.abort(),12000);
+ try{
+  let items=[];
+  for(const country of ['hk','us']){
+   const url=new URL('https://itunes.apple.com/search');
+   url.search=new URLSearchParams({term,country,media:'music',entity:'song',limit:'16',explicit:'No',lang:'zh_cn'});
+   const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error('catalog');
+   items=catalogRows(await response.json(),term);
+   if(pending!==controller)return;
+   if(items.length)break;
+  }
+  if(recentResults.size>=16)recentResults.delete(recentResults.keys().next().value);
+  recentResults.set(key,items);
+  showOnline(items);
+ }catch{
+  if(pending===controller)$('catalogNote').textContent='曲目目录暂时连不上。可点上面的音乐平台继续搜，或点“搜索”重试。';
+ }finally{
+  clearTimeout(timer);
+  if(pending===controller)pending=null;
+ }
+}
+function searchSongs(raw,source){
+ if(mode!=='songs')return;
+ const spoken=source==='voice',term=songQuery(raw,spoken);
+ resetCatalog();
+ $('speechNote').textContent='';
+ if(!term||!searchKey(term)){
+  $('speechNote').textContent='先说出或输入歌名吧。';
+  return;
+ }
+ $('word').value=search=term;
+ renderList();
+ const exact=songs.map((s,i)=>searchKey(s.title)===searchKey(term)?i:-1).filter(i=>i>=0);
+ if(spoken&&exact.length===1){
+  play(exact[0]);
+  $('speechNote').textContent='已选中《'+songs[exact[0]].title+'》，可修改歌名再搜。';
+  return;
+ }
+ if(!online)return;
+ queryCatalog(term);
+}
+
 const saved=recall();
+let online=saved.online!==false;
 let chosen=Number.isInteger(saved.chosen)&&instruments[saved.chosen]?saved.chosen:0;
 let mode='learn',round=null,playing=0,loop=false,search='',queue=[],historyList=[];
 const player=$('player'),sample=$('sample');
@@ -452,11 +610,11 @@ function findMatches(value,entries){
  const shorter=key.replace(/^(?:请|帮我|请帮我)?(?:我想听|我要听|我想找|我想看|播放|听一下|搜索|查找|找一下|来一首|点一首|点播|我想点|我要点)(?:一首)?/,'');
  return shorter&&key!==shorter?find(shorter):[];
 }
-function searchBox(initial,instruction,onSearch){
+function searchBox(initial,instruction,onSearch,onCommit){
  if(!$('voiceForm'))return;
  $('word').type='search';
  $('word').enterKeyHint='search';
- Dictation.connect({initial,note:$('speechNote'),instruction,clean:cleanPhrase,beforeStart:beforeDictation,onSearch});
+ Dictation.connect({initial,note:$('speechNote'),instruction,clean:cleanPhrase,beforeStart:beforeDictation,onSearch,onCommit});
 }
 function libraryItems(value=''){
  const family=Math.floor(chosen/8);
@@ -526,18 +684,32 @@ function track(i,at){
 }
 function renderList(){
  const matches=findMatches(search,songs.map(s=>s.title+' '+s.desc));
- $('tracks').innerHTML=matches.map(i=>track(i)).join('')||'<p>没有找到，换个名字试试吧。</p>';
+ $('tracks').innerHTML=matches.map(i=>track(i)).join('')||'<p class="hint">'+(online?'本机没有匹配的歌曲。':'本机没有这首歌，打开联网搜歌再试试。')+'</p>';
+ $('localSet').hidden=!matches.length&&online&&(!$('catalog').hidden||!!search.trim());
  $('lineup').innerHTML=queue.map((i,n)=>track(i,n)).join('')||'<p class="hint">点“点歌”加入队列。队列播完会按曲库顺序播放。</p>';
  $('count').textContent='已点 '+queue.length+' 首';
  $('now').textContent=songs[playing].title;
 }
+function setOnlineHint(){
+ $('onlineHint').textContent=online?'说出歌名自动搜，打字后点搜索。联网时把搜索词发给 Apple。':'只查本机曲库。说出完整歌名，可直接播放。';
+}
 function sing(){
- $('content').innerHTML='<div class="layout"><section class="player paper stack center"><div class="cover" role="img" aria-label="小熊猫在演奏小提琴"></div><h2 id="now"></h2><div id="deck"></div>'+
+ $('content').innerHTML='<div class="layout jukebox"><section class="player paper stack center"><div class="cover" role="img" aria-label="小熊猫在演奏小提琴"></div><h2 id="now"></h2><div id="deck"></div>'+
  '<div class="row"><button data-do="prev">上一首</button><button data-do="loop" id="loop" aria-pressed="'+loop+'">'+(loop?'单曲循环':'顺序播放')+'</button><button data-do="forward">下一首</button></div>'+
  '<button data-do="import">'+icon('music')+'选择本机歌曲</button><small>仅在本机播放。退出音乐教室后需重新选择。</small></section>'+
- '<section class="paper stack songs"><div class="bar"><h2>点歌台</h2><small>原创纯音乐 · 本机歌曲</small></div>'+voiceBar('搜索歌名或乐器')+
- '<div id="tracks"></div><div class="queue"><div class="bar"><h3 id="count"></h3><button data-do="clear">清空队列</button></div><div id="lineup" aria-live="polite"></div></div></section></div>';
- searchBox(search,'请说歌名或乐器名。',value=>{search=value;renderList();});
+ '<section class="paper stack songs"><div class="bar"><h2>点歌台</h2><label class="network"><input id="network" type="checkbox" '+(online?'checked':'')+'>联网搜歌</label></div>'+
+ voiceBar('歌名或歌手','搜索')+'<small id="onlineHint"></small>'+
+ '<section id="catalog" class="stack" hidden><h3 id="providerTitle"></h3><div id="providers"></div><small>在官方平台收听，部分歌曲需要登录或会员。</small>'+
+ '<p id="catalogNote" role="status"></p><div id="onlineRows"></div></section>'+
+ '<section id="localSet"><h3>本机曲库</h3><div id="tracks"></div></section><div class="queue"><div class="bar"><h3 id="count"></h3><button data-do="clear">清空队列</button></div><div id="lineup" aria-live="polite"></div></div></section></div>';
+ setOnlineHint();
+ $('network').onchange=e=>{
+  online=e.target.checked;keep({chosen,online});
+  resetCatalog();setOnlineHint();renderList();$('speechNote').textContent='';
+ };
+ searchBox(search,'请说歌名，可以加上歌手名。',value=>{
+  resetCatalog();search=value;renderList();
+ },searchSongs);
  $('deck').append(player);player.hidden=false;
  if(!player.getAttribute('src'))player.src=songs[playing].url;
  renderList();
@@ -545,6 +717,7 @@ function sing(){
 function play(i,history=true){
  if(history)historyList.push(playing);
  playing=i;player.src=songs[i].url;
+ if(window.matchMedia?.('(max-width:710px)').matches)$('deck').scrollIntoView({block:'center'});
  $('error').textContent='';
  player.play().catch(err=>{if(err.name!=='AbortError')$('error').textContent='请点播放器上的播放按钮重试，或选择设备支持的音频格式。';});
  renderList();
@@ -556,7 +729,7 @@ $('files').onchange=e=>{
  if(!files.length)return;
  const first=songs.length;
  for(const f of files)songs.push({title:f.name.replace(/\.[^.]+$/,''),desc:'本机歌曲',url:URL.createObjectURL(f)});
- e.target.value='';$('word').value=search='';renderList();
+ resetCatalog();e.target.value='';$('word').value=search='';renderList();
  $('tracks').scrollTop=$('tracks').scrollHeight;
  $('error').textContent='已加入 '+(songs.length-first)+' 首本机歌曲，可以点歌了。';
 };
@@ -564,7 +737,7 @@ function switchMode(next){
  if(mode===next)return;
  Dictation.reset();
  sample.pause();player.pause();$('error').textContent='';
- if(mode==='songs'){player.hidden=true;document.body.append(player);}
+ if(mode==='songs'){resetCatalog();player.hidden=true;document.body.append(player);}
  mode=next;
  for(const b of $('nav').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
  if(mode==='learn')learn();else if(mode==='quiz'){round=null;question();}else sing();
@@ -575,7 +748,7 @@ $('content').addEventListener('click',e=>{
  const i=Number(b.dataset.i);
  switch(b.dataset.do){
   case 'family':case 'select':
-   chosen=b.dataset.do==='family'?i*8:i;keep({chosen});learn();sound(chosen);break;
+   chosen=b.dataset.do==='family'?i*8:i;keep({chosen,online});learn();sound(chosen);break;
   case 'hear':sound(mode==='quiz'?round.answer:chosen);break;
   case 'guess':chooseAnswer(i);break;
   case 'next':question();break;
@@ -589,7 +762,7 @@ $('content').addEventListener('click',e=>{
   case 'clear':queue=[];renderList();$('error').textContent='';break;
  }
 });
-window.addEventListener('pagehide',()=>{player.pause();sample.pause();for(const s of songs.slice(4))URL.revokeObjectURL(s.url);});
-learn();
+window.addEventListener('pagehide',()=>{resetCatalog();player.pause();sample.pause();for(const s of songs.slice(4))URL.revokeObjectURL(s.url);});
+if(/[?&]view=songs(?:&|$|#)/.test(document.baseURI||''))switchMode('songs');else learn();
 
 </script></body></html>
