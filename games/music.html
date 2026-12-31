@@ -21,6 +21,35 @@ small,.hint{color:var(--hint);font-size:14px}.tag{font-size:15px;color:#7e440e;f
 .center{text-align:center}.center .row{justify-content:center}.grow{flex:1;min-width:0}.wrong{color:var(--red)}.right{color:var(--pine)}[hidden],:empty.notice{display:none!important}.notice{padding:10px 14px;background:#fff0c9;border-radius:12px;font-size:15px;overflow-wrap:anywhere}
 @media(max-width:640px){body{padding-top:15px}header{margin-bottom:14px;gap:5px}h1{gap:4px;font-size:clamp(23px,6.8vw,30px)}h1:after{font-size:12px}button{padding-inline:11px;gap:6px}.tag{padding:7px;font-size:14px}.tools{gap:6px}.tabs{gap:3px}.tabs button{padding:8px 5px}.stack{gap:13px}.cover{min-height:160px}.paper{border-radius:17px}}
 @media(max-width:365px){h1:after{display:none}}
+#voiceForm{display:flex;align-items:stretch;justify-content:center;gap:8px;max-width:100%;width:100%;min-width:0;margin:0}
+#voiceForm input{width:0;min-width:0;flex:1;padding:9px 11px;font:inherit;font-size:17px;border:1px solid #bb985e;border-radius:10px;background:#fffdf6}
+#voiceForm button{white-space:nowrap;flex:none;padding:7px 13px;min-height:44px}
+#voiceForm #mic{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--dark,var(--deep));background:linear-gradient(#fffef9,#f9ebd2)}
+#voiceForm #mic[aria-pressed=true]{background:#a13d2d;color:#fff7eb;border-color:#70291f;box-shadow:0 0 0 3px #a13d2d20}
+#voiceForm[data-folded] input,#voiceForm[data-folded] button[type=submit],#speechNote:empty{display:none}
+#speechNote{font-size:15px;color:var(--deep);line-height:1.55;margin:0}
+.speechPair{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
+.speechPair #voiceForm[data-folded]{width:auto}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm{gap:6px}
+ #voiceForm button,.speechPair button.reveal{font-size:15px;min-height:41px;padding:6px 10px}
+ #voiceForm input{padding:7px 8px;font-size:16px}
+ #voiceForm:not([data-folded]) #mic span{display:none}
+ #voiceForm:not([data-folded]) #mic{width:43px;padding:5px}
+ #speechNote{font-size:14px}
+ .speechPair{gap:6px}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #voiceForm button,#voiceForm input,.speechPair button.reveal{min-height:35px;padding-block:4px}
+ #speechNote{font-size:13px}
+}
+#micTime{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.3}
+#micTime:empty{display:none}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm:not([data-folded]) #mic[aria-pressed=true]{width:64px;gap:3px}
+ #micTime{font-size:13px}
+}
+
 #nav{width:min(100%,540px);margin:0 auto 18px;background:#ead2aa;border:1px solid #d0a469}#nav button[aria-pressed=true]{background:var(--pine);color:white}
 .layout{display:grid;grid-template-columns:.85fr 1.25fr;gap:20px;align-items:start}.layout>*{min-width:0}
 .pic{aspect-ratio:1;display:block;background-size:400% 400%;background-repeat:no-repeat;mix-blend-mode:multiply;background-image:url(art/keys.webp);width:100%;margin:auto}
@@ -31,6 +60,26 @@ small,.hint{color:var(--hint);font-size:14px}.tag{font-size:15px;color:#7e440e;f
 .player .cover{min-height:0;aspect-ratio:1.5}.player h2,.song strong{overflow-wrap:anywhere}.player audio{width:100%;height:46px}.song{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}.song.playing strong{color:#ae4623}.song button{padding:8px 11px;font-size:15px}.song small{display:block}.queue{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.queue p{margin-top:6px}.library .bar,.songs .bar{gap:6px}#tracks,#lineup{max-height:45svh;overflow:auto}
 @media(max-width:850px){.layout{grid-template-columns:.86fr 1.14fr;gap:12px}.layout .paper{padding:18px}.grid{gap:7px}.song{gap:5px}.song button{padding-inline:8px}.player .row{gap:6px}.player button{padding-inline:8px;font-size:14px}}
 @media(max-width:710px){.layout{grid-template-columns:1fr}.feature{grid-template-columns:34% 1fr;align-items:center;gap:8px 12px}.feature .pic{grid-row:1/4;align-self:center}.feature p{font-size:14px;line-height:1.55}.feature button{padding:9px 16px}.feature h2{font-size:22px}.library .bar h2{font-size:19px}.library .tabs button{font-size:14px;min-height:39px}.tile{font-size:13px;padding:4px 1px}.quiz .grid{grid-template-columns:1fr 1fr}.quiz .tile .pic{max-width:76px}.quiz .tile span:last-child{min-height:0}.quiz .cover{height:115px}.player .cover{aspect-ratio:2.7}.player{gap:9px}.player h2{font-size:20px}.songs{gap:8px}.library{gap:10px}#nav{margin-bottom:13px}.quiz .row button{padding-inline:14px}}
+:root{--deep:var(--pine);--dark:var(--pine)}
+#voiceForm #mic{box-shadow:0 2px 3px #70472110;border-color:#c99e60}
+#voiceForm #micTime{color:inherit}
+#speechNote{text-align:left;background:#ecf3e6;border-radius:10px;padding:8px 12px;overflow-wrap:anywhere}
+#instrumentGrid p{grid-column:1/-1;color:var(--hint)}
+.quiz #voiceForm{width:min(100%,470px);margin:auto}
+.quiz #speechNote{text-align:center}
+@media(max-width:550px),(max-height:510px){
+ #voiceForm:not([data-folded]) #mic{width:auto;min-width:44px;padding:7px 9px}
+ #voiceForm:not([data-folded]) #mic span{display:inline}
+ #voiceForm:not([data-folded]) #mic[aria-pressed=true]{width:auto}
+ #voiceForm #mic svg{width:18px;height:18px}
+ #voiceForm #micTime{font-size:12px}
+ .quiz #voiceForm:not([data-folded]) #mic span{display:none}
+ .quiz .cover{height:82px}
+ .quiz .grid{margin:0}
+}
+@media(max-width:360px){
+ #voiceForm:not([data-folded]) #mic span{display:none}
+}
 </style><style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
   header .tools #home{width:42px;min-width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -57,6 +106,279 @@ function icon(name){
 }
 function recall(){try{return JSON.parse(parent.gameStore.getItem(saveName))||{};}catch{return {};}}
 function keep(obj){try{parent.gameStore.setItem(saveName,JSON.stringify(obj));}catch{}}
+
+// On the hosted site, switch to in-browser recognition when the system service fails.
+const DeviceVoice=(()=>{
+ let library,cache,preferDevice=false;
+ const deviceKey='lexue-local-speech';
+ try{preferDevice=sessionStorage.getItem(deviceKey)==='1';}catch{}
+ const available=()=>typeof navigator!=='undefined'&&!!navigator.mediaDevices?.getUserMedia&&
+   !!window.WebAssembly&&!!window.Worker&&!!(window.AudioContext||window.webkitAudioContext)&&
+   /^https?:/.test(document.baseURI)&&window.isSecureContext;
+ function engine(){
+   if(!library)library=new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src=new URL('speech/vosk.js',document.baseURI).href;
+     script.onload=()=>resolve(window.Vosk);
+     script.onerror=()=>{library=null;reject(new Error('library'));};
+     document.head.append(script);
+   });
+   return library;
+ }
+ function dispose(){
+   cache?.model?.terminate();cache=null;
+ }
+ function load(lang){
+   preferDevice=true;
+   try{sessionStorage.setItem(deviceKey,'1');}catch{}
+   if(cache?.lang===lang)return cache.ready;
+   dispose();
+   const item=cache={lang};
+   item.ready=engine().then(Vosk=>new Promise((resolve,reject)=>{
+     if(item!==cache)return reject(new Error('stale'));
+     const file=lang==='en-US'?'en':'zh';
+     const model=item.model=new Vosk.Model(new URL('speech/'+file+'.tar.gz',document.baseURI).href,-1);
+     const timeout=setTimeout(()=>reject(new Error('timeout')),240000);
+     model.on('load',e=>{clearTimeout(timeout);if(e.result&&cache===item){item.loaded=true;resolve();}else reject(new Error('load'));});
+     model.on('error',()=>{clearTimeout(timeout);reject(new Error('model'));});
+   })).catch(error=>{if(item===cache)dispose();throw error;});
+   return item.ready;
+ }
+ class LocalRecognizer{
+   async start(){
+     try{
+       const Audio=window.AudioContext||window.webkitAudioContext;
+       this.context=new Audio();
+       const resumed=this.context.resume();
+       const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+       if(this.closed){stream.getTracks().forEach(t=>t.stop());return;}
+       this.stream=stream;
+       await resumed;
+       if(this.closed)return;
+       // Share the whole English vocabulary. No hint about the correct word goes to the recognizer.
+       const grammar=this.lang==='en-US'&&typeof bank!=='undefined'?
+         JSON.stringify([...new Set(bank.flat().map(row=>row[1])),...'abcdefghijklmnopqrstuvwxyz','[unk]']):undefined;
+       const decoder=this.decoder=new cache.model.KaldiRecognizer(this.context.sampleRate,grammar);
+       let transcript='';
+       const publish=phrase=>{
+         if(!this.closed)this.onresult({results:[[{transcript:phrase.replaceAll('[unk]',' ')}]]});
+       };
+       decoder.on('partialresult',e=>{if(e.result.partial)publish(transcript+' '+e.result.partial);});
+       decoder.on('result',e=>{
+         if(this.closed)return;
+         if(e.result.text){transcript+=' '+e.result.text;publish(transcript);}
+         if(this.ending){this.abort();this.onend();}
+       });
+       const source=this.source=this.context.createMediaStreamSource(stream);
+       const node=this.node=this.context.createScriptProcessor(4096,1,1);
+       node.onaudioprocess=e=>{
+         if(this.closed||this.ending)return;
+         try{decoder.acceptWaveform(e.inputBuffer);}catch{this.abort();this.onerror({error:'audio-capture'});}
+       };
+       source.connect(node);node.connect(this.context.destination);
+       this.onstart();
+     }catch(e){
+       if(this.closed)return;
+       this.abort();this.onerror({error:e.name==='NotAllowedError'?'not-allowed':'audio-capture'});
+     }
+   }
+   release(){
+     this.stream?.getTracks().forEach(track=>track.stop());
+     if(this.node){this.node.onaudioprocess=null;this.node.disconnect();}
+     this.source?.disconnect();
+     if(this.context&&this.context.state!=='closed')this.context.close().catch(()=>{});
+     this.context=this.source=this.node=this.stream=null;
+   }
+   abort(){
+     if(this.closed)return;
+     this.closed=true;
+     this.release();
+     this.decoder?.remove();
+   }
+   stop(){
+     this.ending=true;this.release();this.decoder.retrieveFinalResult();
+   }
+ }
+ return {dispose,available,load,preferred:()=>preferDevice,ready:lang=>cache?.lang===lang&&cache.loaded,LocalRecognizer};
+})();
+// Only one dictation can run at a time. Transcripts stay in the editable field.
+const Dictation=(()=>{
+ const seconds=60;
+ const mic='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/></svg>';
+ const stop='<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3" fill="currentColor"/></svg>';
+ const wide=s=>s.normalize('NFKC').trim();
+ const compact=s=>wide(s).replace(/[，。、？！；：,!?;:…“”"'‘’\s]/g,'').replace(/\.+$/,'');
+ const english=s=>compact(s).toLowerCase().replace(/[.\-–—]/g,'');
+ const chinese=s=>compact(s).replace(/\d/g,d=>'零一二三四五六七八九'[+d]);
+ function number(s){
+   const raw=compact(s).replace(/^(?:答案是|等于)/,'').replace(/(?:平方米|个|支|朵|本|块|米|元)$/,'')
+     .replace(/[零〇一二两三四五六七八九]/g,d=>d==='两'?'2':d==='〇'?'0':String('零一二三四五六七八九'.indexOf(d))).replace('点','.');
+   if(/^\d+(\.\d+)?$/.test(raw))return String(Number(raw));
+   if(!/^(?:[1-9]千)?(?:0?[1-9]百)?(?:0?[1-9]?十)?(?:0?[0-9])?(?:\.\d+)?$/.test(raw)||!/[十百千]/.test(raw))return raw;
+   let value=0;
+   const rest=raw.replace(/(\d?)(千|百|十)/g,(_,n,unit)=>{value+=(Number(n)||1)*({千:1000,百:100,十:10})[unit];return '';});
+   return String(value+Number(rest));
+ }
+ function choice(text,list,math=false){
+   const key=compact(text).toLowerCase();
+   const label=key.match(/^(?:(?:我?选(?:择)?|答案是|选项)\s*)?([abc])(?:项)?$/);
+   if(label)return 'abc'.indexOf(label[1]);
+   const ordinal=key.match(/^(?:我?选(?:择)?)?第([123一二三])(?:个|项|句|个选项)?$/);
+   if(ordinal)return '123一二三'.indexOf(ordinal[1])%3;
+   // A spoken number by itself is a possible answer, never an option index.
+   if(!key)return -1;
+   const normalize=math?number:v=>chinese(v).toLowerCase();
+   const value=normalize(key);
+   return list.findIndex(v=>normalize(v)===value);
+ }
+ function form({prompt='说出答案',submit='确定',open=false,label='语音输入',limit=80}={}){
+   return '<form id="voiceForm" class="voiceForm"'+(open?'':' data-folded')+'>'+
+   '<input id="word" type="text" maxlength="'+limit+'" aria-label="'+prompt+'" placeholder="'+prompt+'" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+   '<button type="button" id="mic" aria-label="'+label+'" aria-pressed="false" title="'+label+'">'+mic+'<span>'+label+'</span></button>'+
+   (submit?'<button class="primary" type="submit">'+submit+'</button>':'')+'</form>';
+ }
+ let cancel=null,stopListening=null;
+ function reset(){if(cancel)cancel('');}
+ function connect({note,lang='zh-CN',instruction,clean=wide,onSubmit,beforeStart,initial,onSearch}){
+   reset();
+   const form=$('voiceForm'),field=$('word'),button=$('mic');
+   const normal=button.innerHTML,submit=form.querySelector('[type="submit"]');
+   const fallback='可点输入框用键盘听写。';
+   if(initial){form.removeAttribute('data-folded');field.value=initial;}
+   field.lang=lang;
+   field.oninput=()=>{reset();note.textContent='';onSearch?.(field.value);};
+   form.onsubmit=e=>{
+     e.preventDefault();reset();
+     if(onSearch){onSearch(field.value);field.blur();note.textContent='';return;}
+     const text=clean(field.value);
+     if(!text){note.textContent='先说出或输入答案吧。';field.focus();return;}
+     field.value=text;
+     if(onSubmit)onSubmit(text);
+     else{field.blur();note.textContent='点「查看答案」自己核对。';}
+   };
+   button.onclick=()=>{
+     if(cancel){stopListening();return;}
+     form.removeAttribute('data-folded');
+     const native=window.SpeechRecognition||window.webkitSpeechRecognition;
+     const supported=DeviceVoice.available();
+     const local=supported&&(!native||DeviceVoice.preferred());
+     const Recognition=local?DeviceVoice.LocalRecognizer:native;
+     function prepare(){
+       const language=lang==='en-US'?'英语':'中文';
+       note.textContent='正在准备本机'+language+'识别，首次加载约 40 MB，请稍候…';
+       button.disabled=true;
+       DeviceVoice.load(lang).then(()=>{
+         if(field.isConnected)note.textContent='本机识别已就绪，点麦克风开始。';
+       }).catch(()=>{
+         if(field.isConnected)note.textContent='语音包未能加载，点麦克风重试。'+fallback;
+       }).finally(()=>{button.disabled=false;});
+     }
+     if(local&&!DeviceVoice.ready(lang)){prepare();return;}
+     if(!Recognition||window.isSecureContext===false){
+       note.textContent=(!Recognition?'此浏览器不支持语音识别。':'请打开 HTTPS 网页使用语音。')+fallback;
+       field.focus();return;
+     }
+     beforeStart?.();
+     window.speechSynthesis?.cancel();
+     let recognition,timer,ticker,quietTimer,deadline,started,stopping=false,silent=false,heard=false;
+     const noSpeech='没听清，请再说一次。';
+     const check=onSearch?'已输入文字，可以修改或点选搜索结果。':submit?'请检查输入，再点「'+submit.textContent+'」。':'点「查看答案」自己核对。';
+     function finish(message,abort=false){
+       if(cancel!==stopNow)return;
+       cancel=stopListening=null;
+       clearTimeout(timer);clearInterval(ticker);if(quietTimer)clearTimeout(quietTimer);
+       button.innerHTML=normal;
+       button.setAttribute('aria-label',button.title);
+       button.setAttribute('aria-pressed','false');
+       note.textContent=message;
+       if(abort)try{recognition?.abort();}catch{}
+     }
+     const stopNow=message=>finish(message,true);
+     const done=()=>heard?check:stopping?'已停止，可以重新说。':noSpeech;
+     function stopSession(){
+       if(cancel!==stopNow||stopping)return;
+       stopping=true;
+       clearTimeout(timer);clearInterval(ticker);
+       if(!started||typeof recognition.stop!=='function'){stopNow(done());return;}
+       // Let the service finish the last word, but never wait indefinitely.
+       note.textContent='正在整理刚才的话…';
+       timer=setTimeout(()=>stopNow(done()),1500);
+       try{recognition.stop();}catch{stopNow(done());}
+     }
+     cancel=stopNow;stopListening=stopSession;
+     button.innerHTML=stop+'<span>停止</span><small id="micTime" aria-hidden="true"></small>';
+     button.setAttribute('aria-label','停止语音输入');
+     button.setAttribute('aria-pressed','true');
+     note.textContent='请允许使用麦克风。';
+     try{
+       recognition=new Recognition();
+       recognition.lang=lang;recognition.continuous=true;recognition.interimResults=true;
+       recognition.onstart=()=>{
+         if(cancel!==stopNow||stopping)return;
+         started=Date.now();silent=false;
+         if(!deadline){
+           // Count from microphone readiness. A brief silent restart shares this deadline.
+           deadline=started+seconds*1000;
+           clearTimeout(timer);timer=setTimeout(stopSession,seconds*1000);
+           const update=()=>{$('micTime').textContent=Math.max(0,Math.ceil((deadline-Date.now())/1000))+'秒';};
+           update();ticker=setInterval(update,1000);
+         }
+         note.textContent=(local?'本机识别中，':'正在听，')+instruction;
+       };
+       recognition.onresult=e=>{
+         if(cancel!==stopNow)return;
+         // Results include earlier final phrases and a replaceable partial phrase.
+         const text=clean(Array.from(e.results,r=>r[0].transcript).join(' '));
+         if(!text)return;
+         if(text.length>field.maxLength){stopNow('输入太长了，请检查已识别的文字。');return;}
+         field.value=text;heard=true;
+         if(onSearch){
+           onSearch(text);
+           note.textContent='已转成文字，可以接着说，或点一下停止。';
+           if(!stopping){
+             clearTimeout(quietTimer);
+             quietTimer=setTimeout(stopSession,2500);
+           }
+           return;
+         }
+         note.textContent=submit?'可以接着说，或点「'+submit.textContent+'」。':'可以接着说，或点「查看答案」。';
+       };
+       recognition.onerror=e=>{
+         if(cancel!==stopNow)return;
+         if(!local&&supported&&!stopping&&['network','service-not-allowed','language-not-supported'].includes(e.error)){
+           finish('');prepare();return;
+         }
+         if(e.error==='no-speech'){
+           silent=true;
+           return;
+         }
+         const message={
+           'not-allowed':'未获麦克风权限，请在浏览器里允许访问。',
+           'service-not-allowed':'语音服务不可用。','audio-capture':'无法使用麦克风，请检查设备。',
+           'language-not-supported':'设备不支持这种语言。','network':'语音服务连接失败。',aborted:'已停止。'
+         }[e.error]||'未能识别语音。';
+         finish(message+fallback);
+       };
+       recognition.onend=()=>{
+         if(cancel!==stopNow)return;
+         const now=Date.now();
+         if(silent&&!heard&&!stopping&&!document.hidden&&now-started>=1500&&now<deadline-1000){
+           try{silent=false;recognition.start();return;}catch{}
+         }
+         finish(done());
+       };
+       timer=setTimeout(()=>stopNow('等待麦克风超时，请重新点语音输入。'),seconds*1000);
+       recognition.start();
+     }catch{stopNow('语音服务暂不可用。'+fallback);if(supported&&!local)prepare();}
+   };
+ }
+ document.addEventListener('click',event=>{
+   if(cancel&&!event.target.closest('#mic'))reset();
+ },true);
+ window.addEventListener('pagehide',()=>{reset();DeviceVoice.dispose();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
+ return {form,connect,reset,choice,chinese,english,compact};
+})();
 
 const families=['键盘与弓弦','弹拨与打击','木管与铜管','世界乐器'];
 const instruments=[
@@ -109,12 +431,49 @@ function sound(i){
  sample.src=media[i];
  sample.play().catch(err=>{if(err.name!=='AbortError')$('error').textContent='暂时无法播放，请检查音量和网络后重试。';});
 }
+function voiceBar(prompt,submit=''){
+ return Dictation.form({prompt,submit,open:true,limit:180})+'<p id="speechNote" role="status"></p>';
+}
+function beforeDictation(){
+ player.pause();sample.pause();$('error').textContent='';
+}
+function cleanPhrase(raw){
+ return raw.normalize('NFKC').trim().replace(/([一-龥])\s+(?=[一-龥])/g,'$1').replace(/[，。！？!?.,]+$/,'');
+}
+function searchKey(value){
+ return Dictation.compact(value).replace(/[《》]/g,'').toLowerCase();
+}
+function findMatches(value,entries){
+ const key=searchKey(value);
+ const find=q=>entries.map((item,i)=>searchKey(item).includes(q)?i:-1).filter(i=>i>=0);
+ const matches=find(key);
+ if(matches.length)return matches;
+ // Try a natural spoken request only when the original title didn't match.
+ const shorter=key.replace(/^(?:请|帮我|请帮我)?(?:我想听|我要听|我想找|我想看|播放|听一下|搜索|查找|找一下|来一首|点一首|点播|我想点|我要点)(?:一首)?/,'');
+ return shorter&&key!==shorter?find(shorter):[];
+}
+function searchBox(initial,instruction,onSearch){
+ if(!$('voiceForm'))return;
+ $('word').type='search';
+ $('word').enterKeyHint='search';
+ Dictation.connect({initial,note:$('speechNote'),instruction,clean:cleanPhrase,beforeStart:beforeDictation,onSearch});
+}
+function libraryItems(value=''){
+ const family=Math.floor(chosen/8);
+ const ids=searchKey(value)?findMatches(value,instruments.map(([name])=>name)):
+   Array.from({length:8},(_,i)=>family*8+i);
+ return ids.map(i=>tile(i)).join('')||'<p>没找到这件乐器，试试只说名字中的几个字。</p>';
+}
 function learn(){
  const family=Math.floor(chosen/8),[name,info]=instruments[chosen];
  $('content').innerHTML='<div class="layout"><section class="feature paper stack center">'+picture(chosen)+'<h2>'+name+'</h2><p>'+info+'</p><button class="primary" data-do="hear">'+icon('volume')+'听音色</button></section>'+
  '<section class="library paper stack"><div class="bar"><h2>乐器图鉴</h2><small>第 '+(chosen+1)+' / 32 件</small></div>'+
- '<div class="tabs">'+families.map((f,i)=>'<button data-do="family" data-i="'+i+'" aria-pressed="'+(i===family)+'">'+f+'</button>').join('')+'</div>'+
- '<div class="grid">'+Array.from({length:8},(_,i)=>tile(i+family*8)).join('')+'</div><small>点一下乐器，听一听它的声音。</small></section></div>';
+ voiceBar('搜索乐器名')+'<div class="tabs" id="families">'+families.map((f,i)=>'<button data-do="family" data-i="'+i+'" aria-pressed="'+(i===family)+'">'+f+'</button>').join('')+'</div>'+
+ '<div class="grid" id="instrumentGrid">'+libraryItems()+'</div><small>点一下乐器，听一听它的声音。</small></section></div>';
+ searchBox('','请说乐器名，比如“小提琴”。',value=>{
+  $('families').hidden=!!searchKey(value);
+  $('instrumentGrid').innerHTML=libraryItems(value);
+ });
 }
 function shuffle(a){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
@@ -127,12 +486,37 @@ function question(){
  round.options=shuffle([round.answer,...shuffle(round.deck.filter(n=>n!==round.answer)).slice(0,3)]);
  quiz();sound(round.answer);
 }
+function chooseAnswer(i){
+ if(round.pick!==null||!round.options.includes(i))return;
+ Dictation.reset();
+ round.pick=i;
+ if(i===round.answer)round.score++;
+ quiz();
+}
+function spokenChoice(text){
+ const key=searchKey(text).replace(/^(?:我觉得是|我猜是|我选|答案是|这是|是)/,'');
+ const ordinal=key.match(/^第([一二三四1234])(?:个|项)?$/);
+ if(ordinal)return round.options['一二三四1234'.indexOf(ordinal[1])%4];
+ const matches=round.options.filter(i=>searchKey(instruments[i][0])===key);
+ if(matches.length===1)return matches[0];
+ const names={萨克斯:'中音萨克斯',风笛:'苏格兰风笛',贝司:'电贝司',贝斯:'电贝司',电贝斯:'电贝司',大管:'巴松管',吉他:'古典吉他'};
+ return round.options.find(i=>instruments[i][0]===names[key]);
+}
 function quiz(){
  const {index,score,answer,pick,options}=round,done=pick!==null,finish=done&&index===8;
  $('content').innerHTML='<section class="quiz paper stack center"><div class="bar"><b>第 '+index+' / 8 题</b><span class="tag">答对 '+score+' 题</span></div><div class="cover"></div><h2>是哪件乐器在演奏？</h2>'+
  '<div class="row"><button data-do="hear">'+icon('volume')+'再听一次</button></div><div class="grid">'+options.map(i=>tile(i,true)).join('')+'</div>'+
- '<p aria-live="polite" class="'+(done&&pick!==answer?'wrong':'right')+'">'+(done?(pick===answer?'答对啦！':'这次听到的是'+instruments[answer][0]+'。')+(finish?' 这轮答对了 '+score+' 题。':''):'听完后选一件乐器。')+'</p>'+
+ (done?'':voiceBar('说出乐器名','确认'))+
+ '<p aria-live="polite" class="'+(done&&pick!==answer?'wrong':'right')+'">'+(done?(pick===answer?'答对啦！':'这次听到的是'+instruments[answer][0]+'。')+(finish?' 这轮答对了 '+score+' 题。':''):'可以点选乐器，也可以说出名字后点确认。')+'</p>'+
  (done?'<div class="row"><button class="primary" data-do="next">'+(finish?'再玩一轮':'下一题 →')+'</button></div>':'')+'</section>';
+ if(!done&&$('voiceForm'))Dictation.connect({
+  note:$('speechNote'),instruction:'说出乐器名，或说“第几个”。',clean:cleanPhrase,beforeStart:beforeDictation,
+  onSubmit:text=>{
+   const i=spokenChoice(text);
+   if(i===undefined){$('speechNote').textContent='没有匹配到选项，请修改文字，或直接点上面的乐器。';return;}
+   chooseAnswer(i);
+  }
+ });
 }
 function track(i,at){
  const {title,desc}=songs[i],queued=Number.isInteger(at);
@@ -141,8 +525,8 @@ function track(i,at){
  (queued?'<button data-do="remove" data-i="'+at+'">移除</button>':'<button data-do="add" data-i="'+i+'" aria-label="点歌 '+esc(title)+'">点歌</button>')+'</div>';
 }
 function renderList(){
- const query=search.trim().toLowerCase();
- $('tracks').innerHTML=songs.map((s,i)=>(s.title+' '+s.desc).toLowerCase().includes(query)?track(i):'').join('')||'<p>没有找到，换个名字试试吧。</p>';
+ const matches=findMatches(search,songs.map(s=>s.title+' '+s.desc));
+ $('tracks').innerHTML=matches.map(i=>track(i)).join('')||'<p>没有找到，换个名字试试吧。</p>';
  $('lineup').innerHTML=queue.map((i,n)=>track(i,n)).join('')||'<p class="hint">点“点歌”加入队列。队列播完会按曲库顺序播放。</p>';
  $('count').textContent='已点 '+queue.length+' 首';
  $('now').textContent=songs[playing].title;
@@ -151,10 +535,9 @@ function sing(){
  $('content').innerHTML='<div class="layout"><section class="player paper stack center"><div class="cover" role="img" aria-label="小熊猫在演奏小提琴"></div><h2 id="now"></h2><div id="deck"></div>'+
  '<div class="row"><button data-do="prev">上一首</button><button data-do="loop" id="loop" aria-pressed="'+loop+'">'+(loop?'单曲循环':'顺序播放')+'</button><button data-do="forward">下一首</button></div>'+
  '<button data-do="import">'+icon('music')+'选择本机歌曲</button><small>仅在本机播放。退出音乐教室后需重新选择。</small></section>'+
- '<section class="paper stack songs"><div class="bar"><h2>点歌台</h2><small>原创纯音乐 · 本机歌曲</small></div><input type="search" id="search" placeholder="搜索歌名或乐器" aria-label="搜索歌名或乐器">'+
+ '<section class="paper stack songs"><div class="bar"><h2>点歌台</h2><small>原创纯音乐 · 本机歌曲</small></div>'+voiceBar('搜索歌名或乐器')+
  '<div id="tracks"></div><div class="queue"><div class="bar"><h3 id="count"></h3><button data-do="clear">清空队列</button></div><div id="lineup" aria-live="polite"></div></div></section></div>';
- $('search').value=search;
- $('search').oninput=e=>{search=e.target.value;renderList();};
+ searchBox(search,'请说歌名或乐器名。',value=>{search=value;renderList();});
  $('deck').append(player);player.hidden=false;
  if(!player.getAttribute('src'))player.src=songs[playing].url;
  renderList();
@@ -173,12 +556,13 @@ $('files').onchange=e=>{
  if(!files.length)return;
  const first=songs.length;
  for(const f of files)songs.push({title:f.name.replace(/\.[^.]+$/,''),desc:'本机歌曲',url:URL.createObjectURL(f)});
- e.target.value='';$('search').value=search='';renderList();
+ e.target.value='';$('word').value=search='';renderList();
  $('tracks').scrollTop=$('tracks').scrollHeight;
  $('error').textContent='已加入 '+(songs.length-first)+' 首本机歌曲，可以点歌了。';
 };
 function switchMode(next){
  if(mode===next)return;
+ Dictation.reset();
  sample.pause();player.pause();$('error').textContent='';
  if(mode==='songs'){player.hidden=true;document.body.append(player);}
  mode=next;
@@ -193,7 +577,7 @@ $('content').addEventListener('click',e=>{
   case 'family':case 'select':
    chosen=b.dataset.do==='family'?i*8:i;keep({chosen});learn();sound(chosen);break;
   case 'hear':sound(mode==='quiz'?round.answer:chosen);break;
-  case 'guess':if(round.pick===null){round.pick=i;if(i===round.answer)round.score++;quiz();}break;
+  case 'guess':chooseAnswer(i);break;
   case 'next':question();break;
   case 'import':$('files').click();break;
   case 'prev':play(historyList.pop()??(playing+songs.length-1)%songs.length,false);break;
