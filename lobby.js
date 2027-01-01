@@ -8,87 +8,87 @@ const pages={
   "sky": {
     "title": "星屿方块",
     "key": "lexue-sky-1",
-    "url": "games/sky.html?v=23"
+    "url": "games/sky.html?v=24"
   },
   "chess": {
     "title": "国际象棋",
     "key": "cloud-chess-v1",
-    "url": "games/chess.html?v=23"
+    "url": "games/chess.html?v=24"
   },
   "xiangqi": {
     "title": "中国象棋",
     "key": "landscape-xiangqi-v1",
-    "url": "games/xiangqi.html?v=23"
+    "url": "games/xiangqi.html?v=24"
   },
   "gomoku": {
     "title": "五子棋",
     "key": "bamboo-gomoku-v1",
-    "url": "games/gomoku.html?v=23"
+    "url": "games/gomoku.html?v=24"
   },
   "weiqi": {
     "title": "围棋",
     "key": "pine-weiqi-v1",
-    "url": "games/weiqi.html?v=23"
+    "url": "games/weiqi.html?v=24"
   },
   "army": {
     "title": "军棋",
     "key": "jade-army-1",
-    "url": "games/army.html?v=23"
+    "url": "games/army.html?v=24"
   },
   "jungle": {
     "title": "斗兽棋",
     "key": "jade-jungle-1",
-    "url": "games/jungle.html?v=23"
+    "url": "games/jungle.html?v=24"
   },
   "landlord": {
     "title": "斗地主",
     "key": "landlord-1",
-    "url": "games/landlord.html?v=23"
+    "url": "games/landlord.html?v=24"
   },
   "flight": {
     "title": "飞行棋",
     "key": "lexue-flight-1",
-    "url": "games/flight.html?v=23"
+    "url": "games/flight.html?v=24"
   },
   "poetry": {
     "title": "古诗背诵",
     "key": "lexue-poetry-1",
-    "url": "games/poetry.html?v=23"
+    "url": "games/poetry.html?v=24"
   },
   "idiom": {
     "title": "成语接龙",
     "key": "lexue-idiom-1",
-    "url": "games/idiom.html?v=23"
+    "url": "games/idiom.html?v=24"
   },
   "chinese": {
     "title": "语文学习器",
     "key": "school-chinese-1",
-    "url": "games/chinese.html?v=23"
+    "url": "games/chinese.html?v=24"
   },
   "math": {
     "title": "数学学习器",
     "key": "school-math-1",
-    "url": "games/math.html?v=23"
+    "url": "games/math.html?v=24"
   },
   "english": {
     "title": "英语学习器",
     "key": "school-english-1",
-    "url": "games/english.html?v=23"
+    "url": "games/english.html?v=24"
   },
   "riddle": {
     "title": "脑筋急转弯",
     "key": "school-riddle-1",
-    "url": "games/riddle.html?v=23"
+    "url": "games/riddle.html?v=24"
   },
   "music": {
     "title": "音乐教室",
     "key": "lexue-music-1",
-    "url": "games/music.html?v=23"
+    "url": "games/music.html?v=24"
   },
   "grading": {
     "title": "作业批改器",
     "key": "lexue-grading-1",
-    "url": "games/grading.html?v=23"
+    "url": "games/grading.html?v=24"
   }
 };
 function showList(){
@@ -138,7 +138,7 @@ let active='';
 let request;
 async function route(){
   request?.abort();
-  const id=location.hash.slice(1);
+  const id=location.hash.startsWith('#sky/')?'sky':location.hash.slice(1);
   const page=Object.hasOwn(pages,id)?pages[id]:null;
   $('archive').close();
   $('lobby').hidden=!!page;$('play').hidden=!page;
