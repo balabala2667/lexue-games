@@ -105,7 +105,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <button id="campaign" data-action="switch">护送闯关</button><button id="sound" aria-label="打开音效" title="音效"></button><button id="guide" aria-label="怎么玩">?</button><button id="pause" aria-label="暂停" hidden>Ⅱ</button></div>
 </header>
 <main id="field">
- <canvas id="arena" aria-label="塔防点加号布防，空格迎敌或突击。护送模式点跑道换道，空格出枪" tabindex="0"></canvas>
+ <canvas id="arena" aria-label="塔防点加号布防，点武将换人，自动迎敌，空格突击。护送模式点跑道换道，空格出枪" tabindex="0"></canvas>
  <div id="message" hidden role="status"></div>
  <div id="stats"><div id="meter"></div><div id="points"></div></div>
 </main>
@@ -468,27 +468,72 @@ function cover(){
  rider(W*.466,H*.84,Math.min(W/264,H/261),.6);
 }
 
-// Road coordinates are shared between the simulation and the rotated phone board.
+// Units and roads use the same coordinates in portrait and landscape.
+function route(points){
+ let length=0;
+ const stops=points.map(([x,y],i)=>{
+  if(i)length+=Math.hypot(x-points[i-1][0],y-points[i-1][1]);
+  return length;
+ });
+ return {points,length,stops};
+}
+function roadPoint(d,road){
+ const i=road.stops.findIndex((s,j)=>j>0&&d<=s);
+ if(i<1)return road.points.at(-1);
+ const t=clamp((d-road.stops[i-1])/(road.stops[i]-road.stops[i-1]),0,1);
+ return road.points[i].map((v,k)=>v*t+road.points[i-1][k]*(1-t));
+}
 const strongholds=[
- {road:[[-.35,1.5],[3.25,1.5],[3.25,5.6],[6.1,5.6],[6.1,1.55],[9.1,1.55],[9.1,5.5],[11,5.5]],
-  pads:[[1.45,3.1],[1.75,5.35],[4.67,2.1],[4.67,4.12],[7.58,3.1],[7.58,5.42],[10.6,1.97],[10.6,3.6]]},
- {road:[[-.35,5.55],[2.95,5.55],[2.95,1.55],[5.85,1.55],[5.85,4.98],[8.92,4.98],[8.92,1.48],[11,1.48]],
-  pads:[[1.42,1.8],[1.42,3.76],[4.42,3.1],[4.42,5.4],[7.4,1.52],[7.4,3.18],[10.5,3.34],[10.55,5.04]]},
- {road:[[-.35,1.5],[5.8,1.5],[5.8,3.48],[2.9,3.48],[2.9,5.83],[9,5.83],[9,1.54],[11,1.54]],
-  pads:[[1.36,3.12],[1.36,5.42],[4.35,2.5],[4.38,4.7],[7.38,1.94],[7.38,4.1],[10.55,3.33],[10.6,5.4]]}
+ {terrain:'山谷分兵',boss:'张辽',oldLength:23.45,
+  paths:[1.22,5.83].map(y=>[[-.4,3.52],[1.68,3.52],[2.06,y],[4.98,y],[4.98,3.52],[7.55,3.52],[7.55,1.29],[10.03,1.29],[10.03,3.58],[8.96,4.65],[9.14,5.72],[11.1,5.72]]),
+  pads:[[.94,1.75],[.94,5.33],[3.11,2.26],[3.96,4.91],[6.3,4.93],[7.68,5.79],[8.79,2.69],[11.09,3.33]],
+  camps:[[3.51,3.58],[6.34,2.05]]},
+ {terrain:'双桥夹击',boss:'徐晃',oldLength:22.28,
+  paths:[[1.24,1.24],[5.8,5.8],[1.24,5.8],[5.8,1.24]].map(([a,b])=>
+   [[-.4,a],[2.74,a],[2.74,3.52],[4.72,3.52],[4.72,b],[7.77,b],[7.77,3.52],[9.87,3.52],[9.87,1.5],[11.08,1.5]]),
+  pads:[[1.36,2.5],[1.39,4.6],[3.73,1.74],[3.73,5.34],[8.85,2.11],[8.93,4.91],[10.95,3.37],[10.61,5.52]],
+  camps:[[5.52,2.53],[7.01,4.54]]},
+ {terrain:'三路合围',boss:'夏侯惇',oldLength:25.77,
+  paths:[
+   [[-.4,1.19],[2.13,1.19],[4.81,1.19],[4.81,3.52]],
+   [[-.4,5.83],[2.13,5.83],[4.81,5.83],[4.81,3.52]],
+   [[-.4,3.52],[2.13,3.52],[2.13,1.19],[4.81,1.19],[4.81,3.52]],
+   [[-.4,3.52],[2.13,3.52],[2.13,5.83],[4.81,5.83],[4.81,3.52]]
+  ].map((path,i)=>{const y=i%2?1.19:5.83;return [...path,[7.36,3.52],[7.36,y],[9.91,y],[9.91,3.52],[11.25,3.52]];}),
+  pads:[[1.02,2.45],[1.02,4.75],[3.23,2.21],[3.81,4.93],[6.08,1.77],[6.08,5.3],[11,1.76],[11,5.33]],
+  camps:[[3.52,3.58],[8.6,3.58]]}
 ];
 for(const map of strongholds){
- map.length=0;
- map.stops=map.road.map(([x,y],i)=>{
-  if(i)map.length+=Math.hypot(x-map.road[i-1][0],y-map.road[i-1][1]);
-  return map.length;
- });
+ map.routes=map.paths.map(route);
+ // Render shared stretches of road only once, even at forks and merges.
+ const edges=new Map(),entrances=new Map();
+ for(const path of map.paths){
+  entrances.set(String(path[0]),path[0]);
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];
+   edges.set(a+'-'+b,[a,b]);
+  }
+ }
+ map.edges=Array.from(edges.values());map.entries=Array.from(entrances.values());
 }
-function roadPoint(d,map=strongholds[g.level]){
- const i=map.stops.findIndex((s,j)=>j>0&&d<=s);
- if(i<1)return map.road.at(-1);
- const t=(d-map.stops[i-1])/(map.stops[i]-map.stops[i-1]);
- return map.road[i].map((v,k)=>v*t+map.road[i-1][k]*(1-t));
+const officers=[
+ {name:'关羽',skill:'青龙斩',role:'横扫群敌',color:'#80ffc6',armor:'#197754',range:2.74,period:1.72,damage:24},
+ {name:'张飞',skill:'长坂吼',role:'范围震晕',color:'#ffa77b',armor:'#ab4227',range:2.83,period:3.15,damage:18},
+ {name:'黄忠',skill:'连珠箭',role:'远射双敌',color:'#ffdc7d',armor:'#b17b25',range:4.12,period:1.13,damage:14}
+];
+const firstWaveDelay=12,nextWaveDelay=6;
+const formation=()=>[0,2].map(id=>({id,rest:0,action:null}));
+function restoreFort(s){
+ if(s.officers)return;
+ const map=strongholds[s.level];
+ // Preserve the fraction of each old march rather than teleporting units past the gate.
+ s.enemies.forEach((m,i)=>{
+  m.lane=i%map.routes.length;
+  m.d=clamp(m.d/map.oldLength,0,1)*map.routes[m.lane].length;
+  m.stun=0;
+ });
+ s.officers=formation();s.station=-1;s.countdown=s.wave?nextWaveDelay:firstWaveDelay;
+ s.shots=[];s.sortie=0;
 }
 const siegeKit={
  bow:{label:'箭楼',price:45,range:2.72,period:.52,damage:12,c:'#ffd066',desc:'快速射箭'},
@@ -496,20 +541,28 @@ const siegeKit={
  rock:{label:'投石台',price:75,range:3.03,period:1.35,damage:26,c:'#ff9a58',desc:'范围伤害'}
 };
 const fortGame=(()=>{
- const introTitle='塔防守营 · 保护阿斗',intro='点 ＋ 建塔，点「迎敌」开战。赵云会守住营门。',startText='开始布防';
- const tutorial='守住五波来袭的敌军，保护赵云怀里的阿斗。点路旁的 ＋ 建塔，虚线圈表示射程。点击已有的塔可以升级、拆除。每波由你点击「迎敌」开始。<br><br>箭楼连射，冰弩减速，投石台能打中一群敌人。敌军进入射程后自动开火，击退敌人可获得军饷。赵云会自动攻击营门附近的敌人，点击「龙胆突击」还能沿路反击。<br><br>敌军闯入会消耗营门耐久。最后一波有敌将，保护好营门！数字 1 到 8 选塔位，Q、W、E 建塔，空格迎敌或放技能，P 暂停。';
- const keymap={Digit1:'post0',Digit2:'post1',Digit3:'post2',Digit4:'post3',Digit5:'post4',Digit6:'post5',Digit7:'post6',Digit8:'post7',KeyQ:'bow',KeyW:'ice',KeyE:'rock',KeyU:'up',KeyX:'back',Space:'command'};
+ const introTitle='赵云守营 · 三将助阵',intro='点 ＋ 建塔，点武将换人。开战后五波敌军自动来袭。',startText='开始布防';
+ const tutorial='开始布防后有 12 秒准备，五波敌军会自动进攻。每波结束有 6 秒补给。敌人会走不同的岔路，点 ＋ 在路口和桥边建塔，点已有的塔升级或拆除。<br><br>点武将可以换人或对调两处位置。关羽挥刀横扫，张飞震晕附近敌人，黄忠远射两名敌人。他们会自己出招。赵云在营门前自动出枪，危急时可以点「龙胆突击」反击全场。<br><br>箭楼连射，冰弩减速，投石台能攻击一群敌人。守住五波，保护阿斗！数字 1 到 8 选塔位，Q、W、E 建塔，F 调将，空格突击，P 暂停。';
+ const keymap={Digit1:'post0',Digit2:'post1',Digit3:'post2',Digit4:'post3',Digit5:'post4',Digit6:'post5',Digit7:'post6',Digit8:'post7',KeyQ:'bow',KeyW:'ice',KeyE:'rock',KeyU:'up',KeyX:'back',KeyF:'officers',Space:'rush'};
  function init(level){
-  return {level,fort:true,t:0,life:12,wave:0,left:0,wait:0,money:155,kills:0,posts:Array(8).fill(null),pick:-1,enemies:[],shots:[],rush:0,charge:0,thrust:0,rest:0,alarm:0,assault:false};
+  return {level,fort:true,t:0,life:12,wave:0,left:0,wait:0,money:155,kills:0,posts:Array(8).fill(null),pick:-1,enemies:[],shots:[],rush:0,charge:0,thrust:0,rest:0,alarm:0,assault:false,countdown:firstWaveDelay,station:-1,officers:formation(),sortie:0};
  }
  function statusLine(){
-  return ['<b>军饷 '+g.money+'</b>　营门 '+g.life+'/12','<b>'+(g.assault?'来敌 '+(g.left+g.enemies.length):'布防')+'</b> 第 '+(g.assault?g.wave:Math.min(5,g.wave+1))+' / 5 波'];
+  return ['<b>军饷 '+g.money+'</b>　营门 '+g.life+'/12','<b>'+(g.assault?'来敌 '+(g.left+g.enemies.length):g.mode==='ready'?'布防':g.mode==='play'?Math.ceil(g.countdown)+' 秒':'守营')+'</b> 第 '+(g.assault?g.wave:Math.min(5,g.wave+1))+' / 5 波'];
  }
  function upgradePrice(t){return Math.ceil(siegeKit[t.type].price*(.58+t.lv*.35));}
  function controls(){
   let desc='',buttons='';
   const t=g.posts[g.pick];
-  if(g.pick>=0){
+  if(g.station>=0){
+   const here=g.station,active=g.officers[here].id;
+   desc=officers[active].name+' · '+officers[active].role+'　点另一位武将可切换防区';
+   officers.forEach((u,i)=>{
+    const tag=active===i?'已驻守':g.officers.some(o=>o.id===i)?'对调':'上阵';
+    buttons+=btn('chooseOfficer'+i,u.name,u.skill+'·'+tag,i===active?'gold':'');
+   });
+   buttons+=btn('back','返回','守营指令');
+  }else if(g.pick>=0){
    if(!t){
     desc='第 '+(g.pick+1)+' 处塔位 · 箭楼连射，冰弩减速，投石台群攻';
     for(const [k,u] of Object.entries(siegeKit))buttons+=btn(k,u.label,u.price+' 军饷',g.money>=u.price?'gold':'');
@@ -521,8 +574,9 @@ const fortGame=(()=>{
    }
    buttons+=btn('back','返回','守营指令');
   }else{
-   desc=!g.posts.some(Boolean)?'点沿路的 ＋ 建塔。先在转弯处放一座箭楼。':g.assault?'塔会自动攻击。敌人聚在一起时可用龙胆突击。':'布防时间不限。点建筑升级，准备好后再迎敌。';
-   buttons=(g.assault?btn('rush','龙胆突击',g.charge?Math.ceil(g.charge)+' 秒':'全路反击','alt'):btn('wave','迎敌','第 '+(g.wave+1)+' 波','gold'))+
+   const [a,b]=g.officers.map(o=>officers[o.id].name);
+   desc=!g.posts.some(Boolean)?'敌军会自动来袭 · 先点 ＋ 在路口建塔':g.assault?'武将会自动出招，点场上的武将可以换人':'下一波自动进攻 · 趁现在升级防御塔';
+   buttons=btn('officers','调遣武将',a+' · '+b,'gold')+btn('rush','龙胆突击',g.charge?Math.ceil(g.charge)+' 秒':'赵云反击','alt')+
     btn('mend','修营门',g.life===12?'营门完好':'35 军饷')+btn('find','选空位',g.posts.every(Boolean)?'已布满':'建造防御');
   }
   return '<div class="stack"><p class="detail">'+desc+'</p><div class="actions">'+buttons+'</div></div>';
@@ -532,15 +586,23 @@ const fortGame=(()=>{
   g.money-=cost;fx(310,790,.12);return true;
  }
  function control(id){
-  if(id==='command')id=g.assault?'rush':'wave';
-  if(/^post[0-7]$/.test(id)){const k=+id.at(-1);g.pick=g.pick===k?-1:k;fx();return;}
-  if(id==='back'){g.pick=-1;return;}
-  if(id==='find'){g.pick=g.posts.indexOf(null);if(g.pick<0)note('所有塔位都已布防，可以点建筑升级');return;}
-  if(id==='wave'&&!g.assault){
-   if(g.posts.every(t=>!t)&&g.money>=45){note('先点一个 ＋ 建造防御塔');return;}
-   g.wave++;g.left=4+g.wave+g.level;g.wait=.3;g.assault=true;g.pick=-1;
-   note(g.wave===5?'敌将出阵，守住最后一波！':'第 '+g.wave+' 波来了！',1.1);fx(180,520,.2);return;
+  if(id==='officers')id='station'+((g.station+1)%2);
+  if(/^station[01]$/.test(id)){
+   g.station=Number(id.at(-1));g.pick=-1;
+   const u=officers[g.officers[g.station].id];note(u.name+' · '+u.skill+' · '+u.role,1.4);return;
   }
+  if(/^chooseOfficer[0-2]$/.test(id)&&g.station>=0){
+   const chosen=Number(id.at(-1)),current=g.officers[g.station],other=g.officers[1-g.station];
+   if(other.id===chosen){other.id=current.id;other.action=null;other.rest=Math.max(other.rest,1);}
+   if(current.id!==chosen){
+    current.id=chosen;current.action=null;current.rest=Math.max(current.rest,.65);
+    const u=officers[chosen];note(u.name+'上阵 · '+u.skill+' · '+u.role);fx(360,720);
+   }
+   g.station=-1;return;
+  }
+  if(/^post[0-7]$/.test(id)){const k=+id.at(-1);g.station=-1;g.pick=g.pick===k?-1:k;fx();return;}
+  if(id==='back'){g.station=-1;g.pick=-1;return;}
+  if(id==='find'){g.station=-1;g.pick=g.posts.indexOf(null);if(g.pick<0)note('所有塔位都已布防，可以点建筑升级');return;}
   if(id==='mend'){
    if(g.life===12){note('营门完好');return;}
    if(spend(35))g.life=Math.min(12,g.life+3);
@@ -549,7 +611,7 @@ const fortGame=(()=>{
   if(id==='rush'){
    if(g.charge>0){note('赵云正在回营');return;}
    if(!g.enemies.length){note('等敌军上路后再突击');return;}
-   g.charge=15;g.rush=1.25;fx(190,870,.39);
+   g.sortie=g.enemies[0].lane;g.charge=15;g.rush=1.25;fx(190,870,.39);
    for(const m of g.enemies){m.hp-=62+g.level*12;m.hit=.42;m.slow=1.4;}
    settle();return;
   }
@@ -569,35 +631,72 @@ const fortGame=(()=>{
  }
  function tap(x,y){
   const v=fortView(),k=v.sites.findIndex(([a,b])=>Math.hypot(x-a,y-b)<.685*v.s);
-  if(k<0)g.pick=-1;else control('post'+k);
+  const station=v.camps.findIndex(([a,b])=>Math.hypot(x-a,y-b)<.71*v.s);
+  if(station>=0)control('station'+station);
+  else if(k>=0)control('post'+k);
+  else control('back');
  }
  function power(t){return Math.round(siegeKit[t.type].damage*(1+.83*(t.lv-1)));}
  function settle(){
   for(const m of g.enemies)if(m.hp<=0){g.kills++;g.money+=m.kind===3?45:m.kind===2?13:9;}
   g.enemies=g.enemies.filter(m=>m.hp>0);
  }
+ function commandOfficers(pos,map){
+  for(const [i,o] of g.officers.entries()){
+   if(o.rest>0)continue;
+   const u=officers[o.id],[a,b]=map.camps[i];
+   const targets=[];
+   for(let j=0;j<pos.length;j++){
+    const [x,y]=pos[j],m=g.enemies[j];
+    if(m.hp>0&&Math.hypot(x-a,y-b)<=u.range)targets.push(j);
+   }
+   if(!targets.length)continue;
+   const [x,y]=pos[targets[0]];
+   const chosen=o.id===0?targets.filter(j=>Math.hypot(pos[j][0]-x,pos[j][1]-y)<1.65):
+    o.id===1?targets:targets.slice(0,2);
+   for(const j of chosen){
+    const m=g.enemies[j];m.hp-=u.damage;m.hit=.18;
+    if(o.id===1)m.stun=m.kind===3?.42:1.07;
+   }
+   o.action={time:.48,points:chosen.map(j=>pos[j])};o.rest=u.period;
+   fx([490,148,720][o.id],105,.085);
+  }
+ }
  function update(dt){
   g.t+=dt;
   for(const k of ['rush','charge','thrust','rest','alarm'])g[k]=Math.max(0,g[k]-dt);
   g.shots=g.shots.filter(e=>(e.life-=dt)>0);
-  if(!g.assault)return;
   const map=strongholds[g.level];
+  for(const o of g.officers){
+   o.rest=Math.max(0,o.rest-dt);if(o.action&&(o.action.time-=dt)<=0)o.action=null;
+  }
+  if(!g.assault){
+   g.countdown=Math.max(0,g.countdown-dt);
+   if(g.countdown>1e-6)return;
+   g.wave++;g.left=5+g.wave+g.level;g.wait=.1;g.assault=true;
+   note('第 '+g.wave+' 波 · '+(g.wave===5?map.boss+'率军来袭！':map.terrain),1.4);
+   fx(180,510,.2);
+  }
   if(g.left&&(g.wait-=dt)<=0){
    const k=g.wave===5&&g.left===1?3:g.wave>=3&&g.left%3===0?2:g.wave>=2&&g.left%2===0?1:0;
    const hp=Math.round((30+g.wave*13+g.wave*g.wave*5)*(1+g.level*.26)*[1,.73,1.52,3.8][k]);
-   g.enemies.push({kind:k,hp,max:hp,d:0,hit:0,slow:0});
+   const lane=(5+g.wave+g.level-g.left+g.wave-1)%map.routes.length;
+   g.enemies.push({kind:k,hp,max:hp,lane,d:0,hit:0,slow:0,stun:0});
    g.left--;g.wait=1.32-g.wave*.084;
   }
   for(const m of g.enemies){
    m.hit=Math.max(0,m.hit-dt);m.slow=Math.max(0,m.slow-dt);
-   m.d+=dt*[1.75,2.65,1.45,1.39][m.kind]*(m.slow?.5:1);
-   if(m.d>=map.length){
+   m.stun=Math.max(0,m.stun-dt);
+   if(!m.stun)m.d+=dt*[1.75,2.65,1.45,1.39][m.kind]*(m.slow?.5:1);
+   if(m.d>=map.routes[m.lane].length){
     g.life=Math.max(0,g.life-[1,1,2,5][m.kind]);g.alarm=.35;fx(185,55);
     if(!g.life){end(false,'敌军攻入营地。把冰弩和投石台放在一起试试！');return;}
    }
   }
-  g.enemies=g.enemies.filter(m=>m.d<map.length).sort((a,b)=>b.d-a.d);
-  const pos=g.enemies.map(m=>roadPoint(m.d,map));
+  const remaining=m=>map.routes[m.lane].length-m.d;
+  g.enemies=g.enemies.filter(m=>remaining(m)>0).sort((a,b)=>remaining(a)-remaining(b));
+  const pos=g.enemies.map(m=>roadPoint(m.d,map.routes[m.lane]));
+  commandOfficers(pos,map);
   g.posts.forEach((t,i)=>{
    if(!t||(t.reload=Math.max(0,t.reload-dt)))return;
    const u=siegeKit[t.type],[a,b]=map.pads[i];
@@ -612,14 +711,14 @@ const fortGame=(()=>{
    fx(t.type==='rock'?140:495,120,.045);
   });
   const front=g.enemies.find(m=>m.hp>0);
-  if(front&&map.length-front.d<2.65&&!g.rest){
+  if(front&&remaining(front)<2.65&&!g.rest){
    front.hp-=17;front.hit=.14;g.thrust=.26;g.rest=.74;fx(640,115,.11);
   }
   settle();
   if(!g.left&&!g.enemies.length){
-   g.assault=false;g.pick=-1;
+   g.assault=false;g.countdown=nextWaveDelay;
    if(g.wave===5){end(true,'阿斗平安！击退 '+g.kills+' 名敌军，营门还剩 '+g.life+' 点耐久。');return;}
-   g.money+=40;note('守住了！军饷 +40，准备下一波。');
+   g.money+=40;note('军饷 +40 · 6 秒后下一波自动来袭');
   }
  }
  return {init,statusLine,controls,control,tap,update,draw:drawFort,introTitle,intro,startText,tutorial,keymap};
@@ -637,7 +736,7 @@ function fortView(){
  const map=strongholds[g.level],vert=W/H<1.08;
  const sx=vert?H*.89/12:W/12,sy=vert?W/7:H*.875/7,s=Math.min(sx,sy);
  const pt=([x,y])=>vert?[y*sy,H*.095+x*sx]:[x*sx,H*.115+y*sy];
- return {pt,vert,s,sx,sy,map,sites:map.pads.map(pt)};
+ return {pt,vert,s,sx,sy,map,sites:map.pads.map(pt),camps:map.camps.map(pt)};
 }
 function drawOutpost(type,lv){
  const c=siegeKit[type].c;
@@ -669,42 +768,139 @@ function drawInfantry(m,t){
  if(heavy){rect(-21,-29,42,25,'#626978',5,outline,3);star(0,-17,11,gold);}
  else{line(17,-5,22,-52,outline,4);path('M17 -50L23 -65L28 -49Z','#f3f4ef',outline,2);}
 }
+function drawOfficer(o,i,x,y,s){
+ const u=officers[o.id],guan=o.id===0,fei=o.id===1,chosen=g.station===i;
+ const ink='#352634',skin=guan?'#ee986c':'#ffd3a0',beard=o.id===2?'#fff0cc':'#322836';
+ const a=o.action?Math.sin(pi*o.action.time/.48):0;
+ group(x,y,s/94,()=>{
+  if(chosen||a)glow(0,0,81,u.color+'d2');
+  oval(0,21,46,18,'#453125',ink,4);
+  oval(0,16,45,17,u.armor,chosen?'#fffbd2':gold,4);
+  group(0,-2*a+Math.sin(clock*2.7+i)*1.6,1,()=>{
+   path('M-22 -17L-45 8L-28 5L-29 18L5 9Z',u.armor,ink,3);
+   for(const q of [-1,1])line(q*10,3,q*14,18,ink,10);
+   rect(-20,-20,40,33,u.armor,8,ink,3);
+   rect(-21,1,42,7,gold,2,ink,2);
+   for(const q of [-1,1])oval(q*22,-7,10,9,u.armor,gold,3);
+   oval(0,-29,25,23,skin,ink,3);
+   if(guan){
+    path('M-24 -33Q-29 -55 -16 -58L-14 -67L12 -61Q29 -59 24 -33Z',u.armor,ink,3);
+    path('M-23 -43L-41 -49L-28 -33L-45 -28L-23 -25Z','#237252',ink,3);
+   }else{
+    path('M-26 -33Q-27 -58 -5 -58L0 -68L6 -58Q28 -56 26 -33Z',fei?'#47435a':u.armor,ink,3);
+    path('M0 -55Q-18 -69 -25 -59Q-18 -78 6 -67Z','#e14731',ink,3);
+   }
+   rect(-27,-40,54,8,u.armor,4,gold,3);star(0,-37,7,'#ffed91',4);
+   for(const q of [-1,1]){
+    oval(q*10,-23,3.5,5,ink);
+    line(4*q,-27,16*q,-31,beard,4);
+   }
+   path(fei?'M-22 -18L-14 -14L-4 -18L1 -14L10 -19L18 -13L24 -17L21 -1L14 -5L10 4L2 0L-4 5L-11 -3L-19 0Z':
+    'M-20 -15Q-11 -10 -4 -17L0 -13L6 -17Q11 -11 21 -16Q17 5 -3 15L-2 6Q-14 10 -20 -15Z',beard,ink,2);
+   group(29,-5,1,()=>{
+    if(guan||fei){
+     line(0,27,0,-52,ink,7);line(0,26,0,-48,'#db9b4f',3);
+     path(guan?'M-4 -33L-7 -64Q20 -49 12 -29L5 -36L3 -28Z':'M-5 -36L-1 -52L-4 -62L6 -72L4 -56L10 -48L4 -35Z','#e5fff4',ink,3);
+     rect(-6,-35,13,6,gold,2,ink,1);
+    }else{
+     path('M0 -39Q29 -7 -1 26',null,ink,8);
+     path('M0 -39Q29 -7 -1 26',null,gold,4);
+     path('M0 -39L-7 -6L-1 26',null,'#ffecc7',2);line(-5,-6,19,-6,'#fff4cc',3);
+    }
+    oval(0,0,6,6,skin,ink,2);
+   },.09+a*(fei?-.33:guan?.97:.28));
+  });
+  rect(-35,24,70,32,chosen?'#954b26':'#292036',10,chosen?'#fffdd2':u.color,2.4);
+  textAt(u.name,0,40,25,'#fff6da');
+ });
+}
+function officerStrike(o,from,v){
+ if(!o.action)return;
+ const {pt,s}=v,[x,y]=from,t=1-o.action.time/.48,u=officers[o.id];
+ C.save();C.globalAlpha=1-t*t;
+ if(o.id===1){
+  const r=u.range*t;
+  oval(x,y,r*(v.vert?v.sy:v.sx),r*(v.vert?v.sx:v.sy),'#fff5bd16',u.color,5);
+ }
+ for(const point of o.action.points){
+  const [a,b]=pt(point);
+  if(o.id===0){
+   const k=clamp(2.3*t,0,1);
+   group(x+(a-x)*k,y+(b-y)*k,s/72,()=>{
+    path('M-6 -49Q41 -8 0 49Q22 1 -6 -49','#caffea','#51edad',4);
+   },Math.atan2(b-y,a-x));
+  }else if(o.id===2){
+   const k=Math.min(1,t*1.8);
+   line(x+(a-x)*Math.max(0,k-.27),y+(b-y)*Math.max(0,k-.27),x+(a-x)*k,y+(b-y)*k,u.color,4);
+  }
+  if(t>.35)star(a,b,.31*s,u.color,6);
+ }
+ C.restore();
+}
+function drawRoads(view){
+ const {pt,s,map,vert}=view;
+ const tracks=map.paths.map(path=>path.map(pt));
+ for(const [c,w] of [['#29362b91',.94],['#90613c',.85],['#d6a166',.78],['#efc784',.64]]){
+  C.beginPath();
+  for(const path of tracks){C.moveTo(...path[0]);for(const p of path.slice(1))C.lineTo(...p);}
+  C.strokeStyle=c;C.lineWidth=s*w;C.stroke();
+ }
+ map.edges.forEach((edge,k)=>{
+  const [a,b]=edge.map(pt),length=Math.hypot(b[1]-a[1],b[0]-a[0]);
+  group(...a,1,()=>{
+   for(let d=0;d<length;d+=s*.32)oval(d,(seed(d+k)-.5)*s*.48,.064*s,.032*s,'#93613440');
+   const marks=Math.max(1,Math.round(length/(s*1.5)));
+   for(let j=0;j<marks;j++){
+    const d=(j+.5)*length/marks+.09*s*Math.sin(clock*3);
+    group(d,0,s/80,()=>path('M-7 -11L5 0L-7 11',null,'#94613495',5));
+   }
+  },Math.atan2(b[1]-a[1],b[0]-a[0]));
+ });
+ if(g.level===1)for(const y of [1.24,5.8]){
+  group(...pt([6.27,y]),s/75,()=>{
+   rect(-65,-37,130,74,'#673c28',6,outline,3);
+   for(let j=0;j<9;j++)rect(-62+j*14,-32,12,64,j%2?'#d79853':'#e8b36d',2);
+   for(const q of [-1,1]){
+    rect(-65,q*35-4,130,8,'#a34724',3,outline,2);
+    for(const l of [-1,1])oval(58*l,35*q,7,7,gold,outline,2);
+   }
+  },vert?pi/2:0);
+ }
+ for(const pos of map.entries){
+  const [x,y]=pt([vert?.48:.33,pos[1]]);
+  group(x,y,s/76,()=>{
+   oval(0,0,23,23,'#ad392e',gold,3);
+   path('M-8 -12L9 0L-8 12',null,'#ffefa6',7);
+  },vert?pi/2:0);
+ }
+}
 function drawFort(){
- const {s,sx,sy,sites,pt,vert,map}=fortView();
+ const view=fortView(),{s,sx,sy,sites,pt,vert,map,camps}=view;
  const land=[['#86ae73','#537a52','#314f45'],['#91bc91','#537f70','#285261'],['#cda162','#956a45','#52415a']][g.level];
  rect(0,0,W,H,grad(0,H*.18,['#f9b481','#76a8bf','#835581'][g.level],'#ffebbb'));
  oval(W*.64,H*.098,H*.053,H*.053,'#fff8cc');
  ridge(H*.169,H*.11,86,70,'#345e56ab');ridge(H*.189,H*.085,42,80,land[2]);
  for(let i=0;i<8;i++)tower(i*W*.166,H*.16,s*.007,land[2]);
  ridge(H*.209,H*.056,145,80,grad(H*.17,H,land[0],land[1],land[2]));
- const trail=map.road.map(pt),base=trail.at(-1);
+ const base=pt(map.paths[0].at(-1));
+ base[0]=Math.min(base[0],W-1.12*s);
+ base[1]=Math.min(base[1],H-.68*s);
  for(let i=0;i<90;i++){
   const x=seed(i+8)*W,y=(.203+.8*seed(29+i))*H;
   oval(x,y,(.28+seed(i))*s,.19*s,i%2?'#ffeda810':'#1b463812');
   for(let j=-1;j<=1;j++)line(x+4*j,y,x+7*j,y-6-seed(i+5*j)*5,'#e7f0a337',2);
  }
  if(g.level===1){
-  const a=pt([7.4,-1]),b=pt([7.4,8]);
-  line(...a,...b,'#415f58',1.11*s);line(...a,...b,'#609fa4',.92*s);
-  for(let i=0;i<16;i++){const [x,y]=pt([7.4+.22*Math.sin(i),i*.5+.08*Math.sin(i+clock)]);line(x,y,x+8,y-2,'#bfe5d5',2);}
+  const a=pt([6.27,vert?-1:.92]),b=pt([6.27,8]);
+  line(...a,...b,'#415f58',.92*s);line(...a,...b,'#609fa4',.73*s);
+  for(let i=vert?0:2;i<16;i++){const [x,y]=pt([6.27+.22*Math.sin(i),i*.5+.08*Math.sin(i+clock)]);line(x,y,x+8,y-2,'#bfe5d5',2);}
  }
- const road=(c,w)=>{
-  C.beginPath();C.moveTo(...trail[0]);for(const p of trail.slice(1))C.lineTo(...p);
-  C.strokeStyle=c;C.lineWidth=s*w;C.stroke();
- };
- road('#29362b91',1.03);road('#916b44',.92);road('#d5a561',.84);road('#efc980',.68);
- for(let d=.3;d<map.length;d+=.45){
-  const [x,y]=pt(roadPoint(d,map));oval(x+(seed(d)-.5)*s*.5,y+(seed(-d)-.5)*s*.5,.067*s,.036*s,'#996b3945');
- }
- for(let d=1+(clock*.84)%2;d<map.length-.6;d+=2){
-  const [x,y]=pt(roadPoint(d,map)),[u,v]=pt(roadPoint(d+.08,map));
-  group(x,y,s/80,()=>path('M-7 -11L5 0L-7 11',null,'#92643288',5),Math.atan2(v-y,u-x));
- }
+ drawRoads(view);
  for(let i=0;i<100;i++){
   const a=seed(i+289)*12,b=.65+seed(i+100)*6.35,[x,y]=pt([a,b]);
   if(y<H*.215)continue;
-  if(map.pads.some(([u,v])=>Math.hypot(u-a,v-b)<.99)||g.level===1&&Math.abs(a-7.4)<.7)continue;
-  if(map.road.some(([u,v],k)=>{if(!k)return false;const [r,t]=map.road[k-1];return Math.hypot(a-clamp(a,Math.min(u,r),Math.max(u,r)),b-clamp(b,Math.min(v,t),Math.max(v,t)))<.88;}))continue;
+  if([...map.pads,...map.camps].some(([u,v])=>Math.hypot(u-a,v-b)<.99)||g.level===1&&Math.abs(a-6.27)<.7)continue;
+  if(map.edges.some(([[r,t],[u,v]])=>{return Math.hypot(a-clamp(a,Math.min(u,r),Math.max(u,r)),b-clamp(b,Math.min(v,t),Math.max(v,t)))<.88;}))continue;
   group(x,y,(.45+seed(i)*.54)*s/72,()=>{
    oval(0,4,24,8,'#342b2a47');line(0,-15,0,1,'#6c4830',7);
    for(let j=0;j<3;j++)oval(j===1?10:j===0?-10:0,-16-j*9,17,15,j===2?(g.level===2?'#ffc25d':'#96b852'):j?'#47805a':'#2b5c47','#254e3f',2);
@@ -717,8 +913,9 @@ function drawFort(){
   path('M-56 -54L-40 -77H40L56 -54Z','#315465',outline,3);
   rect(-32,-96,64,25,'#82452e',4,gold,2);textAt('蜀营',0,-83,21,'#fff0ac');
  });
- if(g.pick>=0){
-  const [x,y]=sites[g.pick],t=g.posts[g.pick],r=t?siegeKit[t.type].range+(t.lv-1)*.18:2.72;
+ if(g.pick>=0||g.station>=0){
+  const [x,y]=g.station>=0?camps[g.station]:sites[g.pick],t=g.posts[g.pick];
+  const r=g.station>=0?officers[g.officers[g.station].id].range:t?siegeKit[t.type].range+(t.lv-1)*.18:2.72;
   C.save();C.setLineDash([7,6]);oval(x,y,(vert?sy:sx)*r,(vert?sx:sy)*r,'#fcfbb51f','#ffef9e',2);C.restore();
  }
  sites.forEach(([x,y],i)=>{
@@ -734,13 +931,16 @@ function drawFort(){
    }
   });
  });
+ g.officers.forEach((o,i)=>drawOfficer(o,i,...camps[i],s));
  for(const m of g.enemies){
-  const [x,y]=pt(roadPoint(m.d)),[a]=pt(roadPoint(m.d+.08));
+  const route=map.routes[m.lane],[x,y]=pt(roadPoint(m.d,route)),[a]=pt(roadPoint(m.d+.08,route));
   const boss=m.kind===3;
+  if(m.stun)for(let j=0;j<3;j++)star(x+s*.33*Math.sin(clock*6+j*2.1),y-s*(.94+.11*Math.cos(clock*6+j*2.1)),s*.11,gold);
   if(m.slow)glow(x,y,.83*s,'#77dfffdf');
   if(m.hit)glow(x,y,.65*s,'#fff8a4dd');
   if(m.kind===0||m.kind===2)group(x,y+s*.25,s/76,()=>drawInfantry(m,clock*10+m.d));
   else rider(x,y+s*.25,(a<x?-1:1)*s/(boss?138:209),clock*8,true,0,boss);
+  if(boss)textAt(map.boss,clamp(x,.73*s,W-.73*s),y+s*.55,s*.32,'#fff4ba','#731f2f');
   bar(x,y-(boss?1.36:.85)*s,.85*s,m.hp/m.max,m.slow?'#88edff':'#ed5b43');
  }
  for(const shot of g.shots){
@@ -750,7 +950,9 @@ function drawFort(){
   oval(u,v,shot.type==='rock'?7:4,shot.type==='rock'?7:4,shot.type==='rock'?outline:'#fffada');
   if(t>.6)star(a,b,.22*s,siegeKit[shot.type].c,7);
  }
- const [a,b]=g.rush?pt(roadPoint(map.length*g.rush/1.25)):base;
+ g.officers.forEach((o,i)=>officerStrike(o,camps[i],view));
+ const ridePath=map.routes[g.sortie];
+ const [a,b]=g.rush?pt(roadPoint(ridePath.length*g.rush/1.25,ridePath)):base;
  if(g.rush)glow(a,b-s*.4,1.1*s,'#fff2a9d9');
  rider(a,b+s*.46,-s/127,clock*(g.rush?14:3),false,g.thrust?Math.sin(pi*g.thrust/.26):g.rush?1:0);
  if(g.alarm)rect(0,0,W,H,'#ff442933');
@@ -854,7 +1056,8 @@ function loadProgress(){
  try{saved=JSON.parse(parent.gameStore.getItem(progressKey()));}catch{}
  record={started:false,cleared:0};prepare(0);
  if(saved?.started&&Number.isInteger(saved.level)&&names[saved.level]&&saved.state?.level===saved.level&&['play','ready','won','lost'].includes(saved.state.mode)){
-  g=saved.state;record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
+  g=saved.state;if(campaigns&&isFort)restoreFort(g);
+  record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
  }
 }
 function run(){
@@ -914,7 +1117,7 @@ function run(){
   if(paused)return;
   if(campaigns&&isFort&&g.mode==='ready'){
    tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,dy);
-   if(g.pick>=0)play();
+   if(g.pick>=0||g.station>=0)play();
    return;
   }
   if(g.mode!=='play')return;

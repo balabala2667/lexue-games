@@ -1442,7 +1442,8 @@ function loadProgress(){
  try{saved=JSON.parse(parent.gameStore.getItem(progressKey()));}catch{}
  record={started:false,cleared:0};prepare(0);
  if(saved?.started&&Number.isInteger(saved.level)&&names[saved.level]&&saved.state?.level===saved.level&&['play','ready','won','lost'].includes(saved.state.mode)){
-  g=saved.state;record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
+  g=saved.state;if(campaigns&&isFort)restoreFort(g);
+  record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
  }
 }
 function run(){
@@ -1502,7 +1503,7 @@ function run(){
   if(paused)return;
   if(campaigns&&isFort&&g.mode==='ready'){
    tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,dy);
-   if(g.pick>=0)play();
+   if(g.pick>=0||g.station>=0)play();
    return;
   }
   if(g.mode!=='play')return;
