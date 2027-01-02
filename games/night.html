@@ -73,6 +73,19 @@ dialog::backdrop{background:#08112ab5;backdrop-filter:blur(5px)}
 .paper .homeLink{border:0;display:block;margin:10px auto -10px;background:none;box-shadow:none;color:var(--accent);font-size:14px;padding:4px 12px;min-height:36px}
 @media(max-width:460px){#stats i{width:43px}#stats{gap:6px;white-space:nowrap}#stats b{flex:none}.night #stats i{width:36px}}
 @media(max-width:345px){.night #stats i{display:none}#stats i{width:31px}#meter,#points{padding:6px;gap:5px}}
+
+.tools #campaign:not(#home){width:auto;font-size:16px;padding-inline:13px;background:#17484a;color:var(--ink);border-color:#e9c17b}
+.modeLink{display:flex;margin:14px auto 0;color:var(--ink);width:100%}
+@media(max-width:670px){
+ .ride .tools{gap:4px}.ride header{padding-inline:5px}.ride h1{font-size:18px}
+ .ride .tools #campaign:not(#home){font-size:14px;padding-inline:7px}
+ .ride .tools button:not(#home):not(#campaign){width:33px}
+}
+@media(max-width:355px){
+ .ride h1{font-size:15px}.ride #chapter{font-size:10px}
+ .ride .tools #campaign:not(#home){font-size:13px;padding-inline:5px}
+ .ride .tools button:not(#home):not(#campaign){width:29px}
+}
 .tools #friends:not(#home){width:auto;gap:7px;font-size:16px;padding:0 14px;background:linear-gradient(150deg,#585099,#403675);color:#fff1bf;border-color:#968cd7}
 #online{height:9px;width:9px;border-radius:50%;background:#aea9c7}
 #online.on{background:#73ffca;box-shadow:0 0 8px #6effc8}#online.waiting{background:#ffd568}
@@ -127,6 +140,14 @@ dialog::backdrop{background:#08112ab5;backdrop-filter:blur(5px)}
  #pairBody h2{font-size:20px}#pairBody .primary{width:60%;margin:5px 12px 0 0;min-height:38px}
  #pairBody .leave{margin:0}.partyHeading{margin:0}
 }
+
+.partyButtons{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.partyButtons button{padding-inline:6px;flex:1}
+#pairBody .roomChoice small{overflow:hidden;text-overflow:ellipsis;padding:0 4px;min-width:0}
+#pairBody .roomChoice{grid-template-columns:minmax(0,1fr);min-width:0}
+#pairBody .readyLine{overflow-wrap:anywhere}
+@media(max-width:385px){#pairBody .partyButtons button{font-size:14px}#pairBody .roomChoice small{font-size:12px}}
+@media(max-height:565px) and (min-width:570px){.partyButtons{margin-top:4px}.partyButtons button{min-height:35px}#pairBody .readyLine{margin:6px 0}#pairBody .leave{min-height:32px}}
 </style>
 <style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
@@ -156,7 +177,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  <div class="panelHead"><h2 id="socialTitle">好友联机</h2><button id="socialClose" aria-label="关闭好友面板">×</button></div>
  <div id="sheet"></div>
 </dialog>
-<dialog id="pairing" aria-label="双人守夜"><div id="pairBody"></div></dialog>
+<dialog id="pairing" aria-label="组队守夜"><div id="pairBody"></div></dialog>
 <script>
 'use strict';
 const saveName='lexue-night-1';
@@ -208,8 +229,8 @@ function setup(ctx,w,h){
 }
 
 const names=['月牙阁','星灯塔','云上城'],introTitle='睡个好觉，守住小屋',startText='躺下守夜';
-const intro='小床自动赚金币。点 ＋ 建塔，或点「好友」邀请一人合守。';
-const tutorial='点「好友」能邀请朋友一起守夜，双方都打开《躺平守夜》就能联机。<br><br>小猫躺下就会赚金币。点屋内的 ＋ 选择建筑，第一座建议造星炮。星炮会自动攻击，冰铃让梦怪减速，存钱罐持续产金币。<br><br>点已有建筑可以升级或拆除。升级小床增加收入，加固提升房门上限，修补恢复门的耐久。流星雨会击中所有梦怪。<br><br>守住 5 波就能过关。用数字 1 到 6 选位置，Q、W、E 建造，B 升床，D 加固，R 修门，空格放流星雨。';
+const intro='小床自动赚金币。点 ＋ 建塔，或点「好友」邀请最多三位好友。';
+const tutorial='点「好友」能邀请朋友一起守夜，可邀请 1 至 3 位好友。每人各守一扇门，空闲的塔会帮助队友。点击队友的房间可花 19 金币修门。<br><br>小猫躺下就会赚金币。点屋内的 ＋ 选择建筑，第一座建议造星炮。星炮会自动攻击，冰铃让梦怪减速，存钱罐持续产金币。<br><br>点已有建筑可以升级或拆除。升级小床增加收入，加固提升房门上限，修补恢复门的耐久。流星雨会击中所有梦怪。<br><br>守住 5 波就能过关。用数字 1 到 6 选位置，Q、W、E 建造，B 升床，D 加固，R 修门，空格放流星雨。';
 const keymap={Digit1:'slot0',Digit2:'slot1',Digit3:'slot2',Digit4:'slot3',Digit5:'slot4',Digit6:'slot5',KeyB:'bed',KeyD:'door',KeyR:'fix',Space:'storm',KeyQ:'star',KeyW:'frost',KeyE:'coin',KeyU:'upgrade',KeyX:'cancel'};
 const costs={star:35,frost:45,coin:40},towers={star:'星炮',frost:'冰铃',coin:'存钱罐'};
 function init(level){
@@ -218,22 +239,23 @@ function init(level){
 function mine(){return g.players?g.players[team.index]:g;}
 function income(p=mine()){return 2*p.bed+p.slots.reduce((sum,t)=>sum+(t?.kind==='coin'?2*t.lv:0),0);}
 function statusLine(){
- return ['<b>● '+mine().gold+'</b>　+'+income()+' / 秒','<b>门 '+Math.ceil(g.hp)+'</b><i><em style="width:'+100*g.hp/g.max+'%"></em></i>'+
+ const p=mine();
+ return ['<b>● '+mine().gold+'</b>　+'+income()+' / 秒','<b>门 '+Math.ceil(p.hp)+'</b><i><em style="width:'+100*p.hp/p.max+'%"></em></i>'+
  (g.delay>0?'第 '+(g.wave+1)+' 波 · '+Math.ceil(g.delay)+'秒':'第 '+g.wave+' / 5 波')];
 }
 function buildPrice(k,p=mine(),slot=g.pick){
  const t=p.slots[slot];
  if(k==='upgrade')return t?Math.round(costs[t.kind]*(.65+t.lv*.48)):Infinity;
- return ({bed:p.bed*25,door:g.door*30,fix:19,...costs})[k];
+ return ({bed:p.bed*25,door:p.door*30,fix:19,...costs})[k];
 }
 function controls(){
  const p=mine();
  let desc='',buttons='';
  const shop=(k,label,sub='')=>btn(k,label,sub||buildPrice(k)+' 金币',p.gold>=buildPrice(k)&&!sub?'gold':'');
  if(g.pick<0){
-  desc=p.slots.every(v=>!v)?'先点房间里的 ＋ 建造星炮，也可以按数字 1 到 6':g.hp<g.max*.4?'房门快撑不住了，赶快修补！':'点 ＋ 建造，点建筑升级。守住最后一波就能迎来黎明。';
-  if(g.players&&g.hp>=g.max*.4)desc=p.slots.every(v=>!v)?'点自己房间的 ＋ 建星炮，两人合力守住大门':'我的房间在'+(W/H<1.14?'左侧':'上方')+' · 两间房的炮塔会一起攻击';
-  buttons=shop('bed','升床 · '+p.bed,p.bed===5?'已满级':'')+shop('door','加固 · '+g.door,g.door===5?'已满级':'')+shop('fix','修补',g.hp===g.max?'门已完好':'')+btn('storm','流星雨',p.storm?Math.ceil(p.storm)+' 秒':'全场攻击','alt');
+  desc=p.slots.every(v=>!v)?'先点房间里的 ＋ 建造星炮，也可以按数字 1 到 6':p.hp<p.max*.4?'房门快撑不住了，赶快修补！':'点 ＋ 建造，点建筑升级。守住最后一波就能迎来黎明。';
+  if(g.players)desc=!p.hp?'你的门已破，快点「修补」让它恢复！':p.hp<p.max*.4?'房门快撑不住了，赶快修补！':p.slots.every(v=>!v)?'点自己房间的 ＋ 建星炮，守住自己的门':'空闲的塔会支援好友 · 点好友房间花 19 金币修门';
+  buttons=shop('bed','升床 · '+p.bed,p.bed===5?'已满级':'')+shop('door','加固 · '+p.door,p.door===5?'已满级':'')+shop('fix','修补',p.hp===p.max?'门已完好':'')+btn('storm','流星雨',p.storm?Math.ceil(p.storm)+' 秒':'全场攻击','alt');
  }else{
   const t=p.slots[g.pick];
   if(!t){
@@ -269,14 +291,14 @@ function applyMove(k,p,slot,tell){
  }
  if(k==='upgrade'&&!t)return;
  if(k in costs&&(slot<0||t)){tell('先选一个带 ＋ 的空位');return;}
- if(k==='bed'&&p.bed===5||k==='door'&&g.door===5||k==='upgrade'&&t.lv===4){tell('已经满级了');return;}
- if(k==='fix'&&g.hp===g.max){tell('房门完好，金币留着升级吧');return;}
+ if(k==='bed'&&p.bed===5||k==='door'&&p.door===5||k==='upgrade'&&t.lv===4){tell('已经满级了');return;}
+ if(k==='fix'&&p.hp===p.max){tell('房门完好，金币留着升级吧');return;}
  const price=buildPrice(k,p,slot);if(!Number.isFinite(price))return;
  if(p.gold<price){tell('还差 '+(price-p.gold)+' 金币，再等一会儿',1.2);return;}
  p.gold-=price;
  if(k==='bed')p.bed++;
- if(k==='door'){g.max+=75;g.hp+=75;g.door++;}
- if(k==='fix')g.hp=Math.min(g.max,g.hp+72);
+ if(k==='door'){p.max+=75;p.hp+=75;p.door++;}
+ if(k==='fix')p.hp=Math.min(p.max,p.hp+72);
  if(k==='upgrade'){t.lv++;t.spent+=price;}
  if(k in costs)p.slots[slot]={kind:k,lv:1,spent:price,cool:0};
  fx(300,880,.14);return true;
@@ -291,7 +313,8 @@ function layout(){
 }
 function tap(x,y){
  const {door,bed,slots,unit:s,rooms}=layout();
- if(rooms&&rooms[1].inside(x,y)){note('这是好友的房间，请点自己房间里的 ＋');return;}
+ const ally=rooms?.slice(1).find(r=>r.inside(x,y)||Math.hypot(x-r.door[0],y-r.door[1])<74*r.gateSize);
+ if(ally){team.action('aid'+ally.p.room);return;}
  const near=([a,b],r)=>Math.hypot(x-a,y-b)<r*s;
  const i=slots.findIndex(p=>near(p,60));
  if(i>=0)select(i);
@@ -301,13 +324,23 @@ function tap(x,y){
 }
 function reward(amount){for(const p of g.players||[g])p.gold+=amount;}
 function bounty(){
- for(const m of g.monsters)if(m.hp<=0){reward(m.type===3?30:7);g.kills++;g.earned=.55;}
+ for(const m of g.monsters)if(m.hp<=0){
+  if(!g.players||m.type===3)reward(m.type===3?30:7);
+  else for(const p of g.players)p.gold+=p.room===m.target?7:1;
+  g.kills++;g.earned=.55;
+ }
  g.monsters=g.monsters.filter(m=>m.hp>0);
+}
+function pickDoor(){
+ const open=g.players.filter(p=>p.hp>0);
+ if(!open.length)return null;
+ return open[g.cursor++%open.length];
 }
 function update(dt){
  g.t+=dt;
- for(const k of ['flash','shake','earned'])g[k]=Math.max(0,g[k]-dt);
+ for(const k of ['flash','earned'])g[k]=Math.max(0,g[k]-dt);
  for(const p of g.players||[g]){
+  p.shake=Math.max(0,p.shake-dt);
   p.storm=Math.max(0,p.storm-dt);
   p.income+=income(p)*dt;
   if(p.income+1e-9>=1){const n=Math.floor(p.income+1e-9);p.gold+=n;p.income=Math.max(0,p.income-n);}
@@ -315,42 +348,47 @@ function update(dt){
  if(g.delay>0){
   g.delay=Math.max(0,g.delay-dt);
   if(!g.delay){
-   g.wave++;g.left=3+g.wave+g.level;g.spawn=0;
+   g.wave++;g.left=(3+g.wave+g.level)*(g.players?.length||1);g.spawn=0;
    note(g.wave===5?'最后一波！梦魇王来了':'第 '+g.wave+' 波梦怪出现了',1.3);
   }
  }
  if(g.left>0&&(g.spawn-=dt)<=0){
-  const w=g.wave;
-  const type=w===5&&g.left===1?3:w>=3&&g.left%3===0?2:w>=2&&g.left%2===1?1:0;
-  const hp=Math.round((24+w*15+w*w*3)*(g.players?1.85:1)*(1+g.level*.32)*[1,.68,1.52,3.45][type]);
-  g.monsters.push({type,hp,max:hp,d:1.1,slow:0,glint:0,wait:.6,j:g.left});
-  g.left--;g.spawn=1.78-w*.115;
+  const w=g.wave,count=g.players?.length||1,rank=Math.ceil(g.left/count);
+  const type=w===5&&g.left===1?3:w>=3&&rank%3===0?2:w>=2&&rank%2===1?1:0;
+  const hp=Math.round((24+w*15+w*w*3)*(1+g.level*.32)*[1,.68,1.52,3.45][type]);
+  g.monsters.push({type,hp,target:g.players?pickDoor().room:undefined,max:hp,d:g.players?1:1.1,slow:0,glint:0,wait:.6,j:g.left});
+  g.left--;g.spawn=(1.78-w*.115)/count;
  }
  for(const m of g.monsters){
   m.slow=Math.max(0,m.slow-dt);m.glint=Math.max(0,m.glint-dt);
+  const gate=g.players?g.players.find(p=>p.room===m.target):g;
+  if(!gate?.hp){
+   const next=pickDoor();if(!next)break;
+   m.target=next.room;m.d=1;m.wait=.55;continue;
+  }
   const rate=m.slow?.45:1;
   if(m.d>.112)m.d=Math.max(.112,m.d-dt*rate*(.111+g.wave*.014)*[1,1.48,.8,.67][m.type]);
   else if((m.wait-=dt*rate)<=0){
-   m.wait=1.15;g.hp=Math.max(0,g.hp-(5+g.wave*2+g.level*2)*[1,1,1.4,2.3][m.type]);g.shake=.2;fx(120,49);
-   if(!g.hp){end(false,'挡住了 '+g.kills+' 只梦怪。试试先造星炮，再升级小床赚金币。');return;}
+   m.wait=1.15;gate.hp=Math.max(0,gate.hp-(5+g.wave*2+g.level*2)*[1,1,1.4,2.3][m.type]);gate.shake=.2;fx(120,49);
+   if(!gate.hp&&(!g.players||g.players.every(p=>p.hp===0))){end(false,'挡住了 '+g.kills+' 只梦怪。试试先造星炮，再升级小床赚金币。');return;}
   }
  }
  g.monsters.sort((a,b)=>a.d-b.d);
  for(const p of g.players||[g])p.slots.forEach((q,i)=>{
   if(!q||q.kind==='coin')return;
   q.cool=Math.max(0,q.cool-dt);
-  const m=g.monsters.find(m=>m.d<.98&&m.hp>0);
+  const m=g.monsters.find(m=>m.target===p.room&&m.d<.98&&m.hp>0)||g.monsters.find(m=>m.d<.98&&m.hp>0);
   if(q.cool||!m)return;
   const ice=q.kind==='frost';q.cool=ice?1.1:.79;
   m.hp-=ice?5*q.lv:10*q.lv+4;m.glint=.11;
-  if(ice){for(const other of g.monsters)if(Math.abs(other.d-m.d)<.18+.035*q.lv)other.slow=1.6+q.lv*.35;}
-  g.rays.push({room:p.room,i,ice,d:m.d,j:m.j,life:.17});fx(ice?715:360,135,.045);
+  if(ice){for(const other of g.monsters)if(other.target===m.target&&Math.abs(other.d-m.d)<.18+.035*q.lv)other.slow=1.6+q.lv*.35;}
+  g.rays.push({room:p.room,target:m.target,i,ice,d:m.d,j:m.j,life:.17});fx(ice?715:360,135,.045);
  });
  for(const a of g.rays)a.life-=dt;
  g.rays=g.rays.filter(a=>a.life>0);
  bounty();
  if(!g.delay&&!g.left&&!g.monsters.length){
-  if(g.wave===5){end(true,'天亮了！房门还剩 '+Math.ceil(g.hp)+' 点耐久，共挡住 '+g.kills+' 只梦怪。');return;}
+  if(g.wave===5){end(true,g.players?'一起守到天亮了！':'天亮了！房门还剩 '+Math.ceil(g.hp)+' 点耐久，共挡住 '+g.kills+' 只梦怪。');return;}
   reward(22);g.delay=5;note('守住了！奖励 22 金币，准备下一波');
  }
 }
@@ -492,7 +530,16 @@ function drawSlots(slots,p,own,s){
   });
  });
 }
+function drawStorm(){
+ if(g.flash){
+  for(let i=0;i<17;i++){
+   const a=seed(i)*W,b=(.62-g.flash)*H*2.6-H*seed(i+30);
+   line(a,b,a+35,b-80,'#fff5be8a',7);star(a,b,19,honey);
+  }
+ }
+}
 function draw(){
+ if(g.players&&g.mode!=='rooms'){drawParty();return;}
  const room=layout(),{vert,bed,slots,door,unit:s}=room,[x,y]=door;
  sky(g.level);
  const left=vert?0:-20,top=vert?y:H*.22,right=vert?W:x;
@@ -504,8 +551,6 @@ function draw(){
   else line(p[0],route[1]+3,p[0],route[1]+route[3]-3,'#201d4055',3);
  }
  for(let i=0;i<5;i++){const p=place(.21+.18*i,1,room);textAt(vert?'﹀':'‹',p[0],p[1],37*s,'#9581bf85');}
- if(room.rooms)drawBedrooms(room);
- else{
  const house=(color,pad)=>rect(left+pad,top+pad,right-left-2*pad,H-top+30,color,19,navy,4);
  house('#754655',-12*s);house('#d39063',-3*s);house('#884659',10*s);
  const minX=left+17*s,maxX=right-17*s;
@@ -526,7 +571,6 @@ function draw(){
  group(...bed,.95*s,()=>cat(clock));
  textAt('小床 '+g.bed+' 级',bed[0],bed[1]+104*s,19*s,'#fff4be',navy);
  drawSlots(slots,g,true,s);
- }
  group(x,y,s,()=>gate(clock,g.door,g.shake>0));
  bar(x,y-88*s,110*s,g.hp/g.max,g.hp>g.max*.35?lime:'#ff6c81');
  const demo=g.mode==='ready'?[{d:.65,j:2,type:0},{d:.87,j:1,type:1}]:g.monsters;
@@ -538,17 +582,12 @@ function draw(){
   });
  }
  for(const ray of g.rays){
-  const [a,b]=(room.rooms?room.rooms.find(r=>r.p.room===ray.room).slots:slots)[ray.i],[u,v]=place(ray.d,ray.j,room);
+  const [a,b]=slots[ray.i],[u,v]=place(ray.d,ray.j,room);
   C.globalAlpha=ray.life/.17;
-  line(a,b-10*s,u,v,ray.ice?lime:room.rooms&&room.rooms[1].p.room===ray.room?'#fa9dff':honey,7*s);line(a,b-10*s,u,v,'#fffce4',2*s);
+  line(a,b-10*s,u,v,ray.ice?lime:honey,7*s);line(a,b-10*s,u,v,'#fffce4',2*s);
   star(u,v,28*s,'#fff4ab',7);C.globalAlpha=1;
  }
- if(g.flash){
-  for(let i=0;i<17;i++){
-   const a=seed(i)*W,b=(.62-g.flash)*H*2.6-H*seed(i+30);
-   line(a,b,a+35,b-80,'#fff5be8a',7);star(a,b,19,honey);
-  }
- }
+ drawStorm();
  if(g.earned>0)textAt('+ 金币',x+65*s,y-110*s,21*s,honey,navy);
  if(g.mode==='ready'||g.delay>0&&mine().slots.every(t=>!t)){
   const [a,b]=slots[0];
@@ -627,7 +666,9 @@ function loadNetwork(){
 }
 function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  let account,peer,online=false,status='正在读取本机账号',session=null,ui='',note='',busy=false,opening=false,disabled=false;
- const prefix=night?'lexue-night-v1-':'lexue-isles-v27-';
+ // A single handshake can run alongside up to three authenticated player links.
+ const playing=new Map();
+ const prefix=night?'lexue-night-v2-':'lexue-isles-v27-';
  const button=(op,text,kind='')=>'<button data-social="'+op+'" class="'+kind+'">'+text+'</button>';
  const wide=(op,text,kind='')=>button(op,text,'wide center '+kind);
  function friend(id){return account?.friends.find(f=>f.id===id);}
@@ -649,7 +690,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  }
  function screen(){
   if(!account){
-   panel('好友联机',(night?'<p>和好友各选一间卧室，躺下赚金币，一起抵挡五波梦怪。已有《星屿方块》账号的玩家，请用原来的浏览器打开。</p>':'<p>注册一个本机冒险家，和一名好友一起盖房、打泰坦，或来一场实时决斗。</p>')+
+   panel('好友联机',(night?'<p>邀请最多三位好友，各选一间卧室，躺下赚金币，一起抵挡五波梦怪。已有《星屿方块》账号的玩家，请用原来的浏览器打开。</p>':'<p>注册一个本机冒险家，和一名好友一起盖房、打泰坦，或来一场实时决斗。</p>')+
     '<h2>起个昵称，不要填真名</h2><input id="newName" aria-label="冒险昵称" maxlength="10" placeholder="例如 星星小熊" autocomplete="off">'+
     wide('register','注册本机账号','sun')+'<p id="friendNote" role="status" hidden></p>'+
     '<p>账号和好友只保存在当前浏览器。换设备或清除网站数据会丢失。注册后打开游戏会连接 PeerJS 联机服务，好友直连可能会互相看到网络地址。只添加认识的人。</p>'+
@@ -660,7 +701,13 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   let content='<div class="profile"><span><strong>'+account.name+'</strong>　<small id="connection"></small><code>'+prettyID(account.id)+'</code></span>'+button('copy','复制号码')+'</div>';
   content+='<p id="friendNote" class="friend-note" role="status" hidden></p>';
   if(live.active&&night){
-   content+='<h2>守夜搭档 · '+session.name+'</h2>'+wide('back','返回队伍','sun')+wide('leave','退出组队','bad');
+   const free=remembered.filter(f=>!playing.has(f.id));
+   content+='<h2>队伍 '+(1+playing.size)+' / 4</h2><p>每位好友接受后，再邀请下一位。大家的昵称会在队伍中显示。</p>';
+   if(session)content+=wide('cancel','取消这次邀请');
+   else if(playing.size>=3)content+='<p>队伍已经满员。</p>';
+   else content+=free.map(f=>'<div class="person"><span>'+f.name+'<small>'+prettyID(f.id)+'</small></span>'+button('invite'+f.id,'邀请守夜','sun')+'</div>').join('')+
+    '<h2>添加新好友</h2><div class="line"><input id="friendID" aria-label="好友号" inputmode="numeric" placeholder="输入好友的 12 位号码" maxlength="20">'+button('add','添加')+'</div>';
+   content+=wide('back','返回选房');
   }else if(live.active){
    content+='<h2>'+session.name+' · '+(live.host?'你是房主':'你在好友的世界')+'</h2>'+
     '<p>共同建筑保存在房主这里。合作时不会互相伤害。决斗双方同意后开始。</p>'+
@@ -669,7 +716,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   }else{
    if(session)content+=wide('cancel','取消当前连接');
    content+='<h2>添加好友</h2><div class="line"><input id="friendID" aria-label="好友号" inputmode="numeric" placeholder="输入对方的 12 位好友号" maxlength="20" autocomplete="off">'+button('add','添加','sun')+'</div>'+
-    (night?'<p>两人都打开《躺平守夜》并保持在线。和《星屿方块》共用好友号，已有好友可以直接邀请。</p>':'<p>两个人都打开《星屿方块》。第一次输入号码，互加后可直接邀请。</p>')+
+    (night?'<p>请大家打开《躺平守夜》并保持在线。可邀请 1 至 3 位好友。和《星屿方块》共用好友号，已有好友可以直接邀请。</p>':'<p>两个人都打开《星屿方块》。第一次输入号码，互加后可直接邀请。</p>')+
     '<h2>我的好友 · '+remembered.length+'</h2>'+
     remembered.map(f=>'<div class="person"><span>'+f.name+'<small>'+prettyID(f.id)+'</small></span>'+button('invite'+f.id,night?'邀请守夜':'邀请入岛','sun')+button('remove'+f.id,'移除')+'</div>').join('')+
     (remembered.length?'':'<p>还没有好友。把上面的好友号告诉朋友吧。</p>')+
@@ -677,7 +724,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
     (account.blocked.length?wide('unblock','解除屏蔽（'+account.blocked.length+' 人）'):'')+
     (night?'':wide('old','五回合挑战'));
   }
-  panel(live.active?'双人世界':'好友联机',content);refresh();if(note)feedback(note);
+  panel(live.active?(night?'继续邀请':'双人世界'):'好友联机',content);refresh();if(note)feedback(note);
  }
  function resetUI(msg){
   const reopen=menu.open&&$('friendsPanel');
@@ -702,13 +749,37 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   if(!s)return;
   if(notify)send({k:'leave'});
   session=null;clearTimeout(s.timer);
-  if(live.active)live.exit();
+  if(live.active&&!night)live.exit();
   setTimeout(()=>{try{s.c.close();}catch{}},150);
   resetUI(msg);
  }
  function send(data){
   if(!session?.c.open)return false;
   try{session.c.send(data);return true;}catch{return false;}
+ }
+ function sendTo(id,data){
+  const s=playing.get(id);
+  if(!s?.c.open)return false;
+  try{s.c.send(data);return true;}catch{return false;}
+ }
+ function disconnect(s,msg){
+  if(!s||playing.get(s.id)!==s)return;
+  playing.delete(s.id);try{s.c.close();}catch{}
+  if(live.host&&playing.size){
+   live.depart(s.id);
+   if(menu.open)screen();
+  }else{
+   if(session)drop('已取消邀请。');
+   menu.close();live.exit();note=msg;toast(msg,3000);
+  }
+ }
+ function leaveParty(){
+  if(session)drop('已取消邀请。');
+  for(const [id,s] of playing){
+   sendTo(id,{k:'leave'});playing.delete(id);
+   setTimeout(()=>{try{s.c.close();}catch{}},150);
+  }
+  menu.close();note='';live.exit();
  }
  function timeout(s,ms=30000){
   clearTimeout(s.timer);
@@ -725,7 +796,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   const add=kind==='add',invite=kind==='invite';
   panel(add?'好友申请':invite?(night?'守夜邀请':'邀请入岛'):'实时决斗邀请',
    '<p class="ask">'+s.name+'</p><p style="text-align:center">'+prettyID(s.id)+'</p><p>'+
-    (add?'想加你为好友。先核对好友号，只同意认识的朋友。':invite?(night?'邀请你一起守夜。各选一间房，躺下赚金币，一起守住大门。单人进度会保留。':'邀请你一起打泰坦、盖房子。离开后会回到自己的世界。'):'邀请你用能量枪或大宝剑实时对战。倒计时后开始，结束时恢复生命。')+
+    (add?'想加你为好友。先核对好友号，只同意认识的朋友。':invite?(night?'邀请你加入 2 至 4 人守夜队。队友能看见彼此的昵称。各守一扇门，互相支援，单人进度会保留。':'邀请你一起打泰坦、盖房子。离开后会回到自己的世界。'):'邀请你用能量枪或大宝剑实时对战。倒计时后开始，结束时恢复生命。')+
    '</p><div class="match">'+button('no','拒绝')+button('yes',add?'同意添加':invite?(night?'接受邀请':'接受入岛'):'接受决斗','sun')+'</div>'+
    (add?wide('block','屏蔽此号码'):'')+(invite?'<p>联机过程中，退出或关闭页面会断开连接。</p>':''),'ask');
  }
@@ -735,13 +806,25 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  function begin(s,host){
   if(session!==s)return;
   clearTimeout(s.timer);s.step='playing';note='';
-  menu.close();live.enter(host,s.name,s.id);
+  if(night){
+   if(live.active&&(!host||!live.canInvite||playing.size>=3)){drop('本局已经开始或满员。');return;}
+   session=null;playing.set(s.id,s);
+  }
+  menu.close();live.enter(host,s.name,s.id,account.name);
  }
  function proof(challenge,id,other){
-  return new TextEncoder().encode([night?'night-online-v1':'sky-online-v1',challenge,id,other].join('/'));
+  return new TextEncoder().encode([night?'night-online-v2':'sky-online-v1',challenge,id,other].join('/'));
  }
  async function receive(s,d){
-  if(!d||typeof d.k!=='string'||session!==s)return;
+  if(!d||typeof d.k!=='string')return;
+  if(playing.get(s.id)===s){
+   s.seen=Date.now();
+   if(d.k==='ping')sendTo(s.id,{k:'pong'});
+   else if(d.k==='leave')disconnect(s,'好友已退出，本次组队已结束。');
+   else if(d.k!=='pong')live.receive(d,s.id);
+   return;
+  }
+  if(session!==s)return;
   s.seen=Date.now();
   if(d.k==='friendSaved'&&s.step==='saved'){drop(night?'已互加好友，点「邀请守夜」一起玩。':'已互加好友。',false);return;}
   if(d.k==='leave'){drop('对方已离开，已断开联机。',false);return;}
@@ -767,7 +850,6 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   if(d.k==='ping'){send({k:'pong'});return;}
   if(d.k==='pong')return;
   if(s.step==='playing'){
-   if(night){live.receive(d);return;}
    if(d.k==='challenge'&&!live.pvp){
     if(!live.ready||s.challenged){send({k:'decline'});return;}
     ask(s,'challenge');return;
@@ -795,7 +877,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  }
  function wire(c,purpose){
   const id=c.peer.slice(prefix.length);
-  if(session||!c.peer.startsWith(prefix)||!skyNumber.test(id)||account.blocked.includes(id)){
+  if(session||(night&&live.active&&(!purpose||!live.canInvite||playing.size>=3||playing.has(id)))||!c.peer.startsWith(prefix)||!skyNumber.test(id)||account.blocked.includes(id)){
    c.on('error',()=>{});c.on('open',()=>{c.send({k:'busy'});setTimeout(()=>c.close(),200);});return;
   }
   const s=session={id,c,purpose,outgoing:!!purpose,step:'waiting',n:encodeBytes(crypto.getRandomValues(new Uint8Array(18))),seen:Date.now()};
@@ -807,14 +889,15 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
   });
   let queue=Promise.resolve();
   c.on('data',d=>{
-   if(session!==s)return;
-   queue=queue.then(()=>receive(s,d)).catch(()=>{if(session===s)drop('连接信息有误，请核对好友号并重试。');});
+   if(session!==s&&playing.get(s.id)!==s)return;
+   queue=queue.then(()=>receive(s,d)).catch(()=>{if(session===s)drop('连接信息有误，请核对好友号并重试。');else disconnect(s,'好友连接信息有误。');});
   });
-  c.on('error',()=>{if(session===s)drop('直连失败，请检查双方网络后重试。',false);});
-  c.on('close',()=>{if(session===s)drop(s.step==='saved'?'已加入好友列表。':'对方已断开连接。',false);});
+  c.on('error',()=>{if(session===s)drop('直连失败，请检查双方网络后重试。',false);else disconnect(s,'好友连接已中断。');});
+  c.on('close',()=>{if(session===s)drop(s.step==='saved'?'已加入好友列表。':'对方已断开连接。',false);else disconnect(s,'好友已断开连接。');});
  }
  function call(id,kind){
   if(session){feedback('请先结束当前连接。');return;}
+  if(night&&live.active&&(!live.canInvite||playing.size>=3||playing.has(id))){feedback('请邀请一位未入队的好友。');return;}
   if(!online){feedback('还未上线，点「重新连接」再试。');return;}
   if(!skyNumber.test(id)||id===account.id){feedback('请输入朋友的 12 位好友号，不能加自己。');return;}
   if(account.blocked.includes(id)){feedback('你屏蔽了这个号码。');return;}
@@ -842,8 +925,8 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
    client.on('connection',c=>{if(peer===client)wire(c,null);else c.close();});
    client.on('error',e=>{
     if(peer!==client)return;
-    if(e.type==='peer-unavailable'){if(session&&!live.active)drop('好友暂时不在线，请确认号码并让对方打开游戏。',false);return;}
-    if(e.type==='webrtc'){if(session&&!live.active)drop('无法直连好友，请换个网络重试。',false);return;}
+    if(e.type==='peer-unavailable'){if(session&&(night||!live.active))drop('好友暂时不在线，请确认号码并让对方打开游戏。',false);return;}
+    if(e.type==='webrtc'){if(session&&(night||!live.active))drop('无法直连好友，请换个网络重试。',false);return;}
     clearTimeout(deadline);online=false;opening=false;
     status=e.type==='unavailable-id'?'其他页面已上线':'联网失败';refresh();
    });
@@ -853,6 +936,7 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  function act(d){
   const op=d.social;
   if(!op)return false;
+  if(night&&op==='leave'&&live.active){leaveParty();return true;}
   if(op==='register')register();
   else if(op==='old'){ui='';duel.start();}
   else if(op==='retry'){if(!session){disabled=false;account.offline=false;persist();note='';connect();screen();}}
@@ -911,78 +995,143 @@ function createFriends({open,menu,sheet,toast,live,duel,night=false}){
  }
  menu.addEventListener('close',()=>{
   if(menu.open)return;
+  if(night&&live.active&&session)drop('已取消邀请。');
   if(ui==='ask'&&session&&['add','invite','challenge'].includes(session.step))act({social:'no'});
   ui='';
  });
  setInterval(()=>{
   const s=session;
-  if(s&&live.active){
+  for(const [id,link] of playing){
+   if(Date.now()-link.seen>23000)disconnect(link,'连接已中断，请重新邀请。');
+   else sendTo(id,{k:'ping'});
+  }
+  if(!night&&s&&live.active){
    if(Date.now()-s.seen>23000)drop('连接已中断，请重新邀请。',false);
    else send({k:'ping'});
   }
  },4600);
  window.addEventListener('online',()=>{if(!online&&!disabled)connect();});
- window.addEventListener('pagehide',()=>{if(session)send({k:'leave'});peer?.destroy();});
+ window.addEventListener('pagehide',()=>{if(session)send({k:'leave'});for(const id of playing.keys())sendTo(id,{k:'leave'});peer?.destroy();});
  accountStorage().then(v=>{
   if(!v)return;
   account=v;disabled=!!v.offline;status='已下线';if(!disabled)connect();
   if(ui==='register'&&menu.open)screen();
  }).catch(()=>{note='本机存储不可用，请使用普通浏览器窗口。';});
- return {show,act,send,get friendName(){return session?.name||'';}};
+ return {show,act,send,sendTo,get pending(){return !!session;},get friendName(){return session?.name||'';}};
 }
 
-// Keep the local bedroom first on both screens, with the common gate facing the road.
 const bedrooms=[
  {name:'月光房',color:'#ffdd83',wood:['#ac5a51','#bc6a59'],rug:'#54427a'},
  {name:'薄荷房',color:'#89ffe1',wood:['#3b777b','#54888b'],rug:'#1d475d'},
  {name:'樱花房',color:'#ffb9d5',wood:['#995177','#ae6484'],rug:'#5c2e58'},
  {name:'星空房',color:'#a6daff',wood:['#545990','#60659e'],rug:'#232c62'}
 ];
+// Each device puts its own buildable room closest to the controls.
+// Routes, shots, and taps use the same room numbers on every device.
 function teamLayout(){
- const vert=W/H<1.14;
- const w=vert?W*.468:W*.534,h=vert?H*.535:H*.38;
- const unit=vert?Math.min(w/364,h/475):Math.min(w/742,h/271);
- const door=vert?[W*.5,H*.395]:[W*.586,H*.56];
- const rooms=[team.index,1-team.index].map((index,i)=>{
-  const x=vert?W*(.022+i*.488):W*.019,y=vert?H*.44:H*(.173+i*.405);
-  const bed=[x+w*(vert?.258:.13),y+h*(vert?.244:.508)];
-  const slots=Array.from({length:6},(_,k)=>[x+w*(vert?.201+(k%3)*.299:.536+(k%3)*.18),y+h*(vert?.582+Math.floor(k/3)*.259:.279+Math.floor(k/3)*.442)]);
-  return {x,y,w,h,p:g.players[index],bed,slots,inside:(a,b)=>a>=x&&a<x+w&&b>=y&&b<y+h};
+ const vert=W/H<1.15,n=g.players.length-1;
+ const hub=vert?[W*.5,H*.478]:[W*.578,H*.553];
+ const rooms=[mine(),...g.players.filter(p=>p!==mine())].map((p,i)=>{
+  let x,y,w,h,door;
+  if(!i){
+   [x,y,w,h]=vert?[W*.021,H*.679,W*.958,H*.303]:[W*.017,H*.198,W*.393,H*.733];
+   door=vert?[W*.5,H*.663]:[W*.417,H*.557];
+  }else{
+   const a=(i-.5)/n;
+   if(vert){
+    w=Math.min(W*.57,W*(1/n-.027));h=H*.164;x=W*a-w/2;y=H*.126;door=[W*a,H*.30];
+   }else{
+    w=W*.245;h=H*Math.min(.39,.82/n-.024);x=W*.739;y=H*(.154+.82*a)-h/2;door=[W*.725,y+h/2];
+   }
+  }
+  const split=!i&&!vert&&w/h<1.39;
+  const unit=split?Math.min(w/399,h/492):Math.min(w/627,h/258);
+  const bed=split?[x+w*.28,y+h*.229]:[x+w*.178,y+h*.446];
+  const slots=Array.from({length:6},(_,k)=>[x+w*(split?.204+(k%3)*.296:.445+(k%3)*.214),y+h*(split?.563+Math.floor(k/3)*.254:.278+Math.floor(k/3)*.446)]);
+  const gateSize=Math.min(W/1050,H/1010)*(i?.88:1.02);
+  return {x,y,w,h,p,bed,slots,door,gateSize,unit,split,inside:(a,b)=>a>=x&&a<x+w&&b>=y&&b<y+h};
  });
- return {vert,unit,door,rooms,bed:rooms[0].bed,slots:rooms[0].slots};
+ return {...rooms[0],rooms,hub,vert};
 }
-function drawBedrooms({rooms,unit:s,vert,door}){
- const [a,b]=door;
- for(const r of rooms)line(a,b,r.x+r.w/2,r.y+r.h/2,'#804f5f',55*s);
- rooms.forEach(({x,y,w,h,p,bed,slots},i)=>{
-  const {color,wood,rug,name}=bedrooms[p.room];
-  rect(x-7*s,y-6*s,w+14*s,h+16*s,'#432c51',20*s,navy,4*s);
-  rect(x,y,w,h,wood[0],15*s,color,6*s);
-  for(let j=0;j<8;j++){
-   const z=y+7*s+j*(h-14*s)/8;
-   rect(x+6*s,z,w-12*s,(h-14*s)/8-1,wood[j%2],4*s);
-   const px=x+w*(j%2?.25:.62);
-   line(px,z,px,z+(h-14*s)/8,navy+'42',2*s);
-  }
-  const top=slots[0][1]-59*s,left=slots[0][0]-57*s;
-  rect(left,top,slots[5][0]-left+57*s,slots[5][1]-top+59*s,rug,16*s,color,3*s);
-  group(...bed,vert?.78*s:.825*s,()=>cat(clock+i*.57,grad(0,61,wood[1],rug)));
-  const tx=x+w*(vert?.686:.332),ty=y+h*(vert?.235:.5);
-  const z=vert?s:Math.min(w/742,h/196),size=z*(vert?24:22);
-  rect(tx-75*z,ty-68*z,150*z,136*z,navy+'cc',15*z,color,2*z);
-  textAt((i?'好友':'我')+'·'+name,tx,ty-41*z,size,color);
-  textAt('床 '+p.bed+' 级',tx,ty,size,'#fff1cd');
-  textAt('● '+p.gold,tx,ty+40*z,size,honey);
-  const t=(g.t+i*.65)%2;
-  if(t<1){
-   const start=bed[0]+47*s,yCoin=bed[1]-(39+57*t)*s;
-   C.globalAlpha=Math.sin(t*pi);
-   oval(start,yCoin,14*s,14*s,honey,'#fff4c1',2*s);
-   star(start,yCoin,10*s,'#ea9738');
-   C.globalAlpha=1;
-  }
-  drawSlots(slots,p,!i,s);
- });
+function drawBedroom(r,i,vert){
+ const {x,y,w,h,p,bed,slots,unit:s,split,door:[a,b],gateSize:z}=r;
+ const {color,wood,rug,name}=bedrooms[p.room],edge=Math.min(w,h)*.047;
+ const health=p.hp/p.max,alert=health<.4;
+ rect(x-2,y-2,w+4,h+7,'#352344',edge*1.7,navy,3);
+ rect(x,y,w,h,wood[0],edge,alert?'#ff7d7d':color,3);
+ for(let j=0;j<7;j++){
+  const sy=y+5+j*(h-10)/7;
+  rect(x+4,sy,w-8,(h-10)/7-1,wood[j%2],edge*.35);
+  const px=x+w*(j%2?.27:.65);line(px,sy,px,sy+(h-10)/7,navy+'42',2);
+ }
+ if(!i){
+  const top=slots[0][1]-56*s,left=slots[0][0]-56*s;
+  rect(left,top,slots[5][0]-left+56*s,slots[5][1]-top+56*s,rug,15*s,color,2*s);
+  group(...bed,.81*s,()=>cat(clock,grad(0,61,wood[1],rug)));
+  const tx=split?x+.716*w:bed[0],ty=split?y+.229*h:y+h*.858;
+  if(split){
+   rect(tx-79*s,ty-60*s,158*s,120*s,navy+'cc',15*s,color,2*s);
+   textAt('我 · '+name,tx,ty-30*s,24*s,color);textAt('床 '+p.bed+' 级',tx,ty+5*s,21*s);
+   textAt('门 '+Math.ceil(p.hp),tx,ty+35*s,21*s,honey);
+  }else textAt(name+' · 床'+p.bed,tx,ty,23*s,'#fff6da',navy);
+  const t=g.t%2;
+  if(t<1){C.globalAlpha=Math.sin(t*pi);oval(bed[0]+50*s,bed[1]-(37+56*t)*s,12*s,13*s,honey,'#fff4c1',2*s);C.globalAlpha=1;}
+  drawSlots(slots,p,true,s);
+  if(g.delay>0&&p.slots.every(t=>!t))star(slots[0][0]+27*s,slots[0][1]-28*s,12*s,honey,4);
+ }else{
+  const q=Math.min(w/320,h/195),left=vert?x+w*.196:x+w*.27;
+  const size=Math.min(w/8.3,h/5.55),mid=x+w*(vert?.674:.707);
+  group(left,y+h*.495,q*.61,()=>cat(clock+i*.5,grad(0,61,wood[1],rug)));
+  const owner=p.name.length>4?p.name.slice(0,4)+'…':p.name;
+  textAt(owner,mid,y+h*.204,size,color,navy);
+  textAt(p.hp?'门 '+Math.ceil(p.hp):'已破门',mid,y+h*.46,size,alert?'#ffad91':'#fff4c8',navy);
+  const towers=p.slots.filter(t=>t);
+  if(!towers.length)textAt(name,mid,y+h*.716,size*.84,'#f6f1ff',navy);
+  else towers.forEach((t,k)=>{
+   const x1=mid+(k%3-1)*q*44,y1=y+h*(towers.length>3?.65+.168*Math.floor(k/3):.72);
+   group(x1,y1,q*(towers.length>3?.335:.435),()=>prop(t.kind,t.lv,clock));
+  });
+ }
+ if(alert)glow(a,b,115*z,'#ff617cb0');
+ group(a,b,z,()=>gate(clock,p.door,p.shake>0));
+ if(!p.hp){line(a-32*z,b-38*z,a+32*z,b+38*z,'#ff7c79',10*z);line(a+32*z,b-38*z,a-32*z,b+38*z,'#ff7c79',10*z);}
+ bar(a,b-91*z,114*z,health,alert?'#ff6779':lime);
+}
+function drawParty(){
+ const layout=teamLayout(),{rooms,hub:[u,v],vert}=layout,z=Math.min(W/804,H/839);
+ sky(g.level);
+ const byRoom=id=>rooms.find(r=>r.p.room===id);
+ function point(o){
+  const [a,b]=byRoom(o.target).door;
+  const t=.78*clamp((1-o.d)/.888,0,1);
+  const drift=Math.sin(pi*t)*(o.j%3-1)*13*z;
+  return [u+(a-u)*t+(vert?drift:0),v+(b-v)*t+(vert?0:drift)];
+ }
+ for(const r of rooms){
+  const [a,b]=r.door,c=bedrooms[r.p.room].color;
+  line(u,v,a,b,navy,80*z);line(u,v,a,b,c+'99',72*z);line(u,v,a,b,'#41365b',65*z);
+  for(let i=1;i<5;i++)oval(u+(a-u)*i/5,v+(b-v)*i/5,5*z,5*z,c+'8c');
+ }
+ rooms.forEach((r,i)=>drawBedroom(r,i,vert));
+ glow(u,v,90*z,'#a963ffaf');
+ oval(u,v,43*z,43*z,'#272049','#cfafff',4*z);
+ group(u,v,z,()=>{star(0,0,36,'#7859b5',8);star(0,0,23,'#faddff',4);},clock*.7);
+ for(const m of g.monsters){
+  const [x,y]=point(m);
+  group(x,y,z*(m.type===3?1:.77),()=>{
+   if(m.slow)glow(0,0,50,'#7cfaff9c');
+   monster(m.type,clock+m.j,m.glint>0);
+   bar(0,m.type===3?-80:-52,65,m.hp/m.max,m.slow?lime:'#ff8496');
+  });
+ }
+ for(const r of g.rays){
+  const room=byRoom(r.room);
+  const [x,y]=room===rooms[0]?room.slots[r.i]:room.door,[a,b]=point(r);
+  C.globalAlpha=clamp(r.life/.17,0,1);
+  line(x,y,a,b,r.ice?lime:bedrooms[r.room].color,z*7);line(x,y,a,b,'#fffce4',2*z);
+  star(a,b,18*z,'#fff4ab',7);C.globalAlpha=1;
+ }
+ drawStorm();
 }
 
 // The inviter owns the simulation. The other browser sends only selections and moves.
@@ -996,32 +1145,51 @@ function validParty(s){
  if(!s||typeof s.hold!=='boolean'||typeof s.away!=='boolean'||!number(s.t)||!integerIn(s.level,0,2)||!integerIn(s.round,1,1e6)||!['rooms','play','won','lost'].includes(s.mode)||
   !integerIn(s.wave,0,5)||!integerIn(s.door,1,5)||!number(s.max)||s.max<=0||!number(s.hp)||s.hp<0||s.hp>s.max||
   !number(s.delay)||!number(s.kills)||!number(s.flash)||!number(s.earned)||!number(s.shake))return false;
- if(!list(s.players,2,p=>p&&integerIn(p.room,s.mode==='rooms'?-1:0,3)&&typeof p.ready==='boolean'&&integerIn(p.bed,1,5)&&
-  integerIn(p.gold,0,1e6)&&number(p.storm)&&list(p.slots,6,validSlot)&&p.slots.length===6)||s.players.length!==2)return false;
- const [a,b]=s.players;
- return (a.room<0||a.room!==b.room)&&
-  list(s.monsters,16,m=>m&&integerIn(m.type,0,3)&&[m.hp,m.max,m.d,m.j,m.slow,m.glint].every(number)&&m.max>0)&&
-  list(s.rays,32,r=>r&&integerIn(r.i,0,5)&&[r.d,r.j,r.life].every(number)&&s.players.some(p=>p.room===r.room));
+ const validPlayer=p=>p&&typeof p.name==='string'&&skyNames.test(p.name)&&integerIn(p.room,s.mode==='rooms'?-1:0,3)&&typeof p.ready==='boolean'&&
+  integerIn(p.bed,1,5)&&integerIn(p.door,1,5)&&number(p.max)&&p.max>0&&number(p.hp)&&p.hp>=0&&p.hp<=p.max&&number(p.shake)&&
+  integerIn(p.gold,0,1e6)&&number(p.storm)&&list(p.slots,6,validSlot)&&p.slots.length===6;
+ if(!list(s.players,4,validPlayer)||s.players.length<2)return false;
+ const rooms=s.players.map(p=>p.room).filter(n=>n!==-1);
+ return new Set(rooms).size===rooms.length&&
+  list(s.monsters,48,m=>m&&rooms.includes(m.target)&&integerIn(m.type,0,3)&&[m.hp,m.max,m.d,m.j,m.slow,m.glint].every(number)&&m.max>0)&&
+  list(s.rays,48,r=>r&&integerIn(r.i,0,5)&&[r.d,r.j,r.life].every(number)&&rooms.includes(r.room)&&rooms.includes(r.target));
 }
-function partyState(level,round){
- const state=init(level);
- const players=[0,1].map(()=>({room:-1,ready:false,gold:state.gold,bed:1,income:0,storm:0,slots:Array(6).fill(null)}));
- return {...state,round,mode:'rooms',players,hold:false,away:false};
+function nightPlayer(name){
+ return {name,room:-1,ready:false,gold:70,bed:1,income:0,storm:0,door:1,hp:125,max:125,shake:0,slots:Array(6).fill(null)};
+}
+function partyState(level,round,nicks){
+ return {...init(level),round,mode:'rooms',players:nicks.map(nightPlayer),cursor:round-1,hold:false,away:false};
 }
 function createNightTeam(){
  const menu=$('social'),sheet=$('sheet'),dialog=$('pairing'),body=$('pairBody');
- let backup=null,index=0,partner='',timer=0,lastPage='',friends;
+ let backup=null,index=0,timer=0,lastPage='',friends,links=[],joining=false;
  const live={
-  get active(){return !!backup;},get host(){return !!backup&&index===0;},get guest(){return !!backup&&index===1;},
+  get active(){return !!backup;},get host(){return !!backup&&index===0;},get guest(){return !!backup&&index>0;},
+  get canInvite(){return live.host&&g.mode==='rooms'&&g.players.length<4;},
   get index(){return index;},get browsing(){return menu.open;},get dialog(){return dialog.open;},
   show(){if(live.active)live.pause();else friends.show();},
-  enter(host,name){
-   save();
-   backup={state:g,modal:panel.open};partner=name;index=host?0:1;
-   panel.close();menu.close();$('message').hidden=true;
-   $('friends').hidden=true;
-   g=partyState(0,1);timer=0;lastPage='';lastUI='';
+  enter(host,name,id,local){
+   if(live.active){
+    if(!live.canInvite||links.includes(id))return;
+    links.push(id);g.players.push(nightPlayer(name));present();sync();return;
+   }
+   save();backup={state:g,modal:panel.open};index=host?0:1;
+   links=host?[null,id]:[id];joining=!host;
+   panel.close();menu.close();$('message').hidden=true;$('friends').hidden=true;
+   g=partyState(0,1,host?[local,name]:[name,local]);timer=0;lastPage='';lastUI='';
    present();if(host)sync();
+  },
+  depart(id){
+   const i=links.indexOf(id);if(i<=0)return;
+   const old=g.players.splice(i,1)[0];links.splice(i,1);
+   if(g.mode==='play'){
+    g.left=Math.ceil(g.left*g.players.length/(g.players.length+1));
+    g.rays=g.rays.filter(r=>r.room!==old.room&&r.target!==old.room);
+    if(!g.players.some(p=>p.hp>0))end(false,'房门都被攻破了');
+    else for(const m of g.monsters)if(m.target===old.room){m.target=pickDoor().room;m.d=1;m.wait=.6;}
+   }else{g.rays=[];g.monsters=[];}
+   advanceIfReady();
+   const msg=old.name+' 已离队';note(msg);present();sync(-1,msg);
   },
   exit(){
    if(!backup)return;
@@ -1032,31 +1200,33 @@ function createNightTeam(){
    if(modal){paused=true;panel.showModal();}
    else if(g.mode==='play')stop();
   },
-  receive(d){
+  receive(d,id){
+   const i=links.indexOf(id);
    if(live.host){
-    if(d.k==='nightMove'&&d.round===g.round)perform(1,d.id,d.slot);
+    if(i>0&&d.k==='nightMove'&&d.round===g.round)perform(i,d.id,d.slot);
     return;
    }
-   if(d.k!=='nightState'||!validParty(d.state)||d.state.round<g.round)return;
+   if(i!==0||d.k!=='nightState'||!validParty(d.state)||!integerIn(d.index,1,d.state.players.length-1)||d.state.round<g.round)return;
    const next=d.state;
-   const changed=g.round!==next.round||g.mode!==next.mode;
+   const changed=joining||g.round!==next.round||g.mode!==next.mode||g.players.length!==next.players.length;
    next.pick=changed||d.clear===g.pick?-1:g.pick;
    if(g.wave<next.wave)note(next.wave===5?'最后一波！梦魇王来了':'第 '+next.wave+' 波梦怪出现了');
    if(next.flash>g.flash)fx(960,125,.46);
-   if(next.hp<g.hp)fx(120,49);
+   if(next.players[d.index].hp<mine().hp)fx(120,49);
    if(next.rays.length>g.rays.length)fx(440,135,.045);
    if(typeof d.tip==='string'&&d.tip.length<65)note(d.tip);
-   g=next;
+   g=next;index=d.index;joining=false;
    if(changed||g.mode!=='play'||paused||g.hold||g.away)present();
    else if(d.clear!==undefined){refresh();fx(300,880,.14);}
   },
   action(id){
    if(live.host)perform(0,id,g.pick);
-   else friends.send({k:'nightMove',round:g.round,id,slot:g.pick});
+   else if(!joining)friends.sendTo(links[0],{k:'nightMove',round:g.round,id,slot:g.pick});
   },
   handle(id){
    if(id==='leave'){friends.act({social:'leave'});return;}
-   if(['ready','resume','again'].includes(id)||/^room[0-3]$/.test(id)){live.action(id);return;}
+   if(id==='inviteMore'&&live.canInvite){friends.show();return;}
+   if(['ready','begin','resume','again'].includes(id)||/^room[0-3]$/.test(id)){live.action(id);return;}
    if(!paused&&g.mode==='play'){control(id);refresh();}
   },
   pause(){if(g.mode==='play'&&!paused)live.action('pause');},
@@ -1070,65 +1240,86 @@ function createNightTeam(){
    else if(timer<=0)sync();
   }
  };
- function sync(tip,clear){
-  timer=.08;friends.send({k:'nightState',state:g,tip,clear});
+ function sync(who,tip,clear){
+  timer=.09;
+  // Only nicknames and seat numbers are shared. Peer addresses stay with the host.
+  for(let i=1;i<links.length;i++){
+   const packet={k:'nightState',index:i,state:g};
+   if(who===i||who===-1){packet.tip=tip;packet.clear=clear;}
+   friends.sendTo(links[i],packet);
+  }
+ }
+ function advanceIfReady(){
+  if(['won','lost'].includes(g.mode)&&g.players.every(p=>p.ready)){
+   g=partyState(g.mode==='won'?(g.level+1)%names.length:g.level,g.round+1,g.players.map(p=>p.name));
+  }
  }
  function perform(who,id,slot){
-  const p=g.players[who],other=g.players[1-who];
-  if(typeof id!=='string'||!integerIn(slot,-1,5))return;
+  const p=g.players[who];
+  if(!p||typeof id!=='string'||!integerIn(slot,-1,5))return;
   if(g.mode==='rooms'){
-   if(/^room[0-3]$/.test(id)&&!p.ready&&other.room!==+id[4])p.room=+id[4];
-   else if(id==='ready'&&p.room>=0){
-    p.ready=!p.ready;
-    if(p.ready&&other.ready){g.mode='play';g.away=document.hidden;fx(240,595);}
+   if(/^room[0-3]$/.test(id)&&!p.ready&&!g.players.some(q=>q.room===+id[4]))p.room=+id[4];
+   else if(id==='ready'&&p.room>=0)p.ready=!p.ready;
+   else if(id==='begin'&&!who&&!friends.pending&&g.players.every(q=>q.ready&&q.room>=0)){
+    g.mode='play';g.away=document.hidden;fx(240,595);
    }
   }else if(g.mode==='play'){
    if(id==='pause')g.hold=true;
    else if(id==='resume'&&!g.away)g.hold=false;
-   else if(!g.hold&&!g.away&&nightMoves.includes(id)){
-    let tip;
-    const success=applyMove(id,p,slot,msg=>{tip=msg;});
+   else if(!g.hold&&!g.away&&(nightMoves.includes(id)||/^aid[0-3]$/.test(id))){
+    let tip,success;
+    if(id.startsWith('aid')){
+     const ally=g.players.find(q=>q.room===+id[3]&&q!==p);
+     if(!ally)return;
+     if(ally.hp===ally.max)tip=ally.name+' 的房门完好';
+     else if(p.gold<19)tip='修补队友的门需要 19 金币';
+     else{p.gold-=19;ally.hp=Math.min(ally.max,ally.hp+72);tip='已帮 '+ally.name+' 修门，花费 19 金币';}
+    }else success=applyMove(id,p,slot,msg=>{tip=msg;});
     const clear=success&&id!=='storm'?slot:undefined;
     if(!who){
      if(tip)note(tip);
      if(clear!==undefined)g.pick=-1;
-     refresh();sync();
-    }else sync(tip,clear);
-    return;
+     refresh();
+    }
+    sync(who,tip,clear);return;
    }else return;
   }else if(id==='again'){
-   p.ready=!p.ready;
-   if(p.ready&&other.ready)g=partyState(g.mode==='won'?(g.level+1)%names.length:g.level,g.round+1);
+   p.ready=!p.ready;advanceIfReady();
   }else return;
   present();sync();
  }
  function present(){
-  const p=mine(),other=g.players[1-index],rooms=g.mode==='rooms',playing=g.mode==='play';
+  const p=mine(),rooms=g.mode==='rooms',playing=g.mode==='play';
   paused=!playing||!!g.hold||!!g.away;
   refresh();
   if(!paused){
    if(dialog.open){dialog.close();field.focus({preventScroll:true});}
    lastPage='';return;
   }
-  const who='<div class="partyHeading">双人守夜　·　'+partner+' 和你</div>';
+  const ready=g.players.filter(q=>q.ready).length,count=g.players.length,all=ready===count;
+  const who='<div class="partyHeading">组队守夜 · '+count+' / 4 人　'+(live.host?'我是房主':'房主 '+g.players[0].name)+'</div>';
   let content='';
-  if(rooms){
+  if(joining)content='<h2>正在同步队伍…</h2>';
+  else if(rooms){
    const symbols=['☾','♧','✿','✦'];
    const picks=bedrooms.map(({name,color},i)=>{
-    const own=p.room===i,taken=other.room===i;
-    const state=own?(p.ready?'你已躺下':'你选了这间'):taken?(other.ready?'好友已躺下':'好友已选'):'空房';
+    const player=g.players.find(q=>q.room===i),own=p===player,taken=player&&!own;
+    const state=player?(own?'我':player.name)+(player.ready?' · 已躺下':' · 已选'):'空房';
     return '<button class="roomChoice '+(own?'chosen':'')+'" style="--tone:'+color+'" data-action="room'+i+'" '+(taken||p.ready?'disabled':'')+' aria-pressed="'+own+'"><span aria-hidden="true">'+symbols[i]+'</span><strong>'+name+'</strong><small>'+state+'</small></button>';
    }).join('');
-   content='<h2>各选一间卧室</h2><p>第 '+(g.level+1)+' 关 · '+names[g.level]+'　两人都躺下后开始赚金币。</p><div class="roomGrid">'+picks+'</div>'+
-    '<p class="readyLine">'+(other.ready?'好友已准备好':other.room<0?'好友正在选房':'好友选了'+bedrooms[other.room].name)+' · '+(p.ready?'等好友躺下':p.room===-1?'请点一间空房':'点下方按钮准备')+'</p>'+
-    '<button class="gold primary" data-action="ready" '+(p.room<0?'disabled':'')+'>'+(p.ready?'取消准备':'躺下准备')+'</button>';
+   const waiting=g.players.filter(q=>q.room===-1).map(q=>q===p?'我':q.name);
+   const status=waiting.length?'待选房 · '+waiting.join('、'):all?(live.host?'全员准备好，可以开始了':'等房主开始守夜'):'已躺下 '+ready+' / '+count+' 人';
+   content='<h2>各选一间卧室</h2><p>第 '+(g.level+1)+' 关 · '+names[g.level]+'　各守一扇门，互相支援。</p><div class="roomGrid">'+picks+'</div>'+
+    '<p class="readyLine">'+status+'</p><div class="partyButtons">'+(live.canInvite?btn('inviteMore','继续邀请'):'')+
+    '<button class="'+(all&&live.host?'':'gold')+'" data-action="ready" '+(p.room<0?'disabled':'')+'>'+(p.ready?'取消准备':'躺下准备')+'</button>'+
+    (all&&live.host?btn('begin','开始守夜','','gold'):'')+'</div>';
   }else if(playing){
-   content='<h2>'+(g.away?'等待房主回来':'双方已暂停')+'</h2><p>点自己房间里的 ＋ 建星炮，点床升级赚金币。两人都能加固或修补大门，还能分别使用流星雨。</p>'+
+   content='<h2>'+(g.away?'等待房主回来':'全队已暂停')+'</h2><p>点 ＋ 建炮塔，点小床升级。梦怪分路打门。点好友房间花 19 金币帮忙修门，流星雨能打中所有路的梦怪。所有门同时被攻破才会失败。</p>'+
     (g.away?'<p>房主回到游戏页面后就能继续。</p>':btn('resume','一起继续','','gold primary'));
   }else{
    const win=g.mode==='won',next=win?(g.level+1)%names.length:g.level;
-   content='<h2>'+(win?(g.level===2?'守住最后一夜！':'一起守到天亮了！'):'大门被攻破了')+'</h2><p>两人共击退 '+g.kills+' 只梦怪，守住 '+(win?5:Math.max(0,g.wave-1))+' 波。'+(win?'':'先造星炮，再升级小床。')+'</p>'+
-    '<p class="readyLine">'+(other.ready?'好友已准备好':p.ready?'等待好友确认':'两人确认后重新选房')+'</p>'+
+   content='<h2>'+(win?(g.level===2?'守住最后一夜！':'一起守到天亮了！'):'所有房门都被攻破了')+'</h2><p>全队共击退 '+g.kills+' 只梦怪，守住 '+(win?5:Math.max(0,g.wave-1))+' 波。'+(win?'':'先造星炮，再升级小床。')+'</p>'+
+    '<p class="readyLine">'+ready+' / '+count+' 人已确认，全员确认后重新选房</p>'+
     btn('again',p.ready?'取消准备':(win&&next?'下一关':'再来一次')+' · '+names[next],'','gold primary');
   }
   const html=who+content+btn('leave','退出组队','','leave');
@@ -1154,6 +1345,8 @@ function createNightTeam(){
 }
 
 const $=id=>document.getElementById(id),field=$('arena'),panel=$('panel');
+const campaigns=typeof chooseCampaign==='function';
+function progressKey(){return campaigns?campaignKey():saveName;}
 let team=null,g,record,paused=false,sound=false,ac,lastSave=0,lastUI='',lastStat='',lastNotice=0;
 function fx(freq=520,end=220,duration=.08){
  if(!sound||!ac)return;
@@ -1167,7 +1360,7 @@ function note(s,dt=1.65){
 }
 function save(){
  if(team?.active||!record.started)return;
- try{parent.gameStore.setItem(saveName,JSON.stringify({...record,level:g.level,state:g}));}
+ try{parent.gameStore.setItem(progressKey(),JSON.stringify({...record,level:g.level,state:g}));}
  catch{if(!record.warned){record.warned=true;note('此浏览器暂时无法保存进度');}}
 }
 function end(win,reason){
@@ -1191,7 +1384,7 @@ function play(level){
 }
 function popup(title,body,buttons){
  paused=true;save();
- $('paper').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="pair">'+buttons+'</div>'+(team?btn('friends','好友联机','','socialLink'):'')+($('home')?btn('home','返回大厅','','homeLink'):'');
+ $('paper').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="pair">'+buttons+'</div>'+(campaigns?btn('switch','切换到'+otherGame(),'','modeLink'):'')+(team?btn('friends','好友联机','','socialLink'):'')+($('home')?btn('home','返回大厅','','homeLink'):'');
  if(!panel.open)panel.showModal();panel.scrollTop=0;
 }
 function resume(){
@@ -1210,7 +1403,8 @@ function result(){
   btn('menu','回到选关')+btn(win&&!last?'next':'retry',win&&!last?'下一关':'重玩本关','','gold'));
 }
 function refresh(){
- $('chapter').textContent=(team?.active?'双人 · 第':'第')+(g.level+1)+'关 · '+names[g.level];
+ if(campaigns)$('campaign').textContent=otherGame();
+ $('chapter').textContent=(team?.active?g.players.length+'人 · 第':'第')+(g.level+1)+'关 · '+names[g.level]+(campaigns?(isFort?' · 塔防':' · 护送'):'');
  $('pause').hidden=g.mode!=='play';
  const [left,right]=statusLine();
  if(lastStat!==left+right){$('meter').innerHTML=left;$('points').innerHTML=right;lastStat=left+right;}
@@ -1223,6 +1417,13 @@ function choose(){
  popup('选择关卡','已解锁的关卡可以重复挑战。',names.map((s,i)=>'<button data-action="level'+i+'" '+(i>record.cleared?'disabled':'')+'>'+s+'</button>').join(''));
 }
 function handle(id){
+ if(id==='switch'&&campaigns){
+  save();panel.close();chooseCampaign();loadProgress();
+  lastStat='';lastUI='';$('message').hidden=true;refresh();if(C)draw();
+  if(g.mode==='play')stop();
+  if(['won','lost'].includes(g.mode))result();
+  return;
+ }
  if(team?.active){team.handle(id);return;}
  if(id==='friends'){team?.show();return;}
  if(id==='home'){save();parent.postMessage('lobby-home','*');return;}
@@ -1236,13 +1437,16 @@ function handle(id){
  if(g.mode!=='play')return;
  control(id);save();refresh();
 }
-function run(){
+function loadProgress(){
  let saved;
- try{saved=JSON.parse(parent.gameStore.getItem(saveName));}catch{}
+ try{saved=JSON.parse(parent.gameStore.getItem(progressKey()));}catch{}
  record={started:false,cleared:0};prepare(0);
  if(saved?.started&&Number.isInteger(saved.level)&&names[saved.level]&&saved.state?.level===saved.level&&['play','ready','won','lost'].includes(saved.state.mode)){
   g=saved.state;record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
  }
+}
+function run(){
+ loadProgress();
  if(typeof createNightTeam==='function')team=createNightTeam();
  function resize(){
   const w=field.clientWidth,h=field.clientHeight;if(!w||!h)return;
@@ -1288,14 +1492,20 @@ function run(){
  });
  let pointer=null;
  field.onpointerdown=e=>{
-  if(pointer||g.mode!=='play')return;
+  if(pointer||paused||g.mode!=='play'&&!(campaigns&&isFort&&g.mode==='ready'))return;
   field.setPointerCapture(e.pointerId);
   pointer={x:e.clientX,y:e.clientY,id:e.pointerId};
  };
  field.onpointerup=e=>{
   if(pointer?.id!==e.pointerId)return;
   const r=field.getBoundingClientRect(),dy=e.clientY-pointer.y;pointer=null;
-  if(paused||g.mode!=='play')return;
+  if(paused)return;
+  if(campaigns&&isFort&&g.mode==='ready'){
+   tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,dy);
+   if(g.pick>=0)play();
+   return;
+  }
+  if(g.mode!=='play')return;
   tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,dy);
   refresh();save();
  };
@@ -1305,7 +1515,7 @@ function run(){
   if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
   if(e.code==='Escape'||e.code==='KeyP'){stop();return;}
   if(g.mode==='ready'&&e.target.tagName!=='BUTTON'&&['Space','Enter'].includes(e.code)){e.preventDefault();play();return;}
-  const action=keymap[e.code];if(action){e.preventDefault();handle(action);field.focus({preventScroll:true});}
+  const action=keymap[e.code];if(action){if(campaigns&&isFort&&g.mode==='ready'&&action.startsWith('post'))play();e.preventDefault();handle(action);field.focus({preventScroll:true});}
  });
  window.addEventListener('pagehide',save);
  document.addEventListener('visibilitychange',()=>{if(team?.active)team.visibility();else if(document.hidden)stop();});

@@ -8,102 +8,102 @@ const pages={
   "sky": {
     "title": "星屿方块",
     "key": "lexue-sky-1",
-    "url": "games/sky.html?v=29"
+    "url": "games/sky.html?v=30"
   },
   "ride": {
     "title": "赵云与阿斗",
     "key": "lexue-ride-1",
-    "url": "games/ride.html?v=29"
+    "url": "games/ride.html?v=30"
   },
   "night": {
     "title": "躺平守夜",
     "key": "lexue-night-1",
-    "url": "games/night.html?v=29"
+    "url": "games/night.html?v=30"
   },
   "chess": {
     "title": "国际象棋",
     "key": "cloud-chess-v1",
-    "url": "games/chess.html?v=29"
+    "url": "games/chess.html?v=30"
   },
   "xiangqi": {
     "title": "中国象棋",
     "key": "landscape-xiangqi-v1",
-    "url": "games/xiangqi.html?v=29"
+    "url": "games/xiangqi.html?v=30"
   },
   "gomoku": {
     "title": "五子棋",
     "key": "bamboo-gomoku-v1",
-    "url": "games/gomoku.html?v=29"
+    "url": "games/gomoku.html?v=30"
   },
   "weiqi": {
     "title": "围棋",
     "key": "pine-weiqi-v1",
-    "url": "games/weiqi.html?v=29"
+    "url": "games/weiqi.html?v=30"
   },
   "army": {
     "title": "军棋",
     "key": "jade-army-1",
-    "url": "games/army.html?v=29"
+    "url": "games/army.html?v=30"
   },
   "jungle": {
     "title": "斗兽棋",
     "key": "jade-jungle-1",
-    "url": "games/jungle.html?v=29"
+    "url": "games/jungle.html?v=30"
   },
   "landlord": {
     "title": "斗地主",
     "key": "landlord-1",
-    "url": "games/landlord.html?v=29"
+    "url": "games/landlord.html?v=30"
   },
   "flight": {
     "title": "飞行棋",
     "key": "lexue-flight-1",
-    "url": "games/flight.html?v=29"
+    "url": "games/flight.html?v=30"
   },
   "poetry": {
     "title": "古诗背诵",
     "key": "lexue-poetry-1",
-    "url": "games/poetry.html?v=29"
+    "url": "games/poetry.html?v=30"
   },
   "idiom": {
     "title": "成语接龙",
     "key": "lexue-idiom-1",
-    "url": "games/idiom.html?v=29"
+    "url": "games/idiom.html?v=30"
   },
   "chinese": {
     "title": "语文学习器",
     "key": "school-chinese-1",
-    "url": "games/chinese.html?v=29"
+    "url": "games/chinese.html?v=30"
   },
   "math": {
     "title": "数学学习器",
     "key": "school-math-1",
-    "url": "games/math.html?v=29"
+    "url": "games/math.html?v=30"
   },
   "english": {
     "title": "英语学习器",
     "key": "school-english-1",
-    "url": "games/english.html?v=29"
+    "url": "games/english.html?v=30"
   },
   "riddle": {
     "title": "脑筋急转弯",
     "key": "school-riddle-1",
-    "url": "games/riddle.html?v=29"
+    "url": "games/riddle.html?v=30"
   },
   "music": {
     "title": "音乐教室",
     "key": "lexue-music-1",
-    "url": "games/music.html?v=29"
+    "url": "games/music.html?v=30"
   },
   "grading": {
     "title": "作业批改器",
     "key": "lexue-grading-1",
-    "url": "games/grading.html?v=29"
+    "url": "games/grading.html?v=30"
   }
 };
 function showList(){
   $('quests').hidden=filter!=='all';
-  $('rideStart').textContent=record('ride')?'继续突围 →':'上马突围 →';
+  $('rideStart').textContent=record('ride')?.state?.fort?'继续守营 →':'布阵守营 →';
   $('nightStart').textContent=record('night')?'继续守夜 →':'守护小屋 →';
   $('launch').textContent=record('sky')?'继续冒险 →':'进入世界 →';
   $('games').innerHTML=lists[filter].map(card).join('');
@@ -125,7 +125,7 @@ window.gameStore={
 };
 function record(id){
   try{
-    const saved=JSON.parse(gameStore.getItem(pages[id].key));
+    const saved=JSON.parse((id==='ride'&&gameStore.getItem(pages[id].key+'-fort'))||gameStore.getItem(pages[id].key));
     if(saved?.started || id==='flight'&&saved?.die || saved?.moves?.length || saved?.round && (saved.round.i>0 || saved.round.answers.length>0 || saved.wrong.length>0))return saved;
   }catch{}
   return null;
@@ -137,7 +137,7 @@ function card(id){
 }
 function row(id){
   const data=record(id),n=data?.moves?.length;
-  const desc=['ride','night'].includes(id)?'第 '+(Number(data.level)+1)+' 关 · 已通关 '+data.cleared+' / 3':id==='sky'?'浮岛冒险 · '+(Number(data?.stars)||0)+' 颗星星':id==='flight'?data.n+' 方对弈 · '+(data.winner>=0?'已结束':'已掷 '+(n+(data.die?1:0))+' 次'):id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
+  const desc=['ride','night'].includes(id)?(id==='ride'?(data.state?.fort?'塔防 · ':'护送 · '):'')+'第 '+(Number(data.level)+1)+' 关 · 已通关 '+data.cleared+' / 3':id==='sky'?'浮岛冒险 · '+(Number(data?.stars)||0)+' 颗星星':id==='flight'?data.n+' 方对弈 · '+(data.winner>=0?'已结束':'已掷 '+(n+(data.die?1:0))+' 次'):id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
   return '<button class="row '+id+'" data-open="'+id+'"><span class="art"></span><span><b>'+pages[id].title+'</b><small>'+desc+'</small></span>'+arrow+'</button>';
 }
 function showSaves(){
