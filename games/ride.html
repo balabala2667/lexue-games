@@ -451,7 +451,7 @@ function cover(){
 }
 
 const $=id=>document.getElementById(id),field=$('arena'),panel=$('panel');
-let g,record,paused=false,sound=false,ac,lastSave=0,lastUI='',lastStat='',lastNotice=0;
+let team=null,g,record,paused=false,sound=false,ac,lastSave=0,lastUI='',lastStat='',lastNotice=0;
 function fx(freq=520,end=220,duration=.08){
  if(!sound||!ac)return;
  const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
@@ -463,14 +463,15 @@ function note(s,dt=1.65){
  $('message').textContent=s;$('message').hidden=false;lastNotice=clock+dt;
 }
 function save(){
- if(!record.started)return;
+ if(team?.active||!record.started)return;
  try{parent.gameStore.setItem(saveName,JSON.stringify({...record,level:g.level,state:g}));}
  catch{if(!record.warned){record.warned=true;note('此浏览器暂时无法保存进度');}}
 }
 function end(win,reason){
  if(g.mode!=='play')return;
  g.mode=win?'won':'lost';g.result=reason;
- if(win)record.cleared=Math.max(record.cleared,g.level+1);
+ if(team?.active)for(const p of g.players)p.ready=false;
+ if(win&&!team?.active)record.cleared=Math.max(record.cleared,g.level+1);
  fx(win?330:260,win?860:48,.25);save();
 }
 function btn(id,title,desc='',cls=''){
@@ -487,13 +488,15 @@ function play(level){
 }
 function popup(title,body,buttons){
  paused=true;save();
- $('paper').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="pair">'+buttons+'</div>'+($('home')?btn('home','返回大厅','','homeLink'):'');
+ $('paper').innerHTML='<h2>'+title+'</h2><p>'+body+'</p><div class="pair">'+buttons+'</div>'+(team?btn('friends','好友联机','','socialLink'):'')+($('home')?btn('home','返回大厅','','homeLink'):'');
  if(!panel.open)panel.showModal();panel.scrollTop=0;
 }
 function resume(){
  panel.close();paused=false;lastUI='';refresh();field.focus({preventScroll:true});
 }
 function stop(help=false){
+ if(team?.active){team.pause();return;}
+ if(team?.browsing)return;
  if(panel.open)return;
  if(help)popup('怎么玩',tutorial,btn('resume',g.mode==='play'?'继续游戏':'知道了','','gold'));
  else if(g.mode==='play')popup('稍事休息',names[g.level]+'　·　进度已保存',btn('retry','重玩本关')+btn('resume','继续游戏','','gold'));
@@ -504,7 +507,7 @@ function result(){
   btn('menu','回到选关')+btn(win&&!last?'next':'retry',win&&!last?'下一关':'重玩本关','','gold'));
 }
 function refresh(){
- $('chapter').textContent='第'+(g.level+1)+'关 · '+names[g.level];
+ $('chapter').textContent=(team?.active?'双人 · 第':'第')+(g.level+1)+'关 · '+names[g.level];
  $('pause').hidden=g.mode!=='play';
  const [left,right]=statusLine();
  if(lastStat!==left+right){$('meter').innerHTML=left;$('points').innerHTML=right;lastStat=left+right;}
@@ -517,6 +520,8 @@ function choose(){
  popup('选择关卡','已解锁的关卡可以重复挑战。',names.map((s,i)=>'<button data-action="level'+i+'" '+(i>record.cleared?'disabled':'')+'>'+s+'</button>').join(''));
 }
 function handle(id){
+ if(team?.active){team.handle(id);return;}
+ if(id==='friends'){team?.show();return;}
  if(id==='home'){save();parent.postMessage('lobby-home','*');return;}
  if(id==='resume'){resume();return;}
  if(id==='choose'||id==='menu'){choose();return;}
@@ -535,6 +540,7 @@ function run(){
  if(saved?.started&&Number.isInteger(saved.level)&&names[saved.level]&&saved.state?.level===saved.level&&['play','ready','won','lost'].includes(saved.state.mode)){
   g=saved.state;record={started:true,cleared:clamp(saved.cleared|0,0,names.length)};
  }
+ if(typeof createNightTeam==='function')team=createNightTeam();
  function resize(){
   const w=field.clientWidth,h=field.clientHeight;if(!w||!h)return;
   const scale=Math.min(window.devicePixelRatio||1,2,Math.sqrt(2200000/(w*h)));
@@ -546,12 +552,13 @@ function run(){
  let then=0,uiDue=0;
  function tick(t){
   const dt=Math.min(.09,Math.max(0,(t-then)*.001));then=t;
-  if(!paused&&!document.hidden&&C){
+  if(!paused&&!team?.browsing&&!document.hidden&&C){
    clock+=dt;
-   if(g.mode==='play'){
+   if(g.mode==='play'&&!team?.guest){
     const n=Math.ceil(dt/.02);
     for(let i=0;i<n&&g.mode==='play';i++)update(dt/n);
-    if(g.mode!=='play')result();
+    if(team?.active)team.frame(dt);
+    else if(g.mode!=='play')result();
     if(clock>lastSave){lastSave=clock+.65;save();}
    }
    if(clock>lastNotice)$('message').hidden=true;
@@ -591,14 +598,14 @@ function run(){
  };
  field.onlostpointercapture=()=>{pointer=null;};
  window.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||panel.open)return;
+  if(team?.browsing||team?.dialog||e.ctrlKey||e.altKey||e.metaKey||e.repeat||panel.open)return;
   if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
   if(e.code==='Escape'||e.code==='KeyP'){stop();return;}
   if(g.mode==='ready'&&e.target.tagName!=='BUTTON'&&['Space','Enter'].includes(e.code)){e.preventDefault();play();return;}
   const action=keymap[e.code];if(action){e.preventDefault();handle(action);field.focus({preventScroll:true});}
  });
  window.addEventListener('pagehide',save);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ document.addEventListener('visibilitychange',()=>{if(team?.active)team.visibility();else if(document.hidden)stop();});
  window.addEventListener('resize',resize);
  resize();refresh();
  if(g.mode==='play')stop();
