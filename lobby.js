@@ -8,91 +8,103 @@ const pages={
   "sky": {
     "title": "星屿方块",
     "key": "lexue-sky-1",
-    "url": "games/sky.html?v=27"
+    "url": "games/sky.html?v=28"
+  },
+  "ride": {
+    "title": "赵云与阿斗",
+    "key": "lexue-ride-1",
+    "url": "games/ride.html?v=28"
+  },
+  "night": {
+    "title": "躺平守夜",
+    "key": "lexue-night-1",
+    "url": "games/night.html?v=28"
   },
   "chess": {
     "title": "国际象棋",
     "key": "cloud-chess-v1",
-    "url": "games/chess.html?v=27"
+    "url": "games/chess.html?v=28"
   },
   "xiangqi": {
     "title": "中国象棋",
     "key": "landscape-xiangqi-v1",
-    "url": "games/xiangqi.html?v=27"
+    "url": "games/xiangqi.html?v=28"
   },
   "gomoku": {
     "title": "五子棋",
     "key": "bamboo-gomoku-v1",
-    "url": "games/gomoku.html?v=27"
+    "url": "games/gomoku.html?v=28"
   },
   "weiqi": {
     "title": "围棋",
     "key": "pine-weiqi-v1",
-    "url": "games/weiqi.html?v=27"
+    "url": "games/weiqi.html?v=28"
   },
   "army": {
     "title": "军棋",
     "key": "jade-army-1",
-    "url": "games/army.html?v=27"
+    "url": "games/army.html?v=28"
   },
   "jungle": {
     "title": "斗兽棋",
     "key": "jade-jungle-1",
-    "url": "games/jungle.html?v=27"
+    "url": "games/jungle.html?v=28"
   },
   "landlord": {
     "title": "斗地主",
     "key": "landlord-1",
-    "url": "games/landlord.html?v=27"
+    "url": "games/landlord.html?v=28"
   },
   "flight": {
     "title": "飞行棋",
     "key": "lexue-flight-1",
-    "url": "games/flight.html?v=27"
+    "url": "games/flight.html?v=28"
   },
   "poetry": {
     "title": "古诗背诵",
     "key": "lexue-poetry-1",
-    "url": "games/poetry.html?v=27"
+    "url": "games/poetry.html?v=28"
   },
   "idiom": {
     "title": "成语接龙",
     "key": "lexue-idiom-1",
-    "url": "games/idiom.html?v=27"
+    "url": "games/idiom.html?v=28"
   },
   "chinese": {
     "title": "语文学习器",
     "key": "school-chinese-1",
-    "url": "games/chinese.html?v=27"
+    "url": "games/chinese.html?v=28"
   },
   "math": {
     "title": "数学学习器",
     "key": "school-math-1",
-    "url": "games/math.html?v=27"
+    "url": "games/math.html?v=28"
   },
   "english": {
     "title": "英语学习器",
     "key": "school-english-1",
-    "url": "games/english.html?v=27"
+    "url": "games/english.html?v=28"
   },
   "riddle": {
     "title": "脑筋急转弯",
     "key": "school-riddle-1",
-    "url": "games/riddle.html?v=27"
+    "url": "games/riddle.html?v=28"
   },
   "music": {
     "title": "音乐教室",
     "key": "lexue-music-1",
-    "url": "games/music.html?v=27"
+    "url": "games/music.html?v=28"
   },
   "grading": {
     "title": "作业批改器",
     "key": "lexue-grading-1",
-    "url": "games/grading.html?v=27"
+    "url": "games/grading.html?v=28"
   }
 };
 function showList(){
-  $('skyBanner').hidden=filter!=='all';
+  $('quests').hidden=filter!=='all';
+  $('rideStart').textContent=record('ride')?'继续突围 →':'上马突围 →';
+  $('nightStart').textContent=record('night')?'继续守夜 →':'守护小屋 →';
   $('launch').textContent=record('sky')?'继续冒险 →':'进入世界 →';
   $('games').innerHTML=lists[filter].map(card).join('');
   $('games').className=filter;
@@ -125,11 +137,11 @@ function card(id){
 }
 function row(id){
   const data=record(id),n=data?.moves?.length;
-  const desc=id==='sky'?'浮岛冒险 · '+(Number(data?.stars)||0)+' 颗星星':id==='flight'?data.n+' 方对弈 · '+(data.winner>=0?'已结束':'已掷 '+(n+(data.die?1:0))+' 次'):id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
+  const desc=['ride','night'].includes(id)?'第 '+(Number(data.level)+1)+' 关 · 已通关 '+data.cleared+' / 3':id==='sky'?'浮岛冒险 · '+(Number(data?.stars)||0)+' 颗星星':id==='flight'?data.n+' 方对弈 · '+(data.winner>=0?'已结束':'已掷 '+(n+(data.die?1:0))+' 次'):id==='landlord'?'人机对战 · '+({bid:'正在叫分',play:'手中还有 '+data.hands[0].length+' 张牌',end:'已结束'})[data.stage]:n?(data.mode==='cpu'?'人机对弈':'双人对弈')+' · 已下 '+n+' 手':'从原存档开始';
   return '<button class="row '+id+'" data-open="'+id+'"><span class="art"></span><span><b>'+pages[id].title+'</b><small>'+desc+'</small></span>'+arrow+'</button>';
 }
 function showSaves(){
-  const current=games.concat('sky').filter(record);
+  const current=['sky','ride','night'].concat(games).filter(record);
   $('recent').innerHTML=current.length?current.map(row).join(''):'<p>在大厅里冒险、下棋或打牌后，可以从这里继续。</p>';
 
   $('archive').showModal();
@@ -146,7 +158,7 @@ async function route(){
     $('play').replaceChildren();
     document.title='游戏大厅 · 乐学';
     showList();
-    if(active==='sky')$('skyBanner').focus({preventScroll:true});
+    if(['sky','ride','night'].includes(active))$(active+'Banner').focus({preventScroll:true});
     else if(active)$('games').querySelector('[data-open="'+active.replace(/\d+$/,'')+'"]')?.focus({preventScroll:true});
     active='';return;
   }

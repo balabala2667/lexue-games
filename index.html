@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#18483e">
-<meta name="description" content="乐学游戏大厅，星屿方块 3D 冒险、八款棋牌游戏和八款小学学习工具。无需注册，进度保存在当前浏览器。">
+<meta name="description" content="乐学游戏大厅，星屿方块、赵云与阿斗、躺平守夜、八款棋牌游戏和八款小学学习工具。无需注册，进度保存在当前浏览器。">
 <title>游戏大厅 · 乐学</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23972f23'/%3E%3Ctext x='16' y='24' font-size='22' text-anchor='middle' fill='%23fff7de'%3E棋%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
   <img id="scene" alt="" src="art/clouds.webp" fetchpriority="high">
@@ -21,9 +21,11 @@
       <button id="chessList" data-filter="chessList" aria-pressed="false">棋牌对弈</button>
       <button id="studyList" data-filter="studyList" aria-pressed="false">学习乐园</button>
     </nav>
-    <button id="skyBanner" data-open="sky">
-      <span class="vista"></span><strong>星屿方块</strong><span class="intro">搭建浮岛 · 展翼飞行 · 挑战泰坦</span><span id="launch">进入世界 →</span>
-    </button>
+    <section id="quests" aria-label="冒险和守卫">
+      <button id="skyBanner" data-open="sky"><span class="vista"></span><span class="questText"><strong>星屿方块</strong><small>探索空岛 · 孵化泰坦</small><span id="launch">进入世界 →</span></span></button>
+      <button id="rideBanner" data-open="ride"><span class="vista"></span><span class="questText"><strong>赵云与阿斗</strong><small>白马银枪 · 长坂突围</small><span id="rideStart">上马突围 →</span></span></button>
+      <button id="nightBanner" data-open="night"><span class="vista"></span><span class="questText"><strong>躺平守夜</strong><small>躺平发育 · 建塔守门</small><span id="nightStart">守护小屋 →</span></span></button>
+    </section>
     <section id="games" aria-label="选择游戏或学习器"></section>
   </main>
   <div id="play" hidden></div>
@@ -36,6 +38,6 @@
     </div>
   </dialog>
 <noscript>请启用 JavaScript 打开游戏大厅。</noscript>
-<script src="lobby.js?v=27"></script>
+<script src="lobby.js?v=28"></script>
 </body>
 </html>

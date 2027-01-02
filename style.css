@@ -233,18 +233,32 @@ dialog{overscroll-behavior:contain}
  #games.all .cover .art{margin-top:0}
  #games.all .card.resume .start{font-size:10px;padding:3px 5px;left:5px;top:6px}
 }
-#skyBanner{width:min(var(--usable,93vw),940px);display:flex;align-items:center;gap:clamp(12px,2vw,32px);background:linear-gradient(110deg,#fbedd1,#fff6dd);border-radius:16px;color:#2a413f;border:1px solid #a27a42;box-shadow:inset 0 0 0 3px #fffcf1,0 3px 0 #91673a,0 8px 24px #44250535;padding:4px 19px 4px 4px;overflow:hidden;margin-bottom:clamp(15px,2.4svh,25px)}
-#skyBanner:hover{filter:brightness(1.055)}
-#skyBanner .vista{height:clamp(60px,9svh,92px);aspect-ratio:2.65;background-size:cover;background-position:center;border-radius:12px}
-#skyBanner strong{font:bold clamp(21px,2.5vw,33px)/1.15 var(--brush);letter-spacing:.05em}
-#skyBanner .intro{font-size:clamp(14px,1.45vw,18px);color:#6a4c2c}
-#launch{margin-left:auto;background:linear-gradient(150deg,#275f74,#143854);border-radius:10px;color:#fff8e5;font-weight:bold;padding:9px 16px}
-.sky .art{background-position:center;background-size:cover}
+#quests{width:min(var(--usable,94vw),1280px);margin:0 0 clamp(15px,2.5svh,27px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(9px,1.35vw,22px)}
+#quests button{--tone:#1c5353;--pale:#dcf2e5;display:flex;align-items:stretch;gap:clamp(8px,1.1vw,20px);text-align:left;padding:5px;overflow:hidden;border-radius:17px;
+ background:linear-gradient(125deg,var(--pale),#fff7e2);border:1px solid #a27a42;box-shadow:inset 0 0 0 2px #fffcf1,0 3px 0 #91673a,0 6px 15px #44250535;transition:transform .2s}
+#quests #rideBanner{--tone:#943e23;--pale:#ffdfaf}
+#quests #nightBanner{--tone:#443473;--pale:#e3d7fc}
+#quests .vista,.sky .art,.ride .art,.night .art{background-position:center;background-size:cover}
+#quests .vista{width:42%;border-radius:12px;min-height:clamp(86px,12vh,142px);box-shadow:inset 0 0 0 1px #86653944}
+#quests .questText{display:flex;flex-direction:column;gap:4px;align-items:start;justify-content:center;padding-block:4px}
+#quests strong{font:bold clamp(19px,2vw,32px)/1.2 var(--brush);color:var(--tone);white-space:nowrap}
+#quests small{font-size:clamp(12px,1.1vw,16px);color:#63503d}
+#quests .questText span{color:var(--tone);font-size:clamp(13px,1.2vw,18px);font-weight:bold}
+@media(hover:hover){#quests button:hover{transform:translateY(-4px);filter:brightness(1.04)}}
 @media(min-width:821px) and (orientation:landscape){#games.all{--unit:min(10.75vw,20.8svh,226px)}}
-@media(max-width:810px),(max-height:540px){#skyBanner .intro{display:none}#skyBanner{max-width:650px;padding-right:11px}#skyBanner .vista{aspect-ratio:2.45}}
-@media(max-width:530px),(orientation:landscape) and (max-height:540px){#skyBanner{gap:9px;max-width:425px;margin-bottom:13px;padding-right:9px}#skyBanner .vista{height:clamp(44px,6.6svh,62px);width:33%}#launch{font-size:13px;padding:8px 9px}#skyBanner strong{font-size:clamp(16px,5vw,23px)}}
-@media(orientation:landscape) and (max-height:540px){#skyBanner .vista{height:36px}#skyBanner{margin-bottom:10px}#launch{padding:5px 9px}#skyBanner strong{font-size:20px}}
+@media(max-width:850px),(max-height:530px){#quests small{display:none}#quests .vista{min-height:68px}#quests .questText{gap:7px}}
+@media(max-width:670px){#quests{gap:8px}#quests button{flex-direction:column;align-items:center;gap:3px;padding:5px;border-radius:13px}
+ #quests .vista{width:100%;aspect-ratio:1.29;min-height:0;border-radius:9px}
+ #quests strong{font-size:clamp(14px,4.1vw,22px)}#quests .questText{gap:3px;align-items:center}#quests .questText span{font-size:12px}}
+@media(orientation:landscape) and (max-height:530px){#quests{gap:9px;margin-bottom:13px}#quests button{flex-direction:row;gap:6px;padding:4px}#quests .vista{width:37%;aspect-ratio:1.3;min-height:41px}#quests .questText{padding:0;gap:2px}#quests strong{font-size:clamp(14px,2.3vw,20px)}#quests .questText span{font-size:11px}}
+@media(min-width:865px) and (orientation:landscape) and (max-height:790px){
+ #lobby{padding-top:1.7svh;padding-bottom:2.3svh}
+ #quests{margin-bottom:2svh}
+ #quests .vista{min-height:80px}
+ #tabs{margin-bottom:1.9svh}
+}
 
+#rideBanner .vista,.ride .art{background-image:url(art/ride.webp)}#nightBanner .vista,.night .art{background-image:url(art/night.webp)}
 #skyBanner .vista,.sky .art{background-image:url(art/sky.webp)}
 .music .art{background-image:url(art/music.webp)}.grading .art{background-image:url(art/grading.webp)}
 .flight .art,.poetry .art,.idiom .art{background-image:url(art/trio.webp)}
