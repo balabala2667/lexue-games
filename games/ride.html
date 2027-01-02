@@ -86,6 +86,54 @@ dialog::backdrop{background:#08112ab5;backdrop-filter:blur(5px)}
  .ride .tools #campaign:not(#home){font-size:13px;padding-inline:5px}
  .ride .tools button:not(#home):not(#campaign){width:29px}
 }
+#muster{width:min(95vw,515px);max-height:96dvh;background:linear-gradient(145deg,#235359,#102f35 54%);border-radius:21px;overscroll-behavior:contain}
+#muster .roll{display:grid;gap:12px;padding:16px}
+#muster .rollTitle{display:flex;align-items:center;gap:10px}
+#muster h2{font-size:26px;letter-spacing:.06em;color:#ffe5a6}
+#muster .rollTitle small{color:#a2e4d5;font-size:12px}
+#muster [data-close]{border-radius:50%;min-height:34px;width:34px;padding:0;font-size:23px;margin-left:auto}
+#muster .seats,#muster .portraits{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#muster [data-seat]{font-size:clamp(12px,3.4vw,15px);padding:4px;border-radius:10px}
+#muster [data-seat][aria-pressed=true]{color:#56341e;background:linear-gradient(#ffeabd,#efbe6c);border-color:#ffedbd}
+#muster .portraits{grid-template-columns:repeat(3,minmax(0,1fr))}
+#muster [data-hero]{padding:5px 0 6px;gap:1px;flex-direction:column;line-height:1.25;font-size:16px;
+ background:radial-gradient(ellipse at 50% 10%,color-mix(in srgb,var(--glow) 27%,transparent),transparent 82%),#142e36;
+ border:2px solid #a7d3cc44}
+#muster [data-hero] small{display:block;color:var(--glow);font-size:12px;margin-top:2px}
+#muster [data-hero] b{position:absolute;left:5px;top:0;padding:2px 4px 6px;background:#ffdf94;color:#583021;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);font-size:12px}
+#muster canvas{height:clamp(40px,9dvh,82px);max-width:90%;object-fit:contain}
+#muster [data-hero][aria-pressed=true]{border-color:#ffe3a3;box-shadow:inset 0 0 16px #ffcf5645,0 0 7px #ffd4755e;background-color:#39453d}
+#muster .orders{display:grid;gap:10px}
+#muster .bio{padding:10px 13px;background:#071d2494;border-radius:12px}
+#muster .bio p{color:#fff1d2;line-height:1.45;font-weight:500;font-size:14px;min-height:2.9em;margin-top:3px}
+#muster [data-deploy]{min-height:46px;font-size:17px}
+@media(max-height:730px),(max-width:366px){
+ #muster .roll{gap:8px;padding:10px}
+ #muster .portraits,#muster .orders{gap:6px}
+ #muster [data-hero]{font-size:14px;padding:3px 0}
+ #muster [data-hero] small{font-size:11px;margin-top:0}
+ #muster h2{font-size:22px}
+ #muster .bio{padding:7px 10px;font-size:14px}
+ #muster .bio p{font-size:13px}
+ #muster [data-seat],#muster [data-deploy]{min-height:38px}
+}
+@media(min-width:560px) and (max-height:540px){
+ #muster{width:min(96vw,830px)}
+ #muster .roll{grid-template-columns:2.2fr 1fr}
+ #muster .rollTitle,#muster .seats{grid-column:1/-1}
+ #muster [data-hero]{flex-direction:row;gap:3px}
+ #muster canvas{height:clamp(36px,14dvh,67px);max-width:45%}
+ #muster [data-hero] b{left:2px;font-size:10px;padding:1px 3px 3px}
+ #muster .orders{grid-template-rows:1fr auto}
+ #muster .bio{display:flex;flex-direction:column;justify-content:center}
+ #muster .bio p{margin-top:6px}
+}
+@media(max-width:390px){
+ .actions [data-action="officers"]{flex-grow:1.32}
+}
+@media(orientation:landscape) and (max-width:710px) and (max-height:540px){
+ .actions [data-action="officers"]{flex-direction:column;gap:0}
+}
 </style>
 <style>#home svg{color:#ffda96;flex:none}
 @media(max-width:875px),(max-height:580px){
@@ -111,7 +159,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </main>
 <footer><div id="content"></div></footer>
 <dialog id="panel"><div id="sceneArt"></div><div class="paper" id="paper"></div></dialog>
-<script>
+<dialog id="muster" aria-labelledby="musterTitle"></dialog><script>
 'use strict';
 const saveName='lexue-ride-1';
 let C,W=1100,H=600,clock=0;
@@ -517,14 +565,22 @@ for(const map of strongholds){
  map.edges=Array.from(edges.values());map.entries=Array.from(entrances.values());
 }
 const officers=[
- {name:'关羽',skill:'青龙斩',role:'横扫群敌',color:'#80ffc6',armor:'#197754',range:2.74,period:1.72,damage:24},
- {name:'张飞',skill:'长坂吼',role:'范围震晕',color:'#ffa77b',armor:'#ab4227',range:2.83,period:3.15,damage:18},
- {name:'黄忠',skill:'连珠箭',role:'远射双敌',color:'#ffdc7d',armor:'#b17b25',range:4.12,period:1.13,damage:14}
+ {type:'slash',detail:'挥动青龙偃月刀，横扫目标身边的敌军。',name:'关羽',skill:'青龙斩',role:'横扫群敌',color:'#80ffc6',armor:'#197754',range:2.74,period:1.72,damage:24},
+ {type:'roar',detail:'震晕防区内全部敌军，敌将会更快恢复。',name:'张飞',skill:'长坂吼',role:'范围震晕',color:'#ffa77b',armor:'#ab4227',range:2.83,period:3.15,damage:18},
+ {type:'double',detail:'同时射击两名敌军，适合守住相隔较远的岔路。',name:'黄忠',skill:'连珠箭',role:'远射双敌',color:'#ffdc7d',armor:'#b17b25',range:4.12,period:1.13,damage:14},
+ {type:'lance',name:'马超',skill:'飞骑穿阵',role:'长枪穿透',color:'#adeaff',armor:'#4577b1',range:3.05,period:1.45,damage:19,detail:'长枪穿透同一条路上的敌军，一次最多命中三人。'},
+ {type:'break',name:'魏延',skill:'破甲刀',role:'破甲增伤',color:'#ff987e',armor:'#713642',range:2.73,period:1.44,damage:24,detail:'击破前排敌军的护甲，随后 3 秒内防御塔对其伤害提高一半。'},
+ {type:'wind',name:'诸葛亮',skill:'借东风',role:'击退敌军',color:'#92efd7',armor:'#497d92',range:3.26,period:3.35,damage:14,detail:'挥扇把附近敌军吹回去，为守军争取时间。敌将只会后退一小步。'},
+ {type:'fire',name:'庞统',skill:'凤雏焰',role:'持续灼烧',color:'#ffb964',armor:'#8f4998',range:3.22,period:2.7,damage:9,detail:'点燃一片敌军，接下来的 3 秒里每秒再造成 8 点伤害。'},
+ {type:'hunter',name:'孙尚香',skill:'追星弩',role:'专攻敌将',color:'#ffa9d6',armor:'#b43d72',range:3.83,period:1.16,damage:21,detail:'优先瞄准敌将和重甲兵，命中他们时造成双倍伤害。'},
+ {type:'aid',name:'刘备',skill:'仁德令',role:'修复营门',color:'#fff1a6',armor:'#7464aa',range:3.05,period:1.39,damage:16,detail:'挥剑迎敌，每命中五次为营门恢复 1 点耐久，最多恢复到 12 点。'}
 ];
 const firstWaveDelay=12,nextWaveDelay=6;
-const formation=()=>[0,2].map(id=>({id,rest:0,action:null}));
+let lineup=[0,2];
+const formation=()=>lineup.map(id=>({id,rest:0,action:null}));
 function restoreFort(s){
- if(s.officers)return;
+ s.station=-1;
+ if(s.officers){lineup=s.officers.map(o=>o.id);return;}
  const map=strongholds[s.level];
  // Preserve the fraction of each old march rather than teleporting units past the gate.
  s.enemies.forEach((m,i)=>{
@@ -541,8 +597,8 @@ const siegeKit={
  rock:{label:'投石台',price:75,range:3.03,period:1.35,damage:26,c:'#ff9a58',desc:'范围伤害'}
 };
 const fortGame=(()=>{
- const introTitle='赵云守营 · 三将助阵',intro='点 ＋ 建塔，点武将换人。开战后五波敌军自动来袭。',startText='开始布防';
- const tutorial='开始布防后有 12 秒准备，五波敌军会自动进攻。每波结束有 6 秒补给。敌人会走不同的岔路，点 ＋ 在路口和桥边建塔，点已有的塔升级或拆除。<br><br>点武将可以换人或对调两处位置。关羽挥刀横扫，张飞震晕附近敌人，黄忠远射两名敌人。他们会自己出招。赵云在营门前自动出枪，危急时可以点「龙胆突击」反击全场。<br><br>箭楼连射，冰弩减速，投石台能攻击一群敌人。守住五波，保护阿斗！数字 1 到 8 选塔位，Q、W、E 建塔，F 调将，空格突击，P 暂停。';
+ const introTitle='赵云守营 · 九将助阵',intro='点 ＋ 建塔，点武将选两位援将。五波敌军自动来袭。',startText='开始布防';
+ const tutorial='开始布防后有 12 秒准备，五波敌军会自动进攻。每波结束有 6 秒补给。敌人会走不同的岔路，点 ＋ 在路口和桥边建塔，点已有的塔升级或拆除。<br><br>点场上武将或「调遣武将」打开将册。九位援将里选两位，各守一处。选将时战斗暂停，点防区可以切换位置。选中另一处的武将可以对调。所有武将都会自动出招。赵云在营门前自动出枪，危急时可以点「龙胆突击」反击全场。<br><br>箭楼连射，冰弩减速，投石台能攻击一群敌人。守住五波，保护阿斗！数字 1 到 8 选塔位，Q、W、E 建塔，F 调将，空格突击，P 暂停。';
  const keymap={Digit1:'post0',Digit2:'post1',Digit3:'post2',Digit4:'post3',Digit5:'post4',Digit6:'post5',Digit7:'post6',Digit8:'post7',KeyQ:'bow',KeyW:'ice',KeyE:'rock',KeyU:'up',KeyX:'back',KeyF:'officers',Space:'rush'};
  function init(level){
   return {level,fort:true,t:0,life:12,wave:0,left:0,wait:0,money:155,kills:0,posts:Array(8).fill(null),pick:-1,enemies:[],shots:[],rush:0,charge:0,thrust:0,rest:0,alarm:0,assault:false,countdown:firstWaveDelay,station:-1,officers:formation(),sortie:0};
@@ -554,15 +610,7 @@ const fortGame=(()=>{
  function controls(){
   let desc='',buttons='';
   const t=g.posts[g.pick];
-  if(g.station>=0){
-   const here=g.station,active=g.officers[here].id;
-   desc=officers[active].name+' · '+officers[active].role+'　点另一位武将可切换防区';
-   officers.forEach((u,i)=>{
-    const tag=active===i?'已驻守':g.officers.some(o=>o.id===i)?'对调':'上阵';
-    buttons+=btn('chooseOfficer'+i,u.name,u.skill+'·'+tag,i===active?'gold':'');
-   });
-   buttons+=btn('back','返回','守营指令');
-  }else if(g.pick>=0){
+  if(g.pick>=0){
    if(!t){
     desc='第 '+(g.pick+1)+' 处塔位 · 箭楼连射，冰弩减速，投石台群攻';
     for(const [k,u] of Object.entries(siegeKit))buttons+=btn(k,u.label,u.price+' 军饷',g.money>=u.price?'gold':'');
@@ -589,13 +637,16 @@ const fortGame=(()=>{
   if(id==='officers')id='station'+((g.station+1)%2);
   if(/^station[01]$/.test(id)){
    g.station=Number(id.at(-1));g.pick=-1;
-   const u=officers[g.officers[g.station].id];note(u.name+' · '+u.skill+' · '+u.role,1.4);return;
+   if(typeof presentRoster==='function')presentRoster();
+   return;
   }
-  if(/^chooseOfficer[0-2]$/.test(id)&&g.station>=0){
-   const chosen=Number(id.at(-1)),current=g.officers[g.station],other=g.officers[1-g.station];
+  if(/^chooseOfficer[0-9]+$/.test(id)&&g.station>=0){
+   const chosen=Number(id.slice('chooseOfficer'.length));if(!officers[chosen])return;
+   const current=g.officers[g.station],other=g.officers[1-g.station];
    if(other.id===chosen){other.id=current.id;other.action=null;other.rest=Math.max(other.rest,1);}
    if(current.id!==chosen){
     current.id=chosen;current.action=null;current.rest=Math.max(current.rest,.65);
+    lineup=g.officers.map(o=>o.id);
     const u=officers[chosen];note(u.name+'上阵 · '+u.skill+' · '+u.role);fx(360,720);
    }
    g.station=-1;return;
@@ -651,18 +702,39 @@ const fortGame=(()=>{
     if(m.hp>0&&Math.hypot(x-a,y-b)<=u.range)targets.push(j);
    }
    if(!targets.length)continue;
-   const [x,y]=pos[targets[0]];
-   const chosen=o.id===0?targets.filter(j=>Math.hypot(pos[j][0]-x,pos[j][1]-y)<1.65):
-    o.id===1?targets:targets.slice(0,2);
-   for(const j of chosen){
-    const m=g.enemies[j];m.hp-=u.damage;m.hit=.18;
-    if(o.id===1)m.stun=m.kind===3?.42:1.07;
+   const first=targets[0],[x,y]=pos[first];
+   const near=(j,r)=>Math.hypot(pos[j][0]-x,pos[j][1]-y)<r;
+   const elite=m=>m.kind===2||m.kind===3;
+   let chosen=[first];
+   switch(u.type){
+    case 'slash':chosen=targets.filter(j=>near(j,1.65));break;
+    case 'roar':case 'wind':chosen=targets;break;
+    case 'double':chosen=targets.slice(0,2);break;
+    case 'lance':chosen=targets.filter(j=>g.enemies[j].lane===g.enemies[first].lane).slice(0,3);break;
+    case 'fire':chosen=targets.filter(j=>near(j,1.55));break;
+    case 'hunter':chosen=[targets.find(j=>g.enemies[j].kind===3)??targets.find(j=>elite(g.enemies[j]))??first];break;
    }
-   o.action={time:.48,points:chosen.map(j=>pos[j])};o.rest=u.period;
-   fx([490,148,720][o.id],105,.085);
+   const action=o.action={time:.48,points:chosen.map(j=>pos[j])};
+   for(const j of chosen){
+    const m=g.enemies[j];
+    m.hp-=u.damage*(u.type==='hunter'&&elite(m)?2:1);m.hit=.18;
+    if(u.type==='roar')m.stun=m.kind===3?.42:1.07;
+    if(u.type==='break')m.exposed=3;
+    if(u.type==='fire')m.burn=3;
+    if(u.type==='wind'){
+     m.d=Math.max(0,m.d-(m.kind===3?.44:1.48));
+     pos[j]=roadPoint(m.d,map.routes[m.lane]);
+    }
+    if(u.type==='aid'){
+     g.aidHits=((g.aidHits||0)+1)%5;
+     if(!g.aidHits&&g.life<12){g.life++;action.healed=true;note('刘备修复营门 · 耐久 +1',1.1);}
+    }
+   }
+   o.rest=u.period;fx([490,148,720,620,215,893,315,760,526][o.id],105,.085);
   }
  }
  function update(dt){
+  if(g.station>=0)return;
   g.t+=dt;
   for(const k of ['rush','charge','thrust','rest','alarm'])g[k]=Math.max(0,g[k]-dt);
   g.shots=g.shots.filter(e=>(e.life-=dt)>0);
@@ -685,6 +757,11 @@ const fortGame=(()=>{
    g.left--;g.wait=1.32-g.wave*.084;
   }
   for(const m of g.enemies){
+   if(m.exposed)m.exposed=Math.max(0,m.exposed-dt);
+   if(m.burn){
+    m.hp-=8*Math.min(dt,m.burn);m.burn=Math.max(0,m.burn-dt);
+    if(m.hp<=0)continue;
+   }
    m.hit=Math.max(0,m.hit-dt);m.slow=Math.max(0,m.slow-dt);
    m.stun=Math.max(0,m.stun-dt);
    if(!m.stun)m.d+=dt*[1.75,2.65,1.45,1.39][m.kind]*(m.slow?.5:1);
@@ -705,7 +782,7 @@ const fortGame=(()=>{
    const m=g.enemies[j];t.reload=u.period;g.shots.push({from:i,to:pos[j],type:t.type,life:.21});
    for(const [k,q] of g.enemies.entries()){
     if(q!==m&&(t.type!=='rock'||Math.hypot(pos[k][0]-pos[j][0],pos[k][1]-pos[j][1])>1.5))continue;
-    q.hp-=power(t);q.hit=.11;
+    q.hp-=Math.round(power(t)*(q.exposed?1.5:1));q.hit=.11;
     if(t.type==='ice')q.slow=2+t.lv*.38;
    }
    fx(t.type==='rock'?140:495,120,.045);
@@ -768,8 +845,66 @@ function drawInfantry(m,t){
  if(heavy){rect(-21,-29,42,25,'#626978',5,outline,3);star(0,-17,11,gold);}
  else{line(17,-5,22,-52,outline,4);path('M17 -50L23 -65L28 -49Z','#f3f4ef',outline,2);}
 }
-function drawOfficer(o,i,x,y,s){
- const u=officers[o.id],guan=o.id===0,fei=o.id===1,chosen=g.station===i;
+function newHead(u,ink){
+ const type=u.type;
+ if(type==='wind'||type==='fire'){
+  // The two strategists wear a silk headscarf and a winged scholar's cap.
+  if(type==='wind'){
+   path('M-25 -33L-22 -61Q-8 -71 9 -62L20 -66L25 -35Z','#ecf4e8',ink,3);
+   path('M-23 -54Q-3 -44 21 -58M-15 -61L7 -47',null,'#8cbdb7',4);
+   path('M-19 -40Q-37 -13 -43 -42Q-33 -37 -24 -56Z',u.armor,ink,2);
+  }else{
+   path('M-26 -32L-44 -56L-20 -49L-14 -62H14L20 -49L44 -56L26 -32Z',u.armor,ink,3);
+   path('M-6 -62L0 -71L6 -62L0 -44Z',gold,ink,2);
+  }
+ }else if(type==='hunter'){
+  for(const q of [-1,1]){
+   oval(q*24,-49,12,13,ink);
+   path('M'+q*23+' -52l'+q*17+' -5l'+q*(-3)+' 11l'+q*7+' 18l'+q*(-18)+' -18Z','#f26387',ink,2);
+   oval(q*24,-13,3,6,gold);
+  }
+  path('M-26 -27Q-32 -57 0 -61Q31 -56 26 -25L6 -36L0 -30L-9 -38Z',ink);
+  path('M-15 -50L-19 -63L-6 -56L0 -68L6 -56L19 -63L15 -50Z',gold,ink,2);
+ }else if(type==='aid'){
+  path('M-26 -27Q-32 -61 -3 -55Q31 -61 25 -24L8 -37L-9 -34Z',ink);
+  rect(-13,-70,26,24,'#fac460',5,ink,3);rect(-5,-66,10,17,'#cc5142',3);
+  line(-21,-61,21,-61,gold,3);
+ }else{
+  const silver=type==='lance';
+  for(const q of [-1,1])group(0,0,q,()=>{
+   path(silver?'M18 -39L40 -64L34 -42L43 -45L26 -22Z':'M16 -38Q33 -42 36 -64Q44 -37 23 -25Z',silver?'#e1fbff':'#ffbc5f',ink,3);
+  },0,1);
+  path('M-28 -28Q-29 -55 -7 -56L0 -66L6 -56Q28 -55 28 -28Z',silver?'#c9e1ef':'#4b3947',ink,3);
+  path('M0 -54Q-8 -72 -28 -64Q-7 -86 6 -61Z',silver?'#60b9ed':'#f95f38',ink,2);
+ }
+}
+function newWeapon(type,ink){
+ if(type==='wind'){
+  line(0,12,1,-27,ink,5);
+  for(let j=-2;j<=2;j++)group(0,0,1,()=>{
+   oval(0,-24,5.4,20,'#ebfff8','#477e82',1.7);
+   line(0,-9,0,-35,'#85bbbd',1.6);
+  },j*.24);
+ }else if(type==='fire'){
+  line(0,23,0,-54,'#5a3e25',6);
+  path('M0 -26Q-20 -32 -7 -47L-5 -40Q3 -49 -3 -60Q18 -42 11 -33Z','#fa6631','#ffc64f',3);
+  oval(2,-35,5,8,'#fff6ae');
+ }else if(type==='hunter'){
+  path('M-9 -31Q18 -35 15 -6L17 10',null,ink,7);
+  path('M-9 -31Q18 -35 15 -6L17 10',null,gold,4);
+  line(-9,-31,17,10,'#fff8d8',2);line(-6,1,15,-29,ink,6);line(-6,1,15,-29,'#fff0a7',2);
+ }else if(type==='lance'){
+  line(0,24,0,-56,ink,7);line(0,24,0,-56,gold,3);
+  path('M0 -72L-6 -47L0 -43L7 -47Z','#d4faff',ink,2);
+  path('M0 -46Q15 -37 16 -27L3 -34L5 -25L-4 -41Z','#ea4d2e',ink,1.5);
+ }else{
+  const twin=type==='aid';
+  path(twin?'M-4 -9V-43L0 -57L5 -43V-9Z':'M-7 -8L-8 -45L9 -56Q23 -38 9 -8Z',twin?'#e4f1ff':'#cddef0',ink,3);
+  line(-11,-10,11,-10,gold,5);line(0,-8,0,10,'#80542d',5);
+ }
+}
+function drawOfficer(o,i,x,y,s,portrait=false){
+ const u=officers[o.id],guan=o.id===0,fei=o.id===1,chosen=!portrait&&g.station===i;
  const ink='#352634',skin=guan?'#ee986c':'#ffd3a0',beard=o.id===2?'#fff0cc':'#322836';
  const a=o.action?Math.sin(pi*o.action.time/.48):0;
  group(x,y,s/94,()=>{
@@ -783,7 +918,8 @@ function drawOfficer(o,i,x,y,s){
    rect(-21,1,42,7,gold,2,ink,2);
    for(const q of [-1,1])oval(q*22,-7,10,9,u.armor,gold,3);
    oval(0,-29,25,23,skin,ink,3);
-   if(guan){
+   if(o.id>=3)newHead(u,ink);
+   else if(guan){
     path('M-24 -33Q-29 -55 -16 -58L-14 -67L12 -61Q29 -59 24 -33Z',u.armor,ink,3);
     path('M-23 -43L-41 -49L-28 -33L-45 -28L-23 -25Z','#237252',ink,3);
    }else{
@@ -795,10 +931,17 @@ function drawOfficer(o,i,x,y,s){
     oval(q*10,-23,3.5,5,ink);
     line(4*q,-27,16*q,-31,beard,4);
    }
-   path(fei?'M-22 -18L-14 -14L-4 -18L1 -14L10 -19L18 -13L24 -17L21 -1L14 -5L10 4L2 0L-4 5L-11 -3L-19 0Z':
+   if(o.id===3||o.id===7){
+    path('M-5 -14Q0 -9 5 -14',null,ink,2.2);
+    if(o.id===7)for(const q of [-1,1])oval(q*17,-16,5,2,'#f18a7e');
+   }else if(o.id===8){
+    path('M-13 -15L-2 -18L0 -15L4 -18L15 -15M-9 -9Q0 5 9 -9Z',ink,ink,2);
+    group(-28,-2,1,()=>newWeapon(u.type,ink),-.42);
+   }else path(fei?'M-22 -18L-14 -14L-4 -18L1 -14L10 -19L18 -13L24 -17L21 -1L14 -5L10 4L2 0L-4 5L-11 -3L-19 0Z':
     'M-20 -15Q-11 -10 -4 -17L0 -13L6 -17Q11 -11 21 -16Q17 5 -3 15L-2 6Q-14 10 -20 -15Z',beard,ink,2);
    group(29,-5,1,()=>{
-    if(guan||fei){
+    if(o.id>=3)newWeapon(u.type,ink);
+    else if(guan||fei){
      line(0,27,0,-52,ink,7);line(0,26,0,-48,'#db9b4f',3);
      path(guan?'M-4 -33L-7 -64Q20 -49 12 -29L5 -36L3 -28Z':'M-5 -36L-1 -52L-4 -62L6 -72L4 -56L10 -48L4 -35Z','#e5fff4',ink,3);
      rect(-6,-35,13,6,gold,2,ink,1);
@@ -810,7 +953,9 @@ function drawOfficer(o,i,x,y,s){
     oval(0,0,6,6,skin,ink,2);
    },.09+a*(fei?-.33:guan?.97:.28));
   });
-  rect(-35,24,70,32,chosen?'#954b26':'#292036',10,chosen?'#fffdd2':u.color,2.4);
+  if(portrait)return;
+  const half=u.name.length===3?44:35;
+  rect(-half,24,2*half,32,chosen?'#954b26':'#292036',10,chosen?'#fffdd2':u.color,2.4);
   textAt(u.name,0,40,25,'#fff6da');
  });
 }
@@ -818,18 +963,27 @@ function officerStrike(o,from,v){
  if(!o.action)return;
  const {pt,s}=v,[x,y]=from,t=1-o.action.time/.48,u=officers[o.id];
  C.save();C.globalAlpha=1-t*t;
+ if(o.action.healed)textAt('+1',x,y-(1+t)*s,26,'#afffab',outline);
+ if(u.type==='wind'){
+  for(let j=-1;j<=1;j++){
+   const r=u.range*t*s;
+   C.beginPath();C.arc(x,y,r,j*2.1+t*2,j*2.1+t*2+1.5);C.strokeStyle=u.color;C.lineWidth=4;C.stroke();
+  }
+ }
  if(o.id===1){
   const r=u.range*t;
   oval(x,y,r*(v.vert?v.sy:v.sx),r*(v.vert?v.sx:v.sy),'#fff5bd16',u.color,5);
  }
  for(const point of o.action.points){
   const [a,b]=pt(point);
-  if(o.id===0){
+  if(o.id===0||u.type==='break'||u.type==='aid'){
    const k=clamp(2.3*t,0,1);
    group(x+(a-x)*k,y+(b-y)*k,s/72,()=>{
-    path('M-6 -49Q41 -8 0 49Q22 1 -6 -49','#caffea','#51edad',4);
+    path('M-6 -49Q41 -8 0 49Q22 1 -6 -49','#fffbe7',u.color,4);
    },Math.atan2(b-y,a-x));
-  }else if(o.id===2){
+  }else if(u.type==='fire'){
+   oval(a,b-s*.28*t,s*(.42-.17*t),s*.41,'#ff5c356b','#ffde82',3);
+  }else if(['double','lance','hunter'].includes(u.type)){
    const k=Math.min(1,t*1.8);
    line(x+(a-x)*Math.max(0,k-.27),y+(b-y)*Math.max(0,k-.27),x+(a-x)*k,y+(b-y)*k,u.color,4);
   }
@@ -935,6 +1089,11 @@ function drawFort(){
  for(const m of g.enemies){
   const route=map.routes[m.lane],[x,y]=pt(roadPoint(m.d,route)),[a]=pt(roadPoint(m.d+.08,route));
   const boss=m.kind===3;
+  if(m.burn)for(let q=-1;q<2;q++){
+   const f=(clock*2.8+q*.37+3)%1;
+   oval(x+q*s*.19,y-s*.5*f,s*.075,s*.14,f<.6?'#ff7c22':'#ffe399');
+  }
+  if(m.exposed)group(x+s*.44,y-s*.46,s/80,()=>path('M-10 -9L0 -12L10 -9L3 0L9 2L0 11L-9 4L-2 -3Z','#ed553d','#fff6a2',2));
   if(m.stun)for(let j=0;j<3;j++)star(x+s*.33*Math.sin(clock*6+j*2.1),y-s*(.94+.11*Math.cos(clock*6+j*2.1)),s*.11,gold);
   if(m.slow)glow(x,y,.83*s,'#77dfffdf');
   if(m.hit)glow(x,y,.65*s,'#fff8a4dd');
@@ -956,6 +1115,63 @@ function drawFort(){
  if(g.rush)glow(a,b-s*.4,1.1*s,'#fff2a9d9');
  rider(a,b+s*.46,-s/127,clock*(g.rush?14:3),false,g.thrust?Math.sin(pi*g.thrust/.26):g.rush?1:0);
  if(g.alarm)rect(0,0,W,H,'#ff442933');
+}
+
+// Draw from the battlefield sprites so the general in each card is easy to find on the map.
+function paintPortrait(canvas,id){
+ const battlefield=C;
+ try{
+  C=canvas.getContext('2d');
+  C.lineJoin=C.lineCap='round';
+  drawOfficer({id,action:null},id,108,132,150,true);
+ }finally{C=battlefield;}
+}
+function presentRoster(){
+ const menu=$('muster');
+ let selected=g.officers[g.station].id;
+ const seats=g.officers.map(o=>o.id);
+ const position=i=>i?'二号防区':'一号防区';
+ menu.innerHTML='<div class="roll">'+
+  '<div class="rollTitle"><h2 id="musterTitle">调遣武将</h2><small>战斗暂停</small><button data-close aria-label="取消调遣">×</button></div>'+
+  '<div class="seats">'+seats.map((id,i)=>'<button data-seat="'+i+'">'+position(i)+' · '+officers[id].name+'</button>').join('')+'</div>'+
+  '<div class="portraits">'+officers.map((u,id)=>{
+   const i=seats.indexOf(id);
+   return '<button data-hero="'+id+'" style="--glow:'+u.color+'"'+(i>=0?' aria-label="'+u.name+' '+u.role+'，已在'+position(i)+'"':'')+'>'+
+    (i>=0?'<b aria-hidden="true">'+(i+1)+'</b>':'')+
+    '<canvas width="216" height="204" aria-hidden="true"></canvas><span>'+u.name+'<small>'+u.role+'</small></span></button>';
+  }).join('')+'</div>'+
+  '<div class="orders"><div class="bio" aria-live="polite"></div><button class="gold" data-deploy></button></div></div>';
+ const tabs=menu.querySelectorAll('[data-seat]'),cards=menu.querySelectorAll('[data-hero]');
+ const bio=menu.querySelector('.bio'),deploy=menu.querySelector('[data-deploy]');
+ cards.forEach((card,i)=>paintPortrait(card.querySelector('canvas'),i));
+ function preview(){
+  const u=officers[selected];
+  tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===g.station));
+  cards.forEach((card,i)=>card.setAttribute('aria-pressed',i===selected));
+  bio.innerHTML='<strong style="color:'+u.color+'">'+u.name+' · '+u.skill+'</strong><p>'+u.detail+'</p>';
+  deploy.textContent=selected===seats[g.station]?'返回战场':selected===seats[1-g.station]?'对调防区':'派'+u.name+'上阵';
+ }
+ function finish(deploy){
+  document.removeEventListener('visibilitychange',hide,true);
+  control(deploy?'chooseOfficer'+selected:'back');
+  menu.close();save();refresh();field.focus({preventScroll:true});
+ }
+ function hide(){if(document.hidden)finish(false);}
+ function switchSeat(i){g.station=i;selected=seats[i];preview();}
+ menu.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-seat'))switchSeat(+b.dataset.seat);
+  else if(b.hasAttribute('data-hero')){selected=+b.dataset.hero;preview();}
+  else finish(b===deploy);
+ };
+ menu.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){e.preventDefault();switchSeat(1-g.station);}
+ };
+ menu.oncancel=e=>{e.preventDefault();finish(false);};
+ document.addEventListener('visibilitychange',hide,true);
+ preview();menu.showModal();menu.scrollTop=0;
 }
 
 const $=id=>document.getElementById(id),field=$('arena'),panel=$('panel');
